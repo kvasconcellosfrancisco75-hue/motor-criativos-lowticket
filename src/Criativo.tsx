@@ -27,7 +27,7 @@ export const Criativo: React.FC<PropsCriativo> = ({ tema, cenas, duracoes, audio
           const Comp = CENAS[cena.tipo];
           const dur = duracoes[i] ?? 60;
           const el = (
-            <Cena key={i} from={inicio} dur={dur} tom={cena.tom} primeira={i === 0} ultima={i === cenas.length - 1}>
+            <Cena key={i} from={inicio} dur={dur} tom={cena.tom} primeira={i === 0} ultima={i === cenas.length - 1} entrada={cena.transicao} saida={cenas[i + 1]?.transicao} movimento={cena.movimento}>
               <Comp cena={cena} dur={dur} />
             </Cena>
           );

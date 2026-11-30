@@ -19,6 +19,11 @@ export type Tema = {
   fonteCitacao: string;
 };
 
+/** Como a cena ENTRA (e como a cena anterior SAI, para a troca ficar coerente). Padrão: "whip". */
+export type Transicao = "whip" | "whip-esq" | "subir" | "descer" | "zoom-in" | "zoom-out" | "girar";
+/** Movimento de câmera durante a cena. Padrão: nenhum. */
+export type Movimento = "push" | "pull" | "esq" | "dir" | "sobe" | "desce";
+
 export type TipoCena =
   | "titulo"
   | "citacao"
@@ -35,6 +40,8 @@ export type Cena = {
   /** Texto falado na narração durante esta cena. Usado para calcular o tempo. */
   fala: string;
   tom?: Tom;
+  transicao?: Transicao;
+  movimento?: Movimento;
   /** Arquivo de imagem da personagem, relativo à pasta de ativos do produto. */
   personagem?: string;
   dados: Record<string, unknown>;

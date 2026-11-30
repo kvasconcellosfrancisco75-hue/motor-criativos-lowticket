@@ -11,7 +11,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import type { Tema, Tom } from "./tipos";
+import type { Movimento, Tema, Tom, Transicao } from "./tipos";
 import pop from "./sfx/pop.wav";
 import whoosh from "./sfx/whoosh.wav";
 import notif from "./sfx/notif.wav";
@@ -76,46 +76,108 @@ export const Fundo: React.FC<{ tom?: Tom }> = ({ tom = "claro" }) => {
   );
 };
 
-/** Cena com troca em "whip" (borrão horizontal) na entrada e na saída. */
+/** Cena com troca animada (whip, zoom, subir, girar…) na entrada e na saída e movimento de câmera opcional. */
 export const Cena: React.FC<{
   from: number;
   dur: number;
   tom?: Tom;
   primeira?: boolean;
   ultima?: boolean;
+  /** Como esta cena entra. */
+  entrada?: Transicao;
+  /** Como esta cena sai (normalmente igual à entrada da próxima). */
+  saida?: Transicao;
+  movimento?: Movimento;
   children: React.ReactNode;
-}> = ({ from, dur, tom, primeira, ultima, children }) => (
+}> = ({ from, dur, tom, primeira, ultima, entrada, saida, movimento, children }) => (
   <Sequence from={from} durationInFrames={dur}>
-    <CenaInterna dur={dur} tom={tom} primeira={primeira} ultima={ultima} id={`whip${from}`}>
+    <CenaInterna dur={dur} tom={tom} primeira={primeira} ultima={ultima} entrada={entrada} saida={saida} movimento={movimento} id={`whip${from}`}>
       {children}
     </CenaInterna>
     {!primeira && <Audio src={SONS.whoosh} volume={0.3} />}
   </Sequence>
 );
 
-const CenaInterna: React.FC<{ dur: number; tom?: Tom; primeira?: boolean; ultima?: boolean; id: string; children: React.ReactNode }> = ({
-  dur,
-  tom,
-  primeira,
-  ultima,
-  id,
-  children,
-}) => {
+type Pose = { tx: number; ty: number; sc: number; rot: number; op: number; bx: number; by: number };
+
+/** Posição da cena durante a troca. p vai de 0 (em cena) a 1 (fora de cena). */
+const poseDaTroca = (tipo: Transicao, p: number, entra: boolean, W: number, H: number): Pose => {
+  const base: Pose = { tx: 0, ty: 0, sc: 1, rot: 0, op: 1, bx: 0, by: 0 };
+  const d = entra ? 1 : -1;
+  switch (tipo) {
+    case "whip-esq":
+      return { ...base, tx: -d * W * p, bx: 70 * p };
+    case "subir":
+      return { ...base, ty: d * H * p, by: 70 * p };
+    case "descer":
+      return { ...base, ty: -d * H * p, by: 70 * p };
+    case "zoom-in": // a câmera "entra" na cena: a que sai cresce, a que entra cresce de longe
+      return entra ? { ...base, sc: 1 - 0.45 * p, op: 1 - 0.6 * p, bx: 22 * p, by: 22 * p } : { ...base, sc: 1 + 0.9 * p, op: 1 - 0.5 * p, bx: 26 * p, by: 26 * p };
+    case "zoom-out": // a câmera "se afasta": a que sai encolhe, a que entra vem de perto
+      return entra ? { ...base, sc: 1 + 0.7 * p, op: 1 - 0.5 * p, bx: 22 * p, by: 22 * p } : { ...base, sc: 1 - 0.45 * p, op: 1 - 0.7 * p, bx: 18 * p, by: 18 * p };
+    case "girar":
+      return { ...base, rot: -d * 14 * p, sc: entra ? 1 - 0.4 * p : 1 + 0.6 * p, op: 1 - 0.7 * p, bx: 18 * p, by: 18 * p };
+    default: // "whip"
+      return { ...base, tx: d * W * p, bx: 70 * p };
+  }
+};
+
+/** Deslocamento e escala de câmera ao longo da cena (t de 0 a 1). */
+const camera = (m: Movimento | undefined, t: number) => {
+  switch (m) {
+    case "push":
+      return { s: 1 + 0.06 * t, x: 0, y: 0 };
+    case "pull":
+      return { s: 1.06 - 0.06 * t, x: 0, y: 0 };
+    case "esq":
+      return { s: 1.05, x: 13 - 26 * t, y: 0 };
+    case "dir":
+      return { s: 1.05, x: -13 + 26 * t, y: 0 };
+    case "sobe":
+      return { s: 1.05, x: 0, y: 13 - 26 * t };
+    case "desce":
+      return { s: 1.05, x: 0, y: -13 + 26 * t };
+    default:
+      return { s: 1, x: 0, y: 0 };
+  }
+};
+
+const CenaInterna: React.FC<{
+  dur: number;
+  tom?: Tom;
+  primeira?: boolean;
+  ultima?: boolean;
+  entrada?: Transicao;
+  saida?: Transicao;
+  movimento?: Movimento;
+  id: string;
+  children: React.ReactNode;
+}> = ({ dur, tom, primeira, ultima, entrada = "whip", saida = "whip", movimento, id, children }) => {
   const f = useCurrentFrame();
-  const { width } = useVideoConfig();
-  const entra = primeira ? 0 : interpolate(f, [0, 7], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const sai = ultima ? 0 : interpolate(f, [dur - 6, dur], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const x = r(entra * width - sai * width);
-  const blur = r(Math.max(entra, sai) * 70);
+  const { width, height } = useVideoConfig();
+  const entra = primeira ? 0 : interpolate(f, [0, 8], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const sai = ultima ? 0 : interpolate(f, [dur - 7, dur], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const pose = sai > 0 ? poseDaTroca(saida, sai, false, width, height) : poseDaTroca(entrada, entra, true, width, height);
+  const bx = r(pose.bx);
+  const by = r(pose.by);
+  const cam = camera(movimento, f / Math.max(1, dur));
   return (
-    <AbsoluteFill style={{ transform: `translateX(${x}px)`, filter: blur > 0.5 ? `url(#${id})` : undefined }}>
+    <AbsoluteFill
+      style={{
+        transform: `translate(${r(pose.tx)}px, ${r(pose.ty)}px) rotate(${r(pose.rot)}deg) scale(${r(pose.sc)})`,
+        opacity: r(pose.op),
+        filter: bx > 0.5 || by > 0.5 ? `url(#${id})` : undefined,
+      }}
+    >
       <svg width="0" height="0" style={{ position: "absolute" }}>
-        <filter id={id} x="-20%" width="140%">
-          <feGaussianBlur stdDeviation={`${blur} 0`} />
+        <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation={`${bx} ${by}`} />
         </filter>
       </svg>
-      <Fundo tom={tom} />
-      {children}
+      <AbsoluteFill style={{ transform: `translate(${r(cam.x)}px, ${r(cam.y)}px) scale(${r(cam.s)})` }}>
+        <Fundo tom={tom} />
+        {children}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
