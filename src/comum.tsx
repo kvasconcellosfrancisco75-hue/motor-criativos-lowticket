@@ -78,7 +78,14 @@ export const Fundo: React.FC<{ tom?: Tom }> = ({ tom = "claro" }) => {
   );
 };
 
-/** Cena com troca animada (whip, zoom, subir, girar…) na entrada e na saída e movimento de câmera opcional. */
+/** Duração padrão da troca entre cenas, em quadros. As duas cenas ficam visíveis juntas durante a troca. */
+export const TROCA = 14;
+const suave = Easing.bezier(0.65, 0, 0.35, 1);
+
+/**
+ * Cena com troca por sobreposição: a cena entra enquanto a anterior ainda sai (metade da troca antes do
+ * corte e metade depois), com aceleração e frenagem suaves, e movimento de câmera opcional.
+ */
 export const Cena: React.FC<{
   from: number;
   dur: number;
@@ -90,37 +97,49 @@ export const Cena: React.FC<{
   /** Como esta cena sai (normalmente igual à entrada da próxima). */
   saida?: Transicao;
   movimento?: Movimento;
+  troca?: number;
   children: React.ReactNode;
-}> = ({ from, dur, tom, primeira, ultima, entrada, saida, movimento, children }) => (
-  <Sequence from={from} durationInFrames={dur}>
-    <CenaInterna dur={dur} tom={tom} primeira={primeira} ultima={ultima} entrada={entrada} saida={saida} movimento={movimento} id={`whip${from}`}>
-      {children}
-    </CenaInterna>
-    {!primeira && <Audio src={SONS.whoosh} volume={0.3} />}
-  </Sequence>
-);
+}> = ({ from, dur, tom, primeira, ultima, entrada, saida, movimento, troca = TROCA, children }) => {
+  const meia = Math.round(troca / 2);
+  const antes = primeira ? 0 : meia;
+  const total = dur + antes + (ultima ? 0 : meia);
+  return (
+    <Sequence from={from - antes} durationInFrames={total}>
+      <CenaInterna total={total} troca={troca} tom={tom} primeira={primeira} ultima={ultima} entrada={entrada} saida={saida} movimento={movimento} id={`whip${from}`}>
+        {children}
+      </CenaInterna>
+      {!primeira && <Audio src={SONS.whoosh} volume={0.3} />}
+    </Sequence>
+  );
+};
 
 type Pose = { tx: number; ty: number; sc: number; rot: number; op: number; bx: number; by: number };
 
-/** Posição da cena durante a troca. p vai de 0 (em cena) a 1 (fora de cena). */
-const poseDaTroca = (tipo: Transicao, p: number, entra: boolean, W: number, H: number): Pose => {
+/**
+ * Posição da cena durante a troca. "afasta" vai de 0 (em cena) a 1 (fora de cena) e "t" é o avanço da troca
+ * (0 a 1), usado para o borrão de movimento, que é maior no meio da troca (onde a velocidade é maior).
+ * Nas trocas de deslize a que sai e a que entra andam juntas, sem sobrar vazio entre elas.
+ */
+const poseDaTroca = (tipo: Transicao, afasta: number, t: number, entra: boolean, W: number, H: number): Pose => {
   const base: Pose = { tx: 0, ty: 0, sc: 1, rot: 0, op: 1, bx: 0, by: 0 };
   const d = entra ? 1 : -1;
+  const v = Math.sin(Math.PI * t); // 0 nas pontas, 1 no meio
+  const p = afasta;
   switch (tipo) {
     case "whip-esq":
-      return { ...base, tx: -d * W * p, bx: 70 * p };
+      return { ...base, tx: -d * W * p, bx: 26 * v };
     case "subir":
-      return { ...base, ty: d * H * p, by: 70 * p };
+      return { ...base, ty: d * H * p, by: 26 * v };
     case "descer":
-      return { ...base, ty: -d * H * p, by: 70 * p };
-    case "zoom-in": // a câmera "entra" na cena: a que sai cresce, a que entra cresce de longe
-      return entra ? { ...base, sc: 1 - 0.45 * p, op: 1 - 0.6 * p, bx: 22 * p, by: 22 * p } : { ...base, sc: 1 + 0.9 * p, op: 1 - 0.5 * p, bx: 26 * p, by: 26 * p };
-    case "zoom-out": // a câmera "se afasta": a que sai encolhe, a que entra vem de perto
-      return entra ? { ...base, sc: 1 + 0.7 * p, op: 1 - 0.5 * p, bx: 22 * p, by: 22 * p } : { ...base, sc: 1 - 0.45 * p, op: 1 - 0.7 * p, bx: 18 * p, by: 18 * p };
-    case "girar":
-      return { ...base, rot: -d * 14 * p, sc: entra ? 1 - 0.4 * p : 1 + 0.6 * p, op: 1 - 0.7 * p, bx: 18 * p, by: 18 * p };
-    default: // "whip"
-      return { ...base, tx: d * W * p, bx: 70 * p };
+      return { ...base, ty: -d * H * p, by: 26 * v };
+    case "zoom-in": // a câmera avança: a que sai cresce, a que entra chega de um pouco mais longe
+      return entra ? { ...base, sc: 1 - 0.2 * p, op: 1 - p, bx: 12 * v, by: 12 * v } : { ...base, sc: 1 + 0.3 * p, bx: 12 * v, by: 12 * v };
+    case "zoom-out": // a câmera recua: a que sai encolhe um pouco, a que entra vem de mais perto
+      return entra ? { ...base, sc: 1 + 0.28 * p, op: 1 - p, bx: 12 * v, by: 12 * v } : { ...base, sc: 1 - 0.12 * p, bx: 12 * v, by: 12 * v };
+    case "girar": // giro sutil, com zoom, em vez de uma rotação grande
+      return entra ? { ...base, rot: -5 * p, sc: 1 - 0.12 * p, op: 1 - p } : { ...base, rot: 3 * p, sc: 1 + 0.1 * p }; // sem borrão: filtro + rotação gera faixas no render
+    default: // "whip": empurra para a esquerda
+      return { ...base, tx: d * W * p, bx: 26 * v };
   }
 };
 
@@ -145,7 +164,8 @@ const camera = (m: Movimento | undefined, t: number) => {
 };
 
 const CenaInterna: React.FC<{
-  dur: number;
+  total: number;
+  troca: number;
   tom?: Tom;
   primeira?: boolean;
   ultima?: boolean;
@@ -154,21 +174,23 @@ const CenaInterna: React.FC<{
   movimento?: Movimento;
   id: string;
   children: React.ReactNode;
-}> = ({ dur, tom, primeira, ultima, entrada = "whip", saida = "whip", movimento, id, children }) => {
+}> = ({ total, troca, tom, primeira, ultima, entrada = "whip", saida = "whip", movimento, id, children }) => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const entra = primeira ? 0 : interpolate(f, [0, 8], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const sai = ultima ? 0 : interpolate(f, [dur - 7, dur], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const pose = sai > 0 ? poseDaTroca(saida, sai, false, width, height) : poseDaTroca(entrada, entra, true, width, height);
+  // Avanço (0 a 1) da troca de entrada e da troca de saída, com aceleração e frenagem suaves.
+  const tEntra = primeira ? 1 : interpolate(f, [0, troca], [0, 1], { ...clamp, easing: suave });
+  const tSai = ultima ? 0 : interpolate(f, [total - troca, total], [0, 1], { ...clamp, easing: suave });
+  const pose = tSai > 0 ? poseDaTroca(saida, tSai, tSai, false, width, height) : poseDaTroca(entrada, 1 - tEntra, tEntra, true, width, height);
   const bx = r(pose.bx);
   const by = r(pose.by);
-  const cam = camera(movimento, f / Math.max(1, dur));
+  const cam = camera(movimento, f / Math.max(1, total));
   return (
     <AbsoluteFill
       style={{
         transform: `translate(${rf(pose.tx)}px, ${rf(pose.ty)}px) rotate(${rf(pose.rot)}deg) scale(${rf(pose.sc)})`,
         opacity: rf(pose.op),
-        filter: bx > 0.5 || by > 0.5 ? `url(#${id})` : undefined,
+        // Borrão igual nos dois eixos (zoom, giro): filtro CSS. Só de um eixo (deslize): filtro SVG de movimento.
+        filter: bx > 0.5 && by > 0.5 ? `blur(${bx}px)` : bx > 0.5 || by > 0.5 ? `url(#${id})` : undefined,
       }}
     >
       <svg width="0" height="0" style={{ position: "absolute" }}>
