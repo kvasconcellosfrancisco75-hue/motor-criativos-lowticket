@@ -21,6 +21,8 @@ export const SONS = { pop, whoosh, notif, caixa } as const;
 export type Som = keyof typeof SONS;
 
 export const r = (n: number) => Math.round(n * 100) / 100;
+/** Alta precisão para escala e rotação: com 2 casas, o zoom lento sobe em degraus de 1% e "treme". */
+export const rf = (n: number) => Math.round(n * 100000) / 100000;
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /* ---------- Tema ---------- */
@@ -164,8 +166,8 @@ const CenaInterna: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        transform: `translate(${r(pose.tx)}px, ${r(pose.ty)}px) rotate(${r(pose.rot)}deg) scale(${r(pose.sc)})`,
-        opacity: r(pose.op),
+        transform: `translate(${rf(pose.tx)}px, ${rf(pose.ty)}px) rotate(${rf(pose.rot)}deg) scale(${rf(pose.sc)})`,
+        opacity: rf(pose.op),
         filter: bx > 0.5 || by > 0.5 ? `url(#${id})` : undefined,
       }}
     >
@@ -174,7 +176,7 @@ const CenaInterna: React.FC<{
           <feGaussianBlur stdDeviation={`${bx} ${by}`} />
         </filter>
       </svg>
-      <AbsoluteFill style={{ transform: `translate(${r(cam.x)}px, ${r(cam.y)}px) scale(${r(cam.s)})` }}>
+      <AbsoluteFill style={{ transform: `translate(${rf(cam.x)}px, ${rf(cam.y)}px) scale(${rf(cam.s)})` }}>
         <Fundo tom={tom} />
         {children}
       </AbsoluteFill>
