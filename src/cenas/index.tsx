@@ -61,7 +61,7 @@ const CenaTitulo: React.FC<P> = ({ cena, dur }) => {
           <FraseComMarca texto={l} marca={marca} delay={8 + i * k} tom={cena.tom} />
         </Titulo>
       ))}
-      <Personagem arquivo={cena.personagem} altura={ALTURA_PERSONAGEM} delay={4 + k} lado="direita" />
+      <Personagem arquivo={cena.personagem} altura={num(cena.dados.alturaPersonagem) || ALTURA_PERSONAGEM} delay={4 + k} lado={(str(cena.dados.ladoPersonagem) || "direita") as "esquerda" | "direita" | "centro"} />
       <Efeito em={2} som="pop" volume={0.4} />
     </AbsoluteFill>
   );
@@ -305,9 +305,11 @@ const CenaCTA: React.FC<P> = ({ cena, dur }) => {
   const pulso = f > botaoEm + 20 ? 1 + Math.sin((f - botaoEm - 20) / 5) * 0.035 : 1;
   const anel = f > botaoEm + 20 ? ((f - botaoEm - 20) % 36) / 36 : 0;
   const marca = str(cena.dados.marca);
+  /** "personagemNoTexto": false deixa a personagem só para a fase do botão. */
+  const persNoTexto = Boolean(cena.personagem) && cena.dados.personagemNoTexto !== false;
   return (
-    <AbsoluteFill style={{ ...pad, justifyContent: fase < fases.length && cena.personagem ? "flex-start" : "center" }}>
-      {fase < fases.length && <Personagem arquivo={cena.personagem} altura={ALTURA_PERSONAGEM} delay={6} lado="direita" />}
+    <AbsoluteFill style={{ ...pad, justifyContent: fase < fases.length && persNoTexto ? "flex-start" : "center" }}>
+      {fase < fases.length && persNoTexto && <Personagem arquivo={cena.personagem} altura={ALTURA_PERSONAGEM} delay={6} lado="direita" />}
       {fase < fases.length &&
         fases[fase].map((l, i) => (
           <Titulo key={`${fase}-${i}`} delay={fase * faseDur + 2 + i * 8} tamanho={caber(fases[fase], cena.personagem ? 165 : 190, 980)} cor={c.texto} style={{ lineHeight: 1.04 }}>
