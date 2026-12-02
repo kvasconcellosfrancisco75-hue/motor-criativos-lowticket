@@ -43,6 +43,10 @@ const DIA = 86400000;
 /** Ticket dentro da faixa low ticket da configuração (padrão: de R$ 17 a R$ 97). */
 const naFaixa = (p?: number) => p !== undefined && p >= crit.preco_min && p <= crit.preco_max;
 const pais = cfg.pais ?? "BR";
+/** Moeda do radar: "BRL" (padrão) ou "EUR" (ofertas para Portugal: preço lido em euro, país do checkout = Portugal). */
+const EUR = (cfg.moeda ?? "BRL") === "EUR";
+/** Há um valor na moeda do radar? ("R$ 19,90"; em euro também "€19,90", "19,90 €", "EUR 19.90") */
+const TEM_PRECO = EUR ? /(€\s*\d|\d\s*€|\bEUR\s*\d|\d\s*EUR\b)/i : /R\$\s*\d/;
 const fonte: "navegador" | "apify" = (a.fonte ?? cfg.fonte ?? "navegador") as any;
 
 // ───────────────────────────── app (progresso e resultado) ─────────────────────────────
@@ -120,6 +124,7 @@ const COMPARTILHADOS = [
   "wixsite.com", "sites.google.com", "carrd.co", "hub.la", "ticto.app", "greenn.com.br", "braip.com",
   "cakto.com.br", "perfectpay.com.br", "kirvano.com", "lastlink.com", "pepper.com.br", "payt.com.br",
   "notion.site", "canva.site", "my.canva.site", "blogspot.com", "wordpress.com", "systeme.io",
+  "gumroad.com", "stripe.com", "paypal.com", "podia.com", "teachable.com", "kajabi.com", "thinkific.com",
 ];
 const host = (url: string) => {
   try {
@@ -334,12 +339,42 @@ const CHECKOUTS: [string, string][] = [
   ["greenn.com.br", "Greenn"], ["braip.com", "Braip"], ["cakto.com.br", "Cakto"], ["lastlink.com", "Lastlink"], ["hub.la", "Hubla"],
   ["pepper.com.br", "Pepper"], ["payt.com.br", "Payt"], ["kirvano.com", "Kirvano"], ["doppus.com", "Doppus"], ["yampi.com.br", "Yampi"],
   ["appmax.com.br", "Appmax"], ["wiapy.com", "Wiapy"], ["assiny.com.br", "Assiny"], ["zouti.com.br", "Zouti"], ["checkout.stripe.com", "Stripe"], ["mercadopago.com.br", "Mercado Pago"], ["pagar.me", "Pagar.me"], ["disrupty.com.br", "Disrupty"], ["luna.checkout", "Luna"], ["digitalmanager.guru", "Guru"], ["pagtrust.com.br", "PagTrust"], ["vega.app", "Vega"],
+  ["buy.stripe.com", "Stripe"], ["paypal.com", "PayPal"], ["gumroad.com", "Gumroad"], ["paddle.com", "Paddle"], ["lemonsqueezy.com", "Lemon Squeezy"],
+  ["copecart.com", "CopeCart"], ["digistore24.com", "Digistore24"], ["thrivecart.com", "ThriveCart"], ["samcart.com", "SamCart"], ["elopage.com", "elopage"],
 ];
 const plataformaDe = (url: string) => CHECKOUTS.find(([d]) => temDominio(host(url), d))?.[1];
 
-/** Preços em reais num texto, sem os valores de parcela ("12x de R$ 2,47"). */
+/** Número em texto: aceita 1.234,56 · 1,234.56 · 19,90 · 19.90 · 1.234 (3 casas depois do último separador = milhar). */
+const numero = (t: string) => {
+  const x = t.replace(/\s/g, "");
+  const u = Math.max(x.lastIndexOf(","), x.lastIndexOf("."));
+  if (u < 0) return Number(x);
+  if (x.length - u - 1 === 3) return Number(x.replace(/[.,]/g, ""));
+  return Number(x.slice(0, u).replace(/[.,]/g, "") + "." + x.slice(u + 1));
+};
+const NUM_EUR = "\\d{1,3}(?:[.\\s]\\d{3})*(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?";
+/** Valores em euro: "€ 19,90", "€19.90", "19,90 €", "19,90€", "EUR 19.90". */
+function todosEUR(texto: string) {
+  const out: { valor: number; i: number }[] = [];
+  const re = new RegExp(`(?:€|\\bEUR)\\s*(${NUM_EUR})|(${NUM_EUR})\\s*(?:€|\\bEUR\\b)`, "gi");
+  for (const m of texto.matchAll(re)) {
+    const valor = numero(m[1] ?? m[2]);
+    if (Number.isFinite(valor) && valor >= 3 && valor <= 20000) out.push({ valor, i: m.index ?? 0 });
+  }
+  return out;
+}
+
+/** Preços (em reais, ou em euro com moeda "EUR") num texto, sem os valores de parcela ("12x de R$ 2,47"). */
 export function precos(texto: string) {
   const out: { valor: number; destaque: boolean }[] = [];
+  if (EUR) {
+    for (const x of todosEUR(texto)) {
+      const antes = sem(texto.slice(Math.max(0, x.i - 30), x.i));
+      if (/\d+\s*x\s*(de\s*)?$/.test(antes) || /parcela|mensal|mensais|\/mes|por mes|ao mes|\/month|\bmes\b/.test(sem(texto.slice(x.i, x.i + 28)))) continue;
+      out.push({ valor: x.valor, destaque: /\b(por|apenas|so|hoje|somente|investimento|valor|total)\b\W*(de\W*)?$/.test(antes) });
+    }
+    return out;
+  }
   const re = /R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(texto))) {
@@ -369,6 +404,20 @@ const BUMP =
  * order bump. Sem nada confiável, devolve undefined e quem chama usa a página de vendas.
  */
 export function precoCheckout(texto: string): number | undefined {
+  if (EUR) {
+    const l = todosEUR(texto);
+    const corte = texto.search(BUMP);
+    const lim = corte < 0 ? Infinity : corte;
+    // "Total 19,90 €", "Pagamento único 19,90 €", "Pagar hoje 19,90 €": do pedido sem bumps (bumps vêm desmarcados).
+    const total = l.find((x) => /\b(total|pagamento unico|a pagar|pagar hoje|hoje|today)\b\W*$/.test(sem(texto.slice(Math.max(0, x.i - 25), x.i))));
+    if (total) return total.valor;
+    return l.find((x) => {
+      if (x.i >= lim) return false;
+      const antes = sem(texto.slice(Math.max(0, x.i - 14), x.i));
+      const depois = sem(texto.slice(x.i, x.i + 28));
+      return !(/\d\s*x\s*(de\s*)?$/.test(antes) || /\bde\s*$/.test(antes) || /\/mes|por mes|ao mes|\/month|mensal/.test(depois));
+    })?.valor;
+  }
   const num = (x: string) => Number(x.replace(/\./g, "").replace(",", "."));
   const valido = (v: number) => Number.isFinite(v) && v >= 5 && v <= 20000;
   const corte = texto.search(BUMP);
@@ -441,10 +490,10 @@ const LOJAS: [RegExp, string][] = [
 ];
 /** Frete e entrega física. "Entrega imediata" e "receba no e-mail" (digitais) não contam. */
 const FRETE =
-  /(\bfretes?\b|calcul(e|ar) (o )?(frete|prazo|entrega)|prazo de entrega|forma de entrega|op[çc][õo]es de (frete|entrega)|m[ée]todo de envio|sedex|\bpac\b|transportadora|correios|pagamento na entrega|endere[çc]o de entrega|enviamos para todo|c[óo]digo de rastre)/i;
+  /(\bfretes?\b|\bportes? (de envio|gr[áa]tis)|envio gratuito|\bctt\b|calcul(e|ar) (o )?(frete|prazo|entrega)|prazo de entrega|forma de entrega|op[çc][õo]es de (frete|entrega)|m[ée]todo de envio|sedex|\bpac\b|transportadora|correios|pagamento na entrega|endere[çc]o de entrega|enviamos para todo|c[óo]digo de rastre)/i;
 const motivoFisico = (texto: string) => texto.match(FRETE)?.[0];
 /** Na página de vendas, só os sinais fortes: página de infoproduto às vezes diz "nada chega pelos Correios". */
-const FRETE_PAGINA = /(calcul(e|ar) (o )?frete|frete gr[áa]tis|prazo de entrega|pagamento na entrega|enviamos para todo|entregamos em todo|c[óo]digo de rastre)/i;
+const FRETE_PAGINA = /(portes? (de envio|gr[áa]tis)|\bctt\b|calcul(e|ar) (o )?frete|frete gr[áa]tis|prazo de entrega|pagamento na entrega|enviamos para todo|entregamos em todo|c[óo]digo de rastre)/i;
 
 /** Botões que levam ao checkout ("Quero comprar", "Garantir minha vaga"...). */
 const BOTAO_COMPRA = /(comprar|compre|quero|garant|adquir|acessar agora|acesso imediato|sim,? eu|matricul|inscrev|come[çc]ar agora|pegar|baixar agora|liberar|aproveitar|finalizar)/i;
@@ -478,9 +527,9 @@ async function iniciarNavegador() {
 }
 const novaAba = async () => {
   const ctx = await navegador.newContext({
-    locale: "pt-BR",
-    timezoneId: "America/Sao_Paulo",
-    extraHTTPHeaders: { "Accept-Language": "pt-BR,pt;q=0.9" },
+    locale: EUR ? "pt-PT" : "pt-BR",
+    timezoneId: EUR ? "Europe/Lisbon" : "America/Sao_Paulo",
+    extraHTTPHeaders: { "Accept-Language": EUR ? "pt-PT,pt;q=0.9" : "pt-BR,pt;q=0.9" },
     userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36",
   });
   return { ctx, p: await ctx.newPage() };
@@ -558,7 +607,7 @@ export async function lerVendas(url: string): Promise<{ titulo: string; texto: s
 async function blocosDoCheckout(p: any): Promise<{ bumps: string[]; resto: string }> {
   return p.evaluate(() => {
     const termos = /(termos|pol[íi]tica|privacidade|li e aceito|concordo|aceito receber|lembrar|salvar (meus )?dados|dois cart[õo]es|cupom|autor\b)/i;
-    const preco = /(R\$|US\$|\$|€)\s?\d/;
+    const preco = /(R\$|US\$|\$|€)\s?\d|\d\s?€/;
     const acao = /(adicionar|add to (purchase|order|cart)|adicione|sim,? ?(eu )?quero|quero (aproveitar|adicionar|levar)|incluir|also buy)/i;
     const caixas = [
       ...document.querySelectorAll('input[type="checkbox"], [role="checkbox"], [role="switch"]'),
@@ -579,7 +628,7 @@ async function blocosDoCheckout(p: any): Promise<{ bumps: string[]; resto: strin
         const t = el.innerText || "";
         if (/(detalhes da compra|resumo (do pedido|da compra)|order (details|summary)|^\s*total\b)/i.test(t)) break;
         // Só parcela ("12x de R$ 2,05") ainda não é o bloco inteiro do bump: sobe até achar o preço.
-        if (!preco.test(t.replace(/\d+\s*x\s*(de|of)?\s*(R\$|US\$|\$)\s?[\d.,]+\*?/gi, ""))) continue;
+        if (!preco.test(t.replace(/\d+\s*x\s*(de|of)?\s*(R\$|US\$|\$|€)\s?[\d.,]+\*?/gi, ""))) continue;
         if (t.length < 900 && !termos.test(t.slice(0, 160)) && !blocos.some((b) => b.contains(el!) || el!.contains(b))) blocos.push(el);
         break;
       }
@@ -598,7 +647,7 @@ function lerBump(texto: string): Bump {
   const linhas = texto.split(/\n+/).map((l) => limpar(l)).filter(Boolean);
   const generica = /^(sim|adicionar|adicione|add to|also buy|aproveite|leve|compre|oferta|com desconto|[ée] agora|s[óo] hoje|selecionar|quero|incluir|\d+%|r\$|us\$|\$|de r\$|por r\$|\d+\s*x)/i;
   const campo = /^(n[úu]mero|nome|cpf|cnpj|e-?mail|confirm|telefone|celular|cart[ãa]o|validade|cvv|c[óo]digo|card|expiration|security|detalhes|resumo|total|finalizar|salvar|parcelas|pagamento)/i;
-  const nome = linhas.find((l) => l.length >= 4 && !campo.test(l) && l.length <= 140 && !/R\$\s*\d/.test(l) && !generica.test(l)) ?? linhas[0] ?? "";
+  const nome = linhas.find((l) => l.length >= 4 && !campo.test(l) && l.length <= 140 && !TEM_PRECO.test(l) && !generica.test(l)) ?? linhas[0] ?? "";
   return { nome: nome.replace(/[\s:–—-]+$/, "").slice(0, 140), preco: precoProvavel(texto) };
 }
 
@@ -610,17 +659,20 @@ function bumpsPeloTexto(texto: string): Bump[] {
   let area = texto.slice(corte);
   const fim = area.search(/(detalhes da compra|resumo (do pedido|da compra)|order (details|summary)|finalizar (pagamento|compra)|comprar agora|buy now|salvar dados|existem campos inv[áa]lidos)/i);
   if (fim > 0) area = area.slice(0, fim);
-  const partes = area.split(BUMP).filter((t) => t && /R\$\s*\d/.test(t) && !BUMP.test(t));
+  const partes = area.split(BUMP).filter((t) => t && TEM_PRECO.test(t) && !BUMP.test(t));
   return partes.slice(0, 6).map(lerBump).filter((b) => b.preco !== undefined);
 }
 
 /** O front aparece em outra moeda? (bumps às vezes ficam em reais enquanto o produto principal vem em dólar) */
 const semReais = async (p: any) => {
   const t = await textoDe(p);
+  if (EUR) return !TEM_PRECO.test(t) || /(US\$|USD|R\$)\s?\d/.test(t);
   return !/R\$\s*\d/.test(t) || /(US\$|USD|EUR|€|\$)\s?\d/.test(t.replace(/R\$/g, ""));
 };
 
 /** Escolhe "Brasil" no seletor de país do checkout (Hotmart, Eduzz, Greenn e outros que usam o país do IP). */
+const NOMES_PAIS = EUR ? ["Portugal"] : ["Brazil", "Brasil"];
+const CODIGOS_PAIS = EUR ? ["PT", "pt"] : ["BR", "br"];
 async function trocarParaBrasil(p: any) {
   const seletor = p
     .locator('#country-select, #selectCountryInter, select[id*="country" i], select[name*="country" i], [id*="country" i]:is(button, [role=button], [role=combobox]), button:has-text("Change country"), button:has-text("Alterar país"), :text-is("Change country")')
@@ -628,17 +680,17 @@ async function trocarParaBrasil(p: any) {
   if (!(await seletor.count())) return false;
   const tag = await seletor.evaluate((e: Element) => e.tagName).catch(() => "");
   if (tag === "SELECT") {
-    for (const op of [{ label: "Brazil" }, { label: "Brasil" }, { value: "BR" }, { value: "br" }]) {
+    for (const op of [...NOMES_PAIS.map((label) => ({ label })), ...CODIGOS_PAIS.map((value) => ({ value }))]) {
       if (await seletor.selectOption(op, { timeout: 3000 }).then(() => true, () => false)) break;
     }
   } else {
     await seletor.click({ timeout: 4000 }).catch(() => {});
     await p.waitForTimeout(1200);
     const busca = p.locator('input[type="search"], input[placeholder*="country" i], input[placeholder*="país" i], input[placeholder*="pais" i]').first();
-    if (await busca.count()) await busca.fill("Bra").catch(() => {});
+    if (await busca.count()) await busca.fill(EUR ? "Port" : "Bra").catch(() => {});
     await p.waitForTimeout(600);
-    await p.getByText(/^\s*(🇧🇷\s*)?(Brazil|Brasil)\b/).first().click({ timeout: 4000 }).catch(async () => {
-      await p.getByText(/Bra[sz]il/).first().click({ timeout: 3000 }).catch(() => {});
+    await p.getByText(new RegExp(`^\\s*(?:\\S{1,4}\\s*)?(?:${NOMES_PAIS.join("|")})\\b`)).first().click({ timeout: 4000 }).catch(async () => {
+      await p.getByText(EUR ? /Portugal/ : /Bra[sz]il/).first().click({ timeout: 3000 }).catch(() => {});
     });
   }
   await p.waitForTimeout(4500);
@@ -682,7 +734,7 @@ export async function lerCheckout(url: string): Promise<Pick<Verificacao, "preco
     const lista = [...bumps.map(lerBump), ...bumpsPeloTexto(resto)].filter((b) => b.preco !== undefined);
     if (process.env.RADAR_DEBUG) console.log(JSON.stringify({ url: p.url(), blocos: bumps, resto: resto.replace(/\s+/g, " ").slice(0, 1500) }, null, 1));
     const tudo = await textoDe(p);
-    const moeda = /R\$\s*\d/.test(tudo) ? undefined : /US\$\s*\d|USD\s?\d|\$\s?\d/.test(tudo) ? "USD" : /€\s?\d|EUR\s?\d/.test(tudo) ? "EUR" : undefined;
+    const moeda = TEM_PRECO.test(tudo) ? undefined : EUR ? (/US\$\s*\d|USD\s?\d|\$\s?\d/.test(tudo) ? "USD" : /R\$\s*\d/.test(tudo) ? "BRL" : undefined) : /US\$\s*\d|USD\s?\d|\$\s?\d/.test(tudo) ? "USD" : /€\s?\d|EUR\s?\d/.test(tudo) ? "EUR" : undefined;
     return {
       preco: precoCheckout(resto),
       precos_checkout: [...new Set(precos(tudo).map((x) => x.valor))].sort((a, b) => a - b).slice(0, 15),
@@ -752,7 +804,7 @@ function avaliar(o: Oferta) {
     return;
   }
   const c: [boolean | null, string][] = [
-    [naFaixa(o.preco), o.preco === undefined ? (o.verificacao && !o.verificacao.checkout ? "checkout não encontrado" : "preço do checkout não encontrado") : `preço R$ ${o.preco} fora da faixa de R$ ${crit.preco_min} a R$ ${crit.preco_max}`],
+    [naFaixa(o.preco), o.preco === undefined ? (o.verificacao && !o.verificacao.checkout ? "checkout não encontrado" : "preço do checkout não encontrado") : `preço ${brl(o.preco)} fora da faixa de ${brl(crit.preco_min)} a ${brl(crit.preco_max)}`],
     [m.ativos >= crit.min_ativos, `${m.ativos} anúncios ativos (mínimo ${crit.min_ativos})`],
     [m.diasNoAr >= crit.min_dias, `criativo mais antigo com ${m.diasNoAr} dias (mínimo ${crit.min_dias})`],
     [m.novos >= crit.min_novos, `${m.novos} criativo(s) novo(s) em ${crit.novos_dias} dias (mínimo ${crit.min_novos})`],
@@ -769,7 +821,7 @@ const tendencia = (o: Oferta) => {
   const d = o.metricas.ativos - o.anterior;
   return d === 0 ? "estável" : `${d > 0 ? "+" : ""}${d} (antes ${o.anterior})`;
 };
-const brl = (v?: number) => (v === undefined ? "?" : `R$ ${v.toFixed(2).replace(".", ",")}`);
+const brl = (v?: number) => (v === undefined ? "?" : EUR ? `${v.toFixed(2).replace(".", ",")} €` : `R$ ${v.toFixed(2).replace(".", ",")}`);
 
 function blocoOferta(o: Oferta) {
   const m = o.metricas;
