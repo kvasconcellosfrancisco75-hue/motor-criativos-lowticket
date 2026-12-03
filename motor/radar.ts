@@ -51,6 +51,8 @@ const fonte: "navegador" | "apify" = (a.fonte ?? cfg.fonte ?? "navegador") as an
 
 // ───────────────────────────── app (progresso e resultado) ─────────────────────────────
 
+/** Mercado do app: o Brasil é o padrão; outro país (ex.: PT) vai para o app em separado, sem tocar no Brasil. */
+const mercado = pais === "BR" ? "" : pais;
 const API = (process.env.RADAR_API ?? "").replace(/\/$/, "");
 const TOKEN = process.env.RADAR_TOKEN ?? "";
 const execucao = `${diaHoje}-${hoje.getTime().toString(36)}`;
@@ -78,6 +80,7 @@ function chamarApp(metodo: "GET" | "POST", caminho: string, corpo?: unknown): an
 let ultimoAviso = { etapa: "", em: 0 };
 /** Progresso para o app: na troca de etapa sempre; dentro da etapa, no máximo a cada 20 s (poupa gravações). */
 function aviso(etapa: string, mensagem: string, passo?: number, total?: number) {
+  if (mercado) return; // o painel "agora" do app é do Brasil
   const agora = Date.now();
   if (etapa === ultimoAviso.etapa && agora - ultimoAviso.em < 20000 && passo !== total) return;
   ultimoAviso = { etapa, em: agora };
@@ -1002,7 +1005,7 @@ async function main() {
   // 4. Histórico e critérios
   const anteriores = fs.existsSync(pastaHist) ? fs.readdirSync(pastaHist).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f < `${diaHoje}.json`).sort() : [];
   // Com o app, o histórico vem dele (cada execução no GitHub Actions começa com a pasta vazia).
-  const remoto = API ? chamarApp("GET", "/api/historico") : undefined;
+  const remoto = API ? chamarApp("GET", `/api/historico${mercado ? `?mercado=${mercado}` : ""}`) : undefined;
   const ant: Record<string, { ativos: number; preco?: number }> =
     remoto?.historico ?? (anteriores.length ? lerJSON(path.join(pastaHist, anteriores[anteriores.length - 1])) : {});
   const dataAnterior: string | undefined = remoto?.data ?? (anteriores.length ? anteriores[anteriores.length - 1].slice(0, 10) : undefined);
@@ -1046,6 +1049,7 @@ async function main() {
     ];
     const r = chamarApp("POST", "/api/coleta/fim", {
       execucao,
+      mercado: mercado || "BR",
       data: diaHoje,
       inicio: hoje.toISOString(),
       fim: new Date().toISOString(),

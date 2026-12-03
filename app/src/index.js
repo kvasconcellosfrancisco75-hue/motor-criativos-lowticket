@@ -64,9 +64,14 @@ async function notificarTodos(env, mensagem) {
 
 const nomeOferta = (o) => o.titulo || o.chave;
 
+/** Mercado da coleta: "BR" (padrão) usa as chaves de sempre; outro país (ex.: "PT") guarda tudo com prefixo, sem tocar no Brasil. */
+const mercadoDe = (m) => (m && String(m).toUpperCase() !== "BR" ? String(m).toLowerCase().replace(/[^a-z]/g, "").slice(0, 4) : "");
+const pfx = (m) => (mercadoDe(m) ? `${mercadoDe(m)}:` : "");
+
 // ───────────── rotas do robô ─────────────
 
 async function evento(env, corpo) {
+  if (mercadoDe(corpo.mercado)) return { ok: true }; // outros mercados não mexem no painel "agora"
   const atual = await ler(env, "agora", {});
   const novo = atual.execucao !== corpo.execucao;
   const agora = {
@@ -87,9 +92,10 @@ async function evento(env, corpo) {
 }
 
 async function fim(env, corpo, ctx) {
-  await gravar(env, `coleta:${corpo.data}`, corpo);
+  const px = pfx(corpo.mercado);
+  await gravar(env, `${px}coleta:${corpo.data}`, corpo);
 
-  const indice = (await ler(env, "indice", [])).filter((x) => x.data !== corpo.data);
+  const indice = (await ler(env, `${px}indice`, [])).filter((x) => x.data !== corpo.data);
   indice.unshift({
     data: corpo.data,
     execucao: corpo.execucao,
@@ -98,19 +104,22 @@ async function fim(env, corpo, ctx) {
     contagem: corpo.contagem,
     escaladas: corpo.ofertas.filter((o) => o.status === "escalada").map((o) => ({ chave: o.chave, titulo: o.titulo, preco: o.preco })),
   });
-  await gravar(env, "indice", indice.sort((a, b) => (a.data < b.data ? 1 : -1)).slice(0, MAX_INDICE));
+  await gravar(env, `${px}indice`, indice.sort((a, b) => (a.data < b.data ? 1 : -1)).slice(0, MAX_INDICE));
 
-  await gravar(env, "historico", { data: corpo.data, historico: corpo.historico || {} });
+  await gravar(env, `${px}historico`, { data: corpo.data, historico: corpo.historico || {} });
 
   // Série de cada oferta (anúncios ativos por dia), para o gráfico da tendência.
-  const series = await ler(env, "series", {});
+  const series = await ler(env, `${px}series`, {});
   for (const o of corpo.ofertas) {
     if (!o.aprofundada) continue;
     const s = (series[o.chave] || []).filter((p) => p[0] !== corpo.data);
     s.push([corpo.data, o.ativos, o.status]);
     series[o.chave] = s.slice(-MAX_SERIE);
   }
-  await gravar(env, "series", series);
+  await gravar(env, `${px}series`, series);
+
+  // Outros mercados: só guardam o resultado (sem mexer no painel "agora" do Brasil e sem notificar).
+  if (px) return { ok: true, mercado: mercadoDe(corpo.mercado) };
 
   const atual = await ler(env, "agora", {});
   await gravar(env, "agora", {
@@ -146,6 +155,7 @@ async function fim(env, corpo, ctx) {
 }
 
 async function erro(env, corpo, ctx) {
+  if (mercadoDe(corpo.mercado)) return { ok: true };
   const atual = await ler(env, "agora", {});
   const msg = corpo.mensagem || "A coleta falhou";
   await gravar(env, "agora", {
@@ -187,7 +197,7 @@ export default {
     try {
       if (p.startsWith("/api/coleta/") || p === "/api/historico") {
         if (!robo(req, env)) return json({ erro: "não autorizado" }, 401);
-        if (p === "/api/historico") return json(await ler(env, "historico", { historico: {} }));
+        if (p === "/api/historico") return json(await ler(env, `${pfx(url.searchParams.get("mercado"))}historico`, { historico: {} }));
         const corpo = await req.json();
         if (p === "/api/coleta/evento" && post) return json(await evento(env, corpo));
         if (p === "/api/coleta/fim" && post) return json(await fim(env, corpo, ctx));
@@ -210,14 +220,15 @@ export default {
       if (!(await sessaoValida(req, env))) return json({ erro: "Entre com o código de acesso" }, 401);
 
       if (p === "/api/agora") return json(await ler(env, "agora", { estado: "nunca" }));
-      if (p === "/api/coletas") return json(await ler(env, "indice", []));
+      if (p === "/api/coletas") return json(await ler(env, `${pfx(url.searchParams.get("mercado"))}indice`, []));
       if (p === "/api/coleta") {
+        const px = pfx(url.searchParams.get("mercado"));
         let data = url.searchParams.get("data");
-        if (!data) data = (await ler(env, "indice", []))[0]?.data;
+        if (!data) data = (await ler(env, `${px}indice`, []))[0]?.data;
         if (!data) return json(null);
-        return json(await ler(env, `coleta:${data}`, null));
+        return json(await ler(env, `${px}coleta:${data}`, null));
       }
-      if (p === "/api/serie") return json((await ler(env, "series", {}))[url.searchParams.get("chave")] || []);
+      if (p === "/api/serie") return json((await ler(env, `${pfx(url.searchParams.get("mercado"))}series`, {}))[url.searchParams.get("chave")] || []);
 
       if (p === "/api/push/chave") return json({ chave: env.VAPID_PUBLICA });
       if (p === "/api/push/inscrever" && post) {

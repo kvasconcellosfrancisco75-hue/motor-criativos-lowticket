@@ -18,10 +18,20 @@ const estado = {
   status: "escalada",
   abertas: new Set(),
   series: {},
+  mercado: (() => {
+    try {
+      return localStorage.getItem("mercado") === "PT" ? "PT" : "BR";
+    } catch {
+      return "BR";
+    }
+  })(),
 };
+const MERCADOS = [["BR", "Brasil"], ["PT", "Portugal"]];
+const qm = (sep = "?") => (estado.mercado === "BR" ? "" : `${sep}mercado=${estado.mercado}`);
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const brl = (v) => (v == null ? "?" : `R$ ${Number(v).toFixed(2).replace(".", ",")}`);
+const brl = (v) => (v == null ? "?" : estado.mercado === "BR" ? `R$ ${Number(v).toFixed(2).replace(".", ",")}` : `${Number(v).toFixed(2).replace(".", ",")} €`);
+const seletorMercado = () => `<div class="segmentos" role="tablist" aria-label="Mercado">${MERCADOS.map(([k, n]) => `<button data-mercado="${k}" class="${estado.mercado === k ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
 const dataBR = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "");
 const diaSemana = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "short" });
 const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "");
@@ -227,10 +237,11 @@ function telaHoje() {
   const passado = estado.data && c && c.data !== hojeISO();
   $app.innerHTML = `
     <header class="topo">
-      <div><h1>Radar</h1><div class="sub">${c ? `Coleta de ${diaSemana(c.data)}, ${dataBR(c.data)}` : "Ofertas low ticket escaladas"}</div></div>
+      <div><h1>Radar</h1><div class="sub">${c ? `Coleta de ${diaSemana(c.data)}, ${dataBR(c.data)}` : "Ofertas low ticket escaladas"}${estado.mercado !== "BR" ? " · valores em euro" : ""}</div></div>
       ${passado ? `<button class="voltar" data-hoje>Mais recente</button>` : ""}
     </header>
-    ${passado ? "" : cartaoColeta()}
+    ${seletorMercado()}
+    ${passado || estado.mercado !== "BR" ? "" : cartaoColeta()}
     ${estado.coleta === undefined ? `<div class="carregando">Carregando…</div>` : listaOfertas()}`;
 }
 
@@ -239,13 +250,14 @@ function telaHoje() {
 function telaHistorico() {
   const ind = estado.indice;
   if (!ind) {
-    $app.innerHTML = `<header class="topo"><div><h1>Histórico</h1></div></header><div class="carregando">Carregando…</div>`;
+    $app.innerHTML = `<header class="topo"><div><h1>Histórico</h1></div></header>${seletorMercado()}<div class="carregando">Carregando…</div>`;
     return;
   }
   const ult = ind.slice(0, 30).reverse();
   const max = Math.max(1, ...ult.map((d) => d.contagem?.escaladas || 0));
   $app.innerHTML = `
     <header class="topo"><div><h1>Histórico</h1><div class="sub">${ind.length} coleta(s)</div></div></header>
+    ${seletorMercado()}
     ${ult.length > 1 ? `<div class="barras" role="img" aria-label="Escaladas por dia">${ult.map((d) => `<i style="height:${(100 * (d.contagem?.escaladas || 0)) / max}%" title="${dataBR(d.data)}: ${d.contagem?.escaladas}"></i>`).join("")}</div>` : ""}
     ${ind.length ? ind.map((d) => `
       <button class="dia" data-dia="${d.data}">
@@ -331,7 +343,7 @@ function desenhar() {
 }
 
 async function carregarColeta() {
-  estado.coleta = await api(`/api/coleta${estado.data ? `?data=${encodeURIComponent(estado.data)}` : ""}`);
+  estado.coleta = await api(`/api/coleta${estado.data ? `?data=${encodeURIComponent(estado.data)}${qm("&")}` : qm()}`);
 }
 
 let relogio;
@@ -353,7 +365,7 @@ $abas.addEventListener("click", async (ev) => {
   estado.tela = b.dataset.tela;
   desenhar();
   if (estado.tela === "historico") {
-    estado.indice = await api("/api/coletas").catch(() => []);
+    estado.indice = await api(`/api/coletas${qm()}`).catch(() => []);
     if (estado.tela === "historico") telaHistorico();
   }
 });
@@ -366,9 +378,27 @@ $app.addEventListener("click", async (ev) => {
     estado.abertas.has(k) ? estado.abertas.delete(k) : estado.abertas.add(k);
     telaHoje();
     if (estado.abertas.has(k) && !estado.series[k]) {
-      estado.series[k] = await api(`/api/serie?chave=${encodeURIComponent(k)}`).catch(() => []);
+      estado.series[k] = await api(`/api/serie?chave=${encodeURIComponent(k)}${qm("&")}`).catch(() => []);
       const alvo = document.querySelector(`[data-serie="${CSS.escape(k)}"]`);
       if (alvo) alvo.innerHTML = graficoSerie(estado.series[k]);
+    }
+    return;
+  }
+  const mer = t.closest("[data-mercado]");
+  if (mer && mer.dataset.mercado !== estado.mercado) {
+    estado.mercado = mer.dataset.mercado;
+    try {
+      localStorage.setItem("mercado", estado.mercado);
+    } catch {}
+    Object.assign(estado, { data: null, coleta: undefined, indice: undefined, series: {}, abertas: new Set() });
+    history.replaceState(null, "", "/");
+    desenhar();
+    if (estado.tela === "historico") {
+      estado.indice = await api(`/api/coletas${qm()}`).catch(() => []);
+      if (estado.tela === "historico") telaHistorico();
+    } else {
+      await carregarColeta().catch(() => (estado.coleta = null));
+      if (estado.tela === "hoje") desenhar();
     }
     return;
   }
