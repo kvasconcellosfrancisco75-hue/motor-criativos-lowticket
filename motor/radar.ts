@@ -795,6 +795,8 @@ type Oferta = {
   estimado?: boolean;
   metricas: Metricas;
   descoberta: { ativos: number; nota: number; termos: string[] };
+  /** Subnichos ("Saúde › Emagrecimento") das frases que encontraram a oferta (config "nichos"). */
+  nichos?: string[];
   verificacao?: Verificacao;
   preco?: number;
   anterior?: number;
@@ -840,6 +842,7 @@ function blocoOferta(o: Oferta) {
     `- Página: https://${m.destino}`,
     `- Anunciantes: ${m.paginas.slice(0, 5).map((p) => `[${p.nome || p.id}](${urlPagina(p.id)}) (${p.anuncios})`).join(", ")}${m.paginas.length > 5 ? ` e mais ${m.paginas.length - 5}` : ""}`,
   ];
+  if (o.nichos?.length) linhas.push(`- Nichos: ${o.nichos.join("; ")}`);
   if (v?.checkout) linhas.push(`- Checkout: ${v.checkout}`);
   if (v?.bumps.length) linhas.push(`- Order bumps${v.preenchido ? " (apareceram depois de preencher o nome)" : ""}: ${v.bumps.map((b) => `${b.nome || "sem nome"} (${brl(b.preco)})`).join("; ")}`);
   else if (v?.checkout) linhas.push(`- Order bumps: nenhum${v.preenchido ? " (nem depois de preencher o nome)" : ""}`);
@@ -851,6 +854,24 @@ function blocoOferta(o: Oferta) {
     for (const t of m.textos) linhas.push(`  - [${t.versoes}× desde ${t.inicio}](${t.link}) ${t.texto}`);
   }
   return linhas.join("\n");
+}
+
+/** Por subnicho: quantas ofertas as frases dele acharam, quantas são low ticket, quase lá e escaladas. */
+function resumoNichos(ofertas: Oferta[]) {
+  return (cfg.nichos ?? []).map((n: any) => {
+    const rotulo = `${n.nicho} › ${n.subnicho}`;
+    const lista = ofertas.filter((o) => o.nichos?.includes(rotulo));
+    return {
+      nicho: n.nicho as string,
+      subnicho: n.subnicho as string,
+      frases: (n.termos ?? []) as string[],
+      ofertas: lista.length,
+      verificadas: lista.filter((o) => o.verificacao).length,
+      low_ticket: lista.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).length,
+      quase: lista.filter((o) => o.status === "quase").length,
+      escaladas: lista.filter((o) => o.status === "escalada").length,
+    };
+  });
 }
 
 function relatorio(ofertas: Oferta[], resumo: string[]) {
@@ -871,6 +892,12 @@ function relatorio(ofertas: Oferta[], resumo: string[]) {
   if (!esc.length) md.push("Nenhuma oferta cumpriu todos os critérios nesta coleta.", "");
   md.push(`## Quase lá: falta um critério (${quase.length})`, "");
   for (const o of quase) md.push(blocoOferta(o), "");
+  const nichos = resumoNichos(ofertas);
+  if (nichos.length) {
+    md.push("## Por nicho", "", "| Nicho | Subnicho | Ofertas | Verificadas | Low ticket | Quase lá | Escaladas |", "|---|---|---|---|---|---|---|");
+    for (const n of nichos) md.push(`| ${n.nicho} | ${n.subnicho} | ${n.ofertas} | ${n.verificadas} | ${n.low_ticket} | ${n.quase} | ${n.escaladas} |`);
+    md.push("");
+  }
   return md.join("\n");
 }
 
@@ -886,7 +913,10 @@ async function main() {
   };
 
   // 1. Descoberta
-  const termos: string[] = a.termos ? a.termos.split(",").map((t) => t.trim()).filter(Boolean) : cfg.termos;
+  // Frases genéricas + frases dos nichos (config "nichos": nicho, subnicho e frases). --termos usa só as informadas.
+  const termoNicho = new Map<string, string[]>();
+  for (const n of cfg.nichos ?? []) for (const t of n.termos ?? []) termoNicho.set(t, [...(termoNicho.get(t) ?? []), `${n.nicho} › ${n.subnicho}`]);
+  const termos: string[] = a.termos ? a.termos.split(",").map((t) => t.trim()).filter(Boolean) : [...new Set<string>([...cfg.termos, ...termoNicho.keys()])];
   aviso("descoberta", `Começando: ${termos.length} buscas na Biblioteca de Anúncios`, 0, termos.length);
   let falhasBusca = 0;
   let brutos: any[];
@@ -930,6 +960,7 @@ async function main() {
     } as Oferta;
   });
   ofertas.sort((p, q) => q.descoberta.nota - p.descoberta.nota);
+  for (const o of ofertas) o.nichos = [...new Set(o.descoberta.termos.flatMap((t) => termoNicho.get(t) ?? []))];
   console.log(`${validos.length} anúncios de oferta em ${ofertas.length} ofertas. Descartados: ${[...descartes].map(([k, v]) => `${v} ${k}`).join(", ") || "nenhum"}.`);
 
   // 2. Preço das ofertas mais fortes
@@ -1055,6 +1086,7 @@ async function main() {
       fim: new Date().toISOString(),
       fonte,
       criterios: crit,
+      nichos_resumo: resumoNichos(ofertas),
       resumo: resumo.map((x) => x.replace(/\*\*/g, "")),
       contagem: {
         buscas: termos.length,
@@ -1070,6 +1102,7 @@ async function main() {
         chave: o.chave,
         status: o.status,
         falhas: o.falhas,
+        nichos: o.nichos ?? [],
         preco: o.preco,
         fonte_preco: o.verificacao?.fonte,
         plataforma: o.verificacao?.plataforma,

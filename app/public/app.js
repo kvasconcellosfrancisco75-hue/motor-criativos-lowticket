@@ -183,6 +183,7 @@ function cartaoOferta(o) {
         ${o.bumps?.length
           ? `<ul class="lista">${o.bumps.map((b) => `<li>${esc(b.nome || "Sem nome")} · <b>${brl(b.preco)}</b></li>`).join("")}</ul>${o.bumps_apos_nome ? `<p class="nota">Apareceram depois de preencher o nome no checkout.</p>` : ""}`
           : `<p class="nota">${o.checkout ? `Nenhum no checkout${o.bumps_apos_nome ? ", nem depois de preencher o nome" : ""}.` : "Checkout não encontrado."}</p>`}
+        ${o.nichos?.length ? `<h4>Nichos</h4><p class="nota">${o.nichos.map(esc).join("<br>")}</p>` : ""}
         <h4>Anunciantes</h4>
         <ul class="lista">${(o.paginas || []).map((p) => `<li><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.nome || p.id)}</a> · ${p.anuncios} na amostra</li>`).join("")}</ul>
         ${o.textos?.length ? `<h4>Criativos mais duplicados</h4><ul class="lista">${o.textos.map((t) => `<li class="criativo"><a href="${esc(t.link)}" target="_blank" rel="noopener">${t.versoes}× desde ${esc(t.inicio)}</a><small>${esc(t.texto)}</small></li>`).join("")}</ul>` : ""}
@@ -199,7 +200,7 @@ function cartaoOferta(o) {
         <div class="oferta-nome">${esc(nome)}${o.titulo ? `<div class="oferta-dominio">${esc(o.chave)}</div>` : ""}</div>
         <div class="preco">${brl(o.preco)}</div>
       </div>
-      ${o.plataforma ? `<span class="tag">${esc(o.plataforma)}</span>` : ""}${o.bumps?.length ? `<span class="tag">${o.bumps.length} order bump${o.bumps.length > 1 ? "s" : ""}</span>` : ""}
+      ${o.plataforma ? `<span class="tag">${esc(o.plataforma)}</span>` : ""}${(o.nichos || []).slice(0, 3).map((n) => `<span class="tag">${esc(n.split(" › ")[1] || n)}</span>`).join("")}${o.bumps?.length ? `<span class="tag">${o.bumps.length} order bump${o.bumps.length > 1 ? "s" : ""}</span>` : ""}
       <div class="metricas">
         <div class="metrica"><b>${o.estimado ? "≈" : ""}${o.ativos}${o.limitada ? "+" : ""}</b><span>ativos</span></div>
         <div class="metrica">${tendencia(o)}</div>
@@ -226,7 +227,14 @@ function listaOfertas() {
     quase: "Nenhuma oferta ficou a um critério de distância.",
     fora: "Nada por aqui.",
   }[estado.status];
+  const nichos = c.nichos_resumo?.length
+    ? `<details class="eventos"><summary>Por nicho (${c.nichos_resumo.length} subnichos)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
+        const l = c.nichos_resumo.filter((n) => n.nicho === g);
+        return l.length ? `<h4>${esc(g)}</h4><ul class="lista">${l.map((n) => `<li>${esc(n.subnicho)} · <b>${n.ofertas}</b> ofertas · ${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}</li>`).join("")}</ul>` : "";
+      }).join("")}</details>`
+    : "";
   return `
+    ${nichos}
     <div class="segmentos" role="tablist">${seg.map(([k, n]) => `<button data-status="${k}" class="${estado.status === k ? "ativo" : ""}">${n}<small>${por[k].length}</small></button>`).join("")}</div>
     ${daVez.length ? daVez.map(cartaoOferta).join("") : `<div class="vazio">${vazio}</div>`}
     <p class="nota">Critérios: ${c.criterios?.preco_min != null ? `de ${brl(c.criterios.preco_min)} a` : "até"} ${brl(c.criterios?.preco_max)} · ${c.criterios?.min_ativos}+ anúncios ativos · no ar há ${c.criterios?.min_dias}+ dias · criativo novo em ${c.criterios?.novos_dias} dias · sem queda forte.</p>`;
