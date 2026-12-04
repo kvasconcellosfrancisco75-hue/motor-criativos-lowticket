@@ -882,6 +882,9 @@ function resumoNichos(ofertas: Oferta[]) {
           status: o.status,
           fisico: !!o.verificacao?.fisico,
           url: o.metricas.url,
+          checkout: o.verificacao?.checkout,
+          biblioteca: o.metricas.paginas[0] ? urlPagina(o.metricas.paginas[0].id) : undefined,
+          anunciante: o.metricas.paginas[0]?.nome,
         })),
     };
   });

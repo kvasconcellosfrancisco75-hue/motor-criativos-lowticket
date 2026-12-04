@@ -179,3 +179,7 @@ details.subnicho .lista { margin-top: 8px; }
 .chip.ativo { background: var(--cartao); color: var(--texto); font-weight: 600; box-shadow: inset 0 0 0 1.5px currentColor; }
 .lista li.of-sub { display: flex; flex-direction: column; gap: 2px; }
 .of-meta { color: var(--suave); font-size: 13px; }
+.of-btn { all: unset; display: flex; flex-direction: column; gap: 2px; width: 100%; cursor: pointer; box-sizing: border-box; }
+.of-nome { color: var(--texto); font-weight: 600; }
+.of-card { margin-top: 8px; padding: 8px; background: var(--cartao-2); border-radius: 10px; }
+.botao.off { opacity: .5; }

@@ -18,6 +18,7 @@ const estado = {
   status: "escalada",
   abertas: new Set(),
   subAbertos: new Set(),
+  itensAbertos: new Set(),
   filtroSub: "",
   soLow: false,
   series: {},
@@ -228,7 +229,18 @@ function subnicho(n) {
   const resumo = `${n.ofertas} ofertas · ${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}`;
   const rot = { escalada: "escalada", quase: "quase lá" };
   return `<details class="subnicho" data-sub="${esc(rotulo)}"${estado.subAbertos.has(rotulo) ? " open" : ""}><summary>${esc(n.subnicho)} <small>${resumo}</small></summary>${itens.length
-    ? `<ul class="lista">${itens.map((o) => `<li class="of-sub">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titulo || o.chave)}</a>` : `<span>${esc(o.titulo || o.chave)}</span>`}<span class="of-meta">${o.preco != null ? `<b>${brl(o.preco)}</b>` : "preço ?"} · ${o.ativos} ativos${rot[o.status] ? ` · <b>${rot[o.status]}</b>` : ""}</span></li>`).join("")}</ul>${n.lista ? "" : `<p class="nota">Coleta antiga: só aparecem as ofertas aprofundadas.</p>`}`
+    ? `<ul class="lista">${itens.map((o) => {
+        const k = `${rotulo}|${o.chave}`;
+        const ab = estado.itensAbertos.has(k);
+        const bib = o.biblioteca || o.paginas?.[0]?.link;
+        return `<li class="of-sub"><button class="of-btn" data-item="${esc(k)}" aria-expanded="${ab}"><span class="of-nome">${esc(o.titulo || o.chave)}</span><span class="of-meta">${o.titulo ? `${esc(o.chave)} · ` : ""}${o.preco != null ? `<b>${brl(o.preco)}</b>` : "preço ?"} · ${o.ativos} ativos${rot[o.status] ? ` · <b>${rot[o.status]}</b>` : ""}</span></button>${ab ? `<div class="of-card">
+          <p class="nota">${o.anunciante || o.paginas?.[0]?.nome ? `Anunciante: ${esc(o.anunciante || o.paginas[0].nome)}` : ""}</p>
+          <div class="acoes">
+            ${o.url ? `<a class="botao principal" href="${esc(o.url)}" target="_blank" rel="noopener">Página</a>` : `<span class="botao off">Página: não encontrada</span>`}
+            ${o.checkout ? `<a class="botao" href="${esc(o.checkout)}" target="_blank" rel="noopener">Checkout</a>` : `<span class="botao off">Checkout: não lido</span>`}
+            ${bib ? `<a class="botao" href="${esc(bib)}" target="_blank" rel="noopener">Biblioteca</a>` : `<span class="botao off">Biblioteca: sem link</span>`}
+          </div></div>` : ""}</li>`;
+      }).join("")}</ul>${n.lista ? "" : `<p class="nota">Coleta antiga: só aparecem as ofertas aprofundadas.</p>`}`
     : `<p class="nota">${estado.soLow ? "Nenhuma oferta low ticket neste subnicho." : "Nenhuma oferta encontrada por este subnicho."}</p>`}</details>`;
 }
 
@@ -444,6 +456,12 @@ $app.addEventListener("click", async (ev) => {
       if (estado.tela === "hoje") desenhar();
     }
     return;
+  }
+  const it = t.closest("[data-item]");
+  if (it) {
+    const k = it.dataset.item;
+    estado.itensAbertos.has(k) ? estado.itensAbertos.delete(k) : estado.itensAbertos.add(k);
+    return telaHoje();
   }
   if (t.closest("[data-low]")) return ((estado.soLow = !estado.soLow), telaHoje());
   const st = t.closest("[data-status]");
