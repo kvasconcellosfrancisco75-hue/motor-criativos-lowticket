@@ -262,6 +262,47 @@ function filtros(c) {
   </div>`;
 }
 
+/** Oferta do critério "Adaptação para low ticket": nota, decisão e os seis itens com evidência. */
+function cartaoAdaptacao(o) {
+  const k = `ad:${o.chave}`;
+  const aberta = estado.abertas.has(k);
+  const cor = { Testar: "sobe", Ajustar: "", Descartar: "desce" }[o.decisao] || "";
+  const bib = o.paginas?.[0]?.link;
+  const m = estado.modelagem?.[o.chave];
+  const corpo = aberta
+    ? `<div class="oferta-corpo">
+        <ul class="lista">
+          <li>Tipo: <b>${esc(o.tipo)}</b>${o.nutra?.length ? ` (${esc(o.nutra.join(", "))})` : ""} · preço ${brl(o.preco)}</li>
+          <li>Dor principal: <b>${esc(o.dor || "não identificada")}</b></li>
+          <li>${o.maduros} anúncios com 7+ dias · ${o.estimado ? "≈" : ""}${o.ativos} ativos · no ar desde ${esc(o.mais_antigo)}</li>
+        </ul>
+        <h4>Pontuação</h4>
+        <ul class="lista">${(o.itens || []).map((i) => `<li class="of-sub"><span>${i.ok ? "✅" : "⬜"} <b>${esc(i.item)}</b></span><span class="of-meta">${esc(i.evidencia).replace(/\((https:\/\/[^\s)]+)\)/g, '(<a href="$1" target="_blank" rel="noopener">anúncio</a>)')}</span></li>`).join("")}</ul>
+        <h4>Produto de entrada</h4>
+        <p class="nota">${m?.entrada ? esc(m.entrada) : "Ainda não preenchido."}</p>
+        <div class="acoes">
+          ${o.url ? `<a class="botao principal" href="${esc(o.url)}" target="_blank" rel="noopener">Página</a>` : ""}
+          ${o.checkout ? `<a class="botao" href="${esc(o.checkout)}" target="_blank" rel="noopener">Checkout</a>` : ""}
+          ${bib ? `<a class="botao" href="${esc(bib)}" target="_blank" rel="noopener">Biblioteca</a>` : ""}
+        </div>
+      </div>`
+    : "";
+  return `<article class="oferta">
+    <button class="oferta-cab" data-abrir="${esc(k)}" aria-expanded="${aberta}">
+      <div class="oferta-linha1">
+        <div class="oferta-nome">${esc(o.titulo || o.chave)}${o.titulo ? `<div class="oferta-dominio">${esc(o.chave)}</div>` : ""}</div>
+        <div class="preco">${o.nota}/6</div>
+      </div>
+      <span class="tag"><b class="${cor}">${esc(o.decisao)}</b></span><span class="tag">${esc(o.tipo)}</span>${o.dor ? `<span class="tag">${esc(o.dor)}</span>` : ""}
+      <div class="metricas">
+        <div class="metrica"><b>${o.maduros}</b><span>7+ dias</span></div>
+        <div class="metrica"><b>${o.dias_no_ar}d</b><span>no ar</span></div>
+        <div class="metrica"><b>${brl(o.preco)}</b><span>preço</span></div>
+      </div>
+    </button>${corpo}
+  </article>`;
+}
+
 function listaOfertas() {
   const c = estado.coleta;
   if (!c) return `<div class="vazio"><b>Ainda sem resultados</b>Quando a primeira coleta terminar, as ofertas aparecem aqui.</div>`;
@@ -271,16 +312,20 @@ function listaOfertas() {
     if (!ehLow(o)) continue;
     por[o.status]?.push(o);
   }
+  por.adaptar = (c.adaptacao || []).filter((o) => !estado.filtroSub || o.nichos?.includes(estado.filtroSub));
   const seg = [
     ["escalada", "Escaladas"],
     ["quase", "Quase lá"],
     ["fora", "Outras"],
+    ["adaptar", "Adaptar"],
   ];
-  const daVez = por[estado.status].slice().sort((a, b) => b.ativos - a.ativos);
+  if (!por[estado.status]) estado.status = "escalada";
+  const daVez = estado.status === "adaptar" ? por.adaptar : por[estado.status].slice().sort((a, b) => b.ativos - a.ativos);
   const vazio = {
     escalada: "Nenhuma oferta cumpriu todos os critérios nesta coleta.",
     quase: "Nenhuma oferta ficou a um critério de distância.",
     fora: "Nada por aqui.",
+    adaptar: c.adaptacao ? "Nenhuma oferta nutra ou mais cara passou nos critérios de anúncio nesta coleta." : "Esta coleta é anterior ao critério de adaptação.",
   }[estado.status];
   const nichos = c.nichos_resumo?.length
     ? `<details class="eventos" id="painel-nicho"${estado.painelAberto ? " open" : ""}><summary>Por nicho (${c.nichos_resumo.filter((n) => n.low_ticket > 0).length} subnichos com low ticket)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
@@ -292,7 +337,8 @@ function listaOfertas() {
     ${filtros(c)}
     ${nichos}
     <div class="segmentos" role="tablist">${seg.map(([k, n]) => `<button data-status="${k}" class="${estado.status === k ? "ativo" : ""}">${n}<small>${por[k].length}</small></button>`).join("")}</div>
-    ${daVez.length ? daVez.map(cartaoOferta).join("") : `<div class="vazio">${vazio}</div>`}
+    ${estado.status === "adaptar" ? `<p class="nota">A dor desta oferta pode ser resolvida, em parte, com um produto digital barato? Seis itens, 1 ponto cada, só com evidência no texto. 5–6 testar · 3–4 ajustar · 0–2 descartar.</p>` : ""}
+    ${daVez.length ? daVez.map(estado.status === "adaptar" ? cartaoAdaptacao : cartaoOferta).join("") : `<div class="vazio">${vazio}</div>`}
     <p class="nota">Critérios: ${c.criterios?.preco_min != null ? `de ${brl(c.criterios.preco_min)} a` : "até"} ${brl(c.criterios?.preco_max)} · ${c.criterios?.min_ativos}+ anúncios com ${c.criterios?.min_dias_anuncio ?? 7}+ dias no ar · máx. ${c.criterios?.max_novos_dia ?? 3} lançados no mesmo dia e ${c.criterios?.max_novos_semana ?? 7} em ${c.criterios?.novos_dias} dias · no ar há ${c.criterios?.min_dias}+ dias · criativo novo em ${c.criterios?.novos_dias} dias · sem queda forte.</p>`;
 }
 
@@ -442,7 +488,7 @@ $app.addEventListener("click", async (ev) => {
     const k = abrir.dataset.abrir;
     estado.abertas.has(k) ? estado.abertas.delete(k) : estado.abertas.add(k);
     telaHoje();
-    if (estado.abertas.has(k) && !estado.series[k]) {
+    if (!k.startsWith("ad:") && estado.abertas.has(k) && !estado.series[k]) {
       estado.series[k] = await api(`/api/serie?chave=${encodeURIComponent(k)}${qm("&")}`).catch(() => []);
       const alvo = document.querySelector(`[data-serie="${CSS.escape(k)}"]`);
       if (alvo) alvo.innerHTML = graficoSerie(estado.series[k]);

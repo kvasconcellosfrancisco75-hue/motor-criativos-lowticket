@@ -209,7 +209,9 @@ export default {
         if (!robo(req, env)) return json({ erro: "não autorizado" }, 401);
         const { mercado, itens } = await req.json();
         const chave = `${pfx(mercado)}modelagem`;
-        await gravar(env, chave, { ...(await ler(env, chave, {})), ...(itens || {}) });
+        const atual = await ler(env, chave, {});
+        for (const [k, v] of Object.entries(itens || {})) atual[k] = { ...(atual[k] || {}), ...v };
+        await gravar(env, chave, atual);
         return json({ ok: true });
       }
 

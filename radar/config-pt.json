@@ -360,5 +360,23 @@
         "adestramento de cães"
       ]
     }
-  ]
+  ],
+  "adaptacao": {
+    "ativo": true,
+    "min_anunciantes": 3,
+    "min_dias": 14,
+    "resultado_dias": 7,
+    "verificar": 20,
+    "aprofundar": 6,
+    "termos": [
+      "suplemento natural",
+      "cápsulas",
+      "fórmula natural",
+      "portes grátis",
+      "compre 2 leve 3",
+      "envio gratuito",
+      "100% natural",
+      "colagénio"
+    ]
+  }
 }

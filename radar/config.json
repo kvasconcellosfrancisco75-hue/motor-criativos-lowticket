@@ -61,5 +61,23 @@
     "limite_por_pagina": 60,
     "custo_max_por_etapa_usd": 8,
     "custo_por_anuncio_usd": 0.0055
+  },
+  "adaptacao": {
+    "ativo": true,
+    "min_anunciantes": 3,
+    "min_dias": 14,
+    "resultado_dias": 7,
+    "verificar": 20,
+    "aprofundar": 6,
+    "termos": [
+      "suplemento natural",
+      "cápsulas",
+      "fórmula natural",
+      "compre 3 leve 5",
+      "frete grátis para todo o brasil",
+      "aprovado pela anvisa",
+      "100% natural",
+      "colágeno"
+    ]
   }
 }

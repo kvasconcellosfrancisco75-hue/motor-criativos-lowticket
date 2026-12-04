@@ -32,9 +32,12 @@ import { spawnSync } from "node:child_process";
 import { ApifyClient } from "apify-client";
 import { args, lerJSON, salvarJSON } from "./util";
 import { Biblioteca } from "./biblioteca";
+import { DORES, dorDe, nutraDe, pontuar, type Adaptacao, type Tipo } from "./adaptacao";
 
 const a = args();
 const cfg = lerJSON(path.resolve(a.config ?? "radar/config.json"));
+/** Critério "Adaptação para low ticket" (motor/adaptacao.ts): ofertas nutra, físicas com dor ou mais caras que a faixa. */
+const adapt = { ativo: true, min_anunciantes: 3, min_dias: 14, resultado_dias: 7, verificar: 20, aprofundar: 6, termos: [] as string[], ...(cfg.adaptacao ?? {}) };
 const crit = { preco_min: 17, preco_max: 97, min_ativos: 15, min_dias: 21, novos_dias: 7, min_novos: 1, min_dias_anuncio: 7, max_novos_dia: 3, max_novos_semana: 7, queda_max: 0.2, ...(cfg.criterios ?? {}) };
 const pastaDados = path.resolve(a.saida ?? cfg.saida ?? "radar/dados");
 const hoje = new Date();
@@ -484,6 +487,8 @@ type Verificacao = {
   fisico?: string;
   plataforma?: string;
   checkout?: string;
+  /** Sinais de produto nutra (suplemento, cosmético) na página de vendas. */
+  nutra?: string[];
   erro?: string;
 };
 
@@ -770,6 +775,9 @@ export async function lerCheckout(url: string): Promise<Pick<Verificacao, "preco
  * O preço registrado é o do CHECKOUT (o front, sem os order bumps). Criativo e legenda não contam.
  * Sem checkout encontrado, o preço fica vazio, a não ser que "preco_da_pagina_sem_checkout" esteja ligado.
  */
+/** Texto da página de vendas de cada destino verificado (para o critério de adaptação; não vai para o app). */
+const textoPagina = new Map<string, string>();
+
 async function verificar(destino: string): Promise<Verificacao> {
   const v: Verificacao = { precos_pagina: [], precos_checkout: [], bumps: [] };
   try {
@@ -789,6 +797,8 @@ async function verificar(destino: string): Promise<Verificacao> {
       Object.assign(v, ck, { fisico });
       if (v.preco !== undefined) v.fonte = "checkout";
     }
+    textoPagina.set(destino, pg.texto.slice(0, 40000));
+    v.nutra = nutraDe(pg.texto, !!v.fisico);
     if (v.preco === undefined && cfg.preco_da_pagina_sem_checkout) {
       const p = precoProvavel(pg.texto);
       if (p !== undefined) [v.preco, v.fonte] = [p, "página"];
@@ -815,6 +825,9 @@ type Oferta = {
   verificacao?: Verificacao;
   preco?: number;
   anterior?: number;
+  /** Dor principal dos textos (anúncios e página). */
+  dor?: string;
+  adaptacao?: Adaptacao & { tipo: Tipo };
 };
 
 function avaliar(o: Oferta) {
@@ -908,6 +921,25 @@ function resumoNichos(ofertas: Oferta[]) {
   });
 }
 
+/** Ficha do critério "Adaptação para low ticket" (mesmo formato de radar/criterio-adaptacao.md). */
+function blocoAdaptacao(o: Oferta) {
+  const ad = o.adaptacao!;
+  const m = o.metricas;
+  return [
+    `### Oferta: ${o.verificacao?.titulo || o.chave}`,
+    `- Data da análise: ${hoje.toLocaleDateString("pt-BR")}`,
+    `- Nicho: ${o.nichos?.length ? o.nichos.join("; ") : "—"}`,
+    `- Tipo: ${ad.tipo}${o.verificacao?.nutra ? ` (${o.verificacao.nutra.join(", ")})` : ""} · preço ${brl(o.preco)} · ${m.maduros} anúncios com ${crit.min_dias_anuncio}+ dias (${o.estimado ? "≈" : ""}${m.ativos} ativos)`,
+    `- Dor principal: ${ad.dor ?? "não identificada"}`,
+    `- Link da página e dos anúncios: ${m.url || o.chave} · ${m.paginas.slice(0, 2).map((p) => `[${p.nome || p.id}](${urlPagina(p.id)})`).join(", ")}`,
+    ...ad.itens.map((i) => `- ${i.item}: [${i.ok ? 1 : 0}] | evidência: ${i.evidencia}`),
+    `- **Nota: ${ad.nota}/6**`,
+    `- **Decisão:** ${ad.decisao}`,
+    `- Ideia de produto de entrada: (a preencher)`,
+    "",
+  ].join("\n");
+}
+
 function relatorio(ofertas: Oferta[], resumo: string[]) {
   const ordem = (l: Oferta[]) => l.sort((p, q) => q.metricas.ativos - p.metricas.ativos);
   const esc = ordem(ofertas.filter((o) => o.status === "escalada"));
@@ -926,6 +958,12 @@ function relatorio(ofertas: Oferta[], resumo: string[]) {
   if (!esc.length) md.push("Nenhuma oferta cumpriu todos os critérios nesta coleta.", "");
   md.push(`## Quase lá: falta um critério (${quase.length})`, "");
   for (const o of quase) md.push(blocoOferta(o), "");
+  const adaptadas = ofertas.filter((o) => o.adaptacao).sort((p, q) => q.adaptacao!.nota - p.adaptacao!.nota);
+  if (adapt.ativo) {
+    md.push(`## Adaptação para low ticket (${adaptadas.length})`, "", "Ofertas nutra, físicas com dor ou mais caras que a faixa, com volume de anúncios de 7+ dias e sem rajada. Pergunta: a dor pode ser resolvida, em parte, com um produto digital barato? Nota 5-6 testar, 3-4 ajustar, 0-2 descartar.", "");
+    if (!adaptadas.length) md.push("Nenhuma oferta nesta coleta.", "");
+    for (const o of adaptadas) md.push(blocoAdaptacao(o));
+  }
   const nichos = resumoNichos(ofertas);
   if (nichos.length) {
     md.push("## Por nicho", "", "| Nicho | Subnicho | Ofertas | Verificadas | Low ticket | Quase lá | Escaladas |", "|---|---|---|---|---|---|---|");
@@ -950,7 +988,7 @@ async function main() {
   // Frases genéricas + frases dos nichos (config "nichos": nicho, subnicho e frases). --termos usa só as informadas.
   const termoNicho = new Map<string, string[]>();
   for (const n of cfg.nichos ?? []) for (const t of n.termos ?? []) termoNicho.set(t, [...(termoNicho.get(t) ?? []), `${n.nicho} › ${n.subnicho}`]);
-  const termos: string[] = a.termos ? a.termos.split(",").map((t) => t.trim()).filter(Boolean) : [...new Set<string>([...cfg.termos, ...termoNicho.keys()])];
+  const termos: string[] = a.termos ? a.termos.split(",").map((t) => t.trim()).filter(Boolean) : [...new Set<string>([...cfg.termos, ...termoNicho.keys(), ...(adapt.ativo ? adapt.termos : [])])];
   aviso("descoberta", `Começando: ${termos.length} buscas na Biblioteca de Anúncios`, 0, termos.length);
   let falhasBusca = 0;
   let brutos: any[];
@@ -995,12 +1033,28 @@ async function main() {
   });
   ofertas.sort((p, q) => q.descoberta.nota - p.descoberta.nota);
   for (const o of ofertas) o.nichos = [...new Set(o.descoberta.termos.flatMap((t) => termoNicho.get(t) ?? []))];
+  // Textos de anúncio por oferta e anunciantes por dor (critério de adaptação).
+  const textosOferta = new Map<string, string[]>();
+  for (const [chave, ads] of grupos) textosOferta.set(chave, [...new Set(ads.map((x) => x.texto).filter(Boolean))]);
+  const anunciantesPorDor = new Map<string, Map<string, { nome: string; link: string }>>();
+  for (const x of validos) {
+    const s = sem(x.texto);
+    for (const [nome, re] of DORES) {
+      if (!re.test(s)) continue;
+      const m = anunciantesPorDor.get(nome) ?? new Map();
+      if (!m.has(x.paginaId)) m.set(x.paginaId, { nome: x.pagina, link: `https://www.facebook.com/ads/library/?id=${x.id}` });
+      anunciantesPorDor.set(nome, m);
+    }
+  }
+  for (const o of ofertas) o.dor = dorDe(textosOferta.get(o.chave) ?? []);
   console.log(`${validos.length} anúncios de oferta em ${ofertas.length} ofertas. Descartados: ${[...descartes].map(([k, v]) => `${v} ${k}`).join(", ") || "nenhum"}.`);
 
   // 2. Preço das ofertas mais fortes
   const nVerificar = Number(a["verificar"] ?? cfg.verificar_paginas ?? 40);
   if (!a["sem-verificar"]) {
     const alvo = ofertas.slice(0, nVerificar);
+    // Adaptação: mais páginas com dor identificada e volume de anúncios com 7+ dias, fora das já escolhidas.
+    if (adapt.ativo) alvo.push(...ofertas.slice(nVerificar).filter((o) => o.dor && o.metricas.maduros >= 5).slice(0, adapt.verificar));
     console.log(`\n[2/3 preço] abrindo a página de ${alvo.length} oferta(s)...`);
     for (const [i, o] of alvo.entries()) {
       aviso("preco", `Lendo o preço de ${o.chave} (${i + 1} de ${alvo.length})`, i + 1, alvo.length);
@@ -1015,7 +1069,15 @@ async function main() {
 
   // 3. Aprofundamento: todos os anúncios ativos das páginas que anunciam as ofertas low ticket
   const nAprofundar = Number(a.aprofundar ?? cfg.aprofundar ?? 12);
+  const tipoAdapt = (o: Oferta): Tipo | undefined => {
+    const v = o.verificacao;
+    if (!adapt.ativo || !v || v.erro) return undefined;
+    if (v.nutra) return "nutra";
+    if (v.fisico) return o.dor ? "produto físico" : undefined;
+    return o.preco !== undefined && o.preco > crit.preco_max ? "mais cara" : undefined;
+  };
   const alvos = ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).slice(0, nAprofundar);
+  for (const o of ofertas.filter((o) => tipoAdapt(o)).slice(0, adapt.aprofundar)) if (!alvos.includes(o)) alvos.push(o);
   if (!a["sem-aprofundar"] && alvos.length) {
     const limitePag = Number(cfg.apify?.limite_por_pagina ?? 60);
     const idsPag = [...new Set(alvos.flatMap((o) => o.metricas.paginas.slice(0, cfg.paginas_por_oferta ?? 2).map((p) => p.id)).filter(Boolean))];
@@ -1050,6 +1112,7 @@ async function main() {
       if (![...ids].some((id) => porPagina.has(id))) continue;
       const todos = [...(grupos.get(o.chave) ?? []), ...(gruposPag.get(o.chave) ?? [])];
       const unicos = [...new Map(todos.map((x) => [x.id, x])).values()];
+      textosOferta.set(o.chave, [...new Set(unicos.map((x) => x.texto).filter(Boolean))]);
       o.metricas = medir(unicos);
       o.aprofundada = true;
       o.limitada = fonte === "apify" && [...ids].some((id) => (porPagina.get(id) ?? 0) >= limitePag);
@@ -1084,6 +1147,29 @@ async function main() {
     if (ant[o.chave] && o.aprofundada) o.anterior = ant[o.chave].ativos;
     avaliar(o);
   }
+  // Adaptação para low ticket: só quem passa nos critérios de anúncio (volume com 7+ dias, sem rajada).
+  for (const o of ofertas) {
+    const tipo = tipoAdapt(o);
+    const m = o.metricas;
+    if (!tipo || m.maduros < crit.min_ativos || m.rajada > crit.max_novos_dia || m.recentes > crit.max_novos_semana) continue;
+    const pagina = textoPagina.get(o.metricas.url || `https://${o.metricas.destino}`) ?? "";
+    const anuncios = textosOferta.get(o.chave) ?? [];
+    o.dor = dorDe([...anuncios, pagina]) ?? o.dor;
+    o.adaptacao = pontuar({
+      tipo,
+      nutra: o.verificacao?.nutra,
+      dor: o.dor,
+      anunciantesDaDor: o.dor ? [...(anunciantesPorDor.get(o.dor)?.values() ?? [])] : [],
+      diasNoAr: m.diasNoAr,
+      inicio: dataBR(m.maisAntigo),
+      textoPagina: pagina,
+      textosAnuncios: anuncios,
+      bumps: o.verificacao?.bumps ?? [],
+      cfg: adapt,
+    });
+  }
+  const adaptadas = ofertas.filter((o) => o.adaptacao).sort((p, q) => q.adaptacao!.nota - p.adaptacao!.nota || q.metricas.ativos - p.metricas.ativos);
+
   const hist: Record<string, { ativos: number; preco?: number }> = { ...ant };
   for (const o of ofertas) if (o.aprofundada) hist[o.chave] = { ativos: o.metricas.ativos, preco: o.preco };
   salvarJSON(path.join(pastaHist, `${diaHoje}.json`), hist);
@@ -1094,6 +1180,7 @@ async function main() {
     `${a["de-arquivo"] ? "Coleta reaproveitada" : `${termos.length} buscas`}, ${brutos.length} anúncios, ${validos.length} de oferta, ${ofertas.length} ofertas distintas.`,
     `${ofertas.filter((o) => o.verificacao).length} páginas abertas, ${ofertas.filter((o) => o.verificacao?.checkout).length} checkouts lidos, ${ofertas.filter((o) => o.verificacao?.bumps.length).length} com order bump, ${ofertas.filter((o) => o.verificacao?.fisico).length} produtos físicos descartados, ${ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).length} ofertas low ticket, ${ofertas.filter((o) => o.aprofundada).length} aprofundadas.`,
     `Resultado: **${esc} escalada(s)** e ${quase} quase lá.`,
+    ...(adapt.ativo ? [`Adaptação para low ticket: ${adaptadas.length} oferta(s) pontuada(s): ${adaptadas.filter((o) => o.adaptacao!.decisao === "Testar").length} testar, ${adaptadas.filter((o) => o.adaptacao!.decisao === "Ajustar").length} ajustar, ${adaptadas.filter((o) => o.adaptacao!.decisao === "Descartar").length} descartar.`] : []),
     dataAnterior ? `Tendência comparada com a coleta de ${dataAnterior}.` : "Primeira coleta: a tendência aparece a partir da próxima.",
     fonte === "apify" ? `Custo no Apify desta execução: US$ ${custoTotal.toFixed(2)}.` : `Fonte: navegador próprio (sem custo)${falhasBusca ? `; ${falhasBusca} busca(s) sem resultado` : ""}.`,
   ];
@@ -1124,6 +1211,28 @@ async function main() {
       fonte,
       criterios: crit,
       nichos_resumo: resumoNichos(ofertas),
+      adaptacao: adaptadas.map((o) => ({
+        chave: o.chave,
+        titulo: o.verificacao?.titulo,
+        url: o.metricas.url,
+        checkout: o.verificacao?.checkout,
+        plataforma: o.verificacao?.plataforma,
+        preco: o.preco,
+        tipo: o.adaptacao!.tipo,
+        nutra: o.verificacao?.nutra,
+        dor: o.adaptacao!.dor,
+        nichos: o.nichos ?? [],
+        ativos: o.metricas.ativos,
+        estimado: !!o.estimado,
+        maduros: o.metricas.maduros,
+        dias_no_ar: o.metricas.diasNoAr,
+        mais_antigo: dataBR(o.metricas.maisAntigo),
+        bumps: o.verificacao?.bumps ?? [],
+        nota: o.adaptacao!.nota,
+        decisao: o.adaptacao!.decisao,
+        itens: o.adaptacao!.itens,
+        paginas: o.metricas.paginas.slice(0, 3).map((p) => ({ ...p, link: urlPagina(p.id) })),
+      })),
       resumo: resumo.map((x) => x.replace(/\*\*/g, "")),
       contagem: {
         buscas: termos.length,
@@ -1132,6 +1241,7 @@ async function main() {
         ofertas: ofertas.length,
         low_ticket: ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).length,
         aprofundadas: ofertas.filter((o) => o.aprofundada).length,
+        adaptacao: adaptadas.length,
         escaladas: esc,
         quase,
       },
