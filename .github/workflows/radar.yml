@@ -4,7 +4,9 @@ name: Radar diário
 
 on:
   schedule:
-    - cron: "17 9 * * *" # 06:17 em Brasília (o GitHub pode atrasar alguns minutos)
+    # Reserva: o disparo principal vem de uma tarefa agendada às 06:17 (Brasília). O agendamento do GitHub
+    # costuma atrasar horas; quando chega, só coleta se o dia ainda não tiver coleta no app.
+    - cron: "17 9 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -14,26 +16,49 @@ concurrency:
 jobs:
   radar:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
+      - name: Já houve coleta hoje?
+        id: hoje
+        if: github.event_name == 'schedule'
+        env:
+          RADAR_API: ${{ secrets.RADAR_API }}
+          RADAR_TOKEN: ${{ secrets.RADAR_TOKEN }}
+        run: |
+          dia=$(date -u +%F) # o radar grava a coleta pela data em UTC
+          ultima=$(curl -sS "$RADAR_API/api/historico" -H "Authorization: Bearer $RADAR_TOKEN" | grep -o '"data":"[0-9-]*"' | head -1 | cut -d'"' -f4)
+          echo "Última coleta no app: ${ultima:-nenhuma}; hoje: $dia"
+          if [ "$ultima" = "$dia" ]; then echo "pular=sim" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/checkout@v4
+        if: steps.hoje.outputs.pular != 'sim'
 
       - uses: actions/setup-node@v4
+        if: steps.hoje.outputs.pular != 'sim'
         with:
           node-version: 22
           cache: npm
 
       - name: Dependências
+        if: steps.hoje.outputs.pular != 'sim'
         run: |
           npm ci --no-audit --no-fund
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
 
-      - name: Coleta
+      # Quando o Facebook bloqueia as buscas, a coleta sai vazia e o radar falha de propósito: tenta até 3 vezes.
+      - name: Coleta (até 3 tentativas)
+        if: steps.hoje.outputs.pular != 'sim'
         env:
           RADAR_API: ${{ secrets.RADAR_API }}
           RADAR_TOKEN: ${{ secrets.RADAR_TOKEN }}
-        run: npm run radar -- --saida "$RUNNER_TEMP/radar"
+        run: |
+          for t in 1 2 3; do
+            npm run radar -- --saida "$RUNNER_TEMP/radar" && exit 0
+            echo "Tentativa $t falhou."
+            if [ $t -lt 3 ]; then sleep 1200; fi
+          done
+          exit 1
 
       - name: Avisar o app se falhou
         if: failure()
@@ -44,4 +69,4 @@ jobs:
         run: |
           curl -sS -X POST "$RADAR_API/api/coleta/erro" \
             -H "Authorization: Bearer $RADAR_TOKEN" -H "Content-Type: application/json" \
-            --data "{\"mensagem\":\"A execução no GitHub Actions falhou. Log: $LOG\"}"
+            --data "{\"mensagem\":\"A coleta falhou nas 3 tentativas (o Facebook pode ter bloqueado as buscas). Log: $LOG\"}"

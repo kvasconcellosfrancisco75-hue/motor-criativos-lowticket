@@ -32,10 +32,13 @@ import { spawnSync } from "node:child_process";
 import { ApifyClient } from "apify-client";
 import { args, lerJSON, salvarJSON } from "./util";
 import { Biblioteca } from "./biblioteca";
+import { DORES, dorDe, nutraDe, pontuar, type Adaptacao, type Tipo } from "./adaptacao";
 
 const a = args();
 const cfg = lerJSON(path.resolve(a.config ?? "radar/config.json"));
-const crit = { preco_min: 17, preco_max: 97, min_ativos: 15, min_dias: 21, novos_dias: 7, min_novos: 1, queda_max: 0.2, ...(cfg.criterios ?? {}) };
+/** Critério "Adaptação para low ticket" (motor/adaptacao.ts): ofertas nutra, físicas com dor ou mais caras que a faixa. */
+const adapt = { ativo: true, min_anunciantes: 3, min_dias: 14, resultado_dias: 7, verificar: 20, aprofundar: 6, termos: [] as string[], ...(cfg.adaptacao ?? {}) };
+const crit = { preco_min: 17, preco_max: 97, min_ativos: 15, min_dias: 21, novos_dias: 7, min_novos: 1, min_dias_anuncio: 7, max_novos_dia: 3, max_novos_semana: 7, queda_max: 0.2, ...(cfg.criterios ?? {}) };
 const pastaDados = path.resolve(a.saida ?? cfg.saida ?? "radar/dados");
 const hoje = new Date();
 const diaHoje = hoje.toISOString().slice(0, 10);
@@ -43,10 +46,16 @@ const DIA = 86400000;
 /** Ticket dentro da faixa low ticket da configuração (padrão: de R$ 17 a R$ 97). */
 const naFaixa = (p?: number) => p !== undefined && p >= crit.preco_min && p <= crit.preco_max;
 const pais = cfg.pais ?? "BR";
+/** Moeda do radar: "BRL" (padrão) ou "EUR" (ofertas para Portugal: preço lido em euro, país do checkout = Portugal). */
+const EUR = (cfg.moeda ?? "BRL") === "EUR";
+/** Há um valor na moeda do radar? ("R$ 19,90"; em euro também "€19,90", "19,90 €", "EUR 19.90") */
+const TEM_PRECO = EUR ? /(€\s*\d|\d\s*€|\bEUR\s*\d|\d\s*EUR\b)/i : /R\$\s*\d/;
 const fonte: "navegador" | "apify" = (a.fonte ?? cfg.fonte ?? "navegador") as any;
 
 // ───────────────────────────── app (progresso e resultado) ─────────────────────────────
 
+/** Mercado do app: o Brasil é o padrão; outro país (ex.: PT) vai para o app em separado, sem tocar no Brasil. */
+const mercado = pais === "BR" ? "" : pais;
 const API = (process.env.RADAR_API ?? "").replace(/\/$/, "");
 const TOKEN = process.env.RADAR_TOKEN ?? "";
 const execucao = `${diaHoje}-${hoje.getTime().toString(36)}`;
@@ -74,6 +83,7 @@ function chamarApp(metodo: "GET" | "POST", caminho: string, corpo?: unknown): an
 let ultimoAviso = { etapa: "", em: 0 };
 /** Progresso para o app: na troca de etapa sempre; dentro da etapa, no máximo a cada 20 s (poupa gravações). */
 function aviso(etapa: string, mensagem: string, passo?: number, total?: number) {
+  if (mercado) return; // o painel "agora" do app é do Brasil
   const agora = Date.now();
   if (etapa === ultimoAviso.etapa && agora - ultimoAviso.em < 20000 && passo !== total) return;
   ultimoAviso = { etapa, em: agora };
@@ -120,6 +130,7 @@ const COMPARTILHADOS = [
   "wixsite.com", "sites.google.com", "carrd.co", "hub.la", "ticto.app", "greenn.com.br", "braip.com",
   "cakto.com.br", "perfectpay.com.br", "kirvano.com", "lastlink.com", "pepper.com.br", "payt.com.br",
   "notion.site", "canva.site", "my.canva.site", "blogspot.com", "wordpress.com", "systeme.io",
+  "gumroad.com", "stripe.com", "paypal.com", "podia.com", "teachable.com", "kajabi.com", "thinkific.com",
 ];
 const host = (url: string) => {
   try {
@@ -269,6 +280,12 @@ type Metricas = {
   maisAntigo: number;
   diasNoAr: number;
   novos: number;
+  /** Anúncios (com duplicados) cujo criativo está no ar há `min_dias_anuncio` dias ou mais: só eles contam para o mínimo de ativos. */
+  maduros: number;
+  /** Anúncios (com duplicados) lançados nos últimos `novos_dias` dias. */
+  recentes: number;
+  /** Maior número de anúncios lançados no mesmo dia, entre os recentes. */
+  rajada: number;
   destino: string;
   url: string;
   textos: { texto: string; link: string; versoes: number; inicio: string }[];
@@ -294,7 +311,16 @@ function medir(ads: Anuncio[]): Metricas {
   const destinoTop = [...destinos.entries()].sort((p, q) => q[1] - p[1])[0]?.[0] ?? "";
   const urlTop = criativos.find((x) => semRastreio(x.destino) === destinoTop)?.destino ?? "";
   const corteNovo = hoje.getTime() - crit.novos_dias * DIA;
+  const corteMaduro = hoje.getTime() - crit.min_dias_anuncio * DIA;
+  const porDia = new Map<string, number>();
+  for (const x of criativos.filter((x) => x.inicio >= corteNovo)) {
+    const d = new Date(x.inicio).toISOString().slice(0, 10);
+    porDia.set(d, (porDia.get(d) ?? 0) + x.versoes);
+  }
   return {
+    maduros: criativos.filter((x) => x.inicio && x.inicio <= corteMaduro).reduce((s, x) => s + x.versoes, 0),
+    recentes: criativos.filter((x) => x.inicio >= corteNovo).reduce((s, x) => s + x.versoes, 0),
+    rajada: Math.max(0, ...porDia.values()),
     ativos: criativos.reduce((s, x) => s + x.versoes, 0),
     criativos: criativos.length,
     paginas: [...paginas.values()].sort((p, q) => q.anuncios - p.anuncios),
@@ -334,12 +360,42 @@ const CHECKOUTS: [string, string][] = [
   ["greenn.com.br", "Greenn"], ["braip.com", "Braip"], ["cakto.com.br", "Cakto"], ["lastlink.com", "Lastlink"], ["hub.la", "Hubla"],
   ["pepper.com.br", "Pepper"], ["payt.com.br", "Payt"], ["kirvano.com", "Kirvano"], ["doppus.com", "Doppus"], ["yampi.com.br", "Yampi"],
   ["appmax.com.br", "Appmax"], ["wiapy.com", "Wiapy"], ["assiny.com.br", "Assiny"], ["zouti.com.br", "Zouti"], ["checkout.stripe.com", "Stripe"], ["mercadopago.com.br", "Mercado Pago"], ["pagar.me", "Pagar.me"], ["disrupty.com.br", "Disrupty"], ["luna.checkout", "Luna"], ["digitalmanager.guru", "Guru"], ["pagtrust.com.br", "PagTrust"], ["vega.app", "Vega"],
+  ["buy.stripe.com", "Stripe"], ["paypal.com", "PayPal"], ["gumroad.com", "Gumroad"], ["paddle.com", "Paddle"], ["lemonsqueezy.com", "Lemon Squeezy"],
+  ["copecart.com", "CopeCart"], ["digistore24.com", "Digistore24"], ["thrivecart.com", "ThriveCart"], ["samcart.com", "SamCart"], ["elopage.com", "elopage"],
 ];
 const plataformaDe = (url: string) => CHECKOUTS.find(([d]) => temDominio(host(url), d))?.[1];
 
-/** Preços em reais num texto, sem os valores de parcela ("12x de R$ 2,47"). */
+/** Número em texto: aceita 1.234,56 · 1,234.56 · 19,90 · 19.90 · 1.234 (3 casas depois do último separador = milhar). */
+const numero = (t: string) => {
+  const x = t.replace(/\s/g, "");
+  const u = Math.max(x.lastIndexOf(","), x.lastIndexOf("."));
+  if (u < 0) return Number(x);
+  if (x.length - u - 1 === 3) return Number(x.replace(/[.,]/g, ""));
+  return Number(x.slice(0, u).replace(/[.,]/g, "") + "." + x.slice(u + 1));
+};
+const NUM_EUR = "\\d{1,3}(?:[.\\s]\\d{3})*(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?";
+/** Valores em euro: "€ 19,90", "€19.90", "19,90 €", "19,90€", "EUR 19.90". */
+function todosEUR(texto: string) {
+  const out: { valor: number; i: number }[] = [];
+  const re = new RegExp(`(?:€|\\bEUR)\\s*(${NUM_EUR})|(${NUM_EUR})\\s*(?:€|\\bEUR\\b)`, "gi");
+  for (const m of texto.matchAll(re)) {
+    const valor = numero(m[1] ?? m[2]);
+    if (Number.isFinite(valor) && valor >= 3 && valor <= 20000) out.push({ valor, i: m.index ?? 0 });
+  }
+  return out;
+}
+
+/** Preços (em reais, ou em euro com moeda "EUR") num texto, sem os valores de parcela ("12x de R$ 2,47"). */
 export function precos(texto: string) {
   const out: { valor: number; destaque: boolean }[] = [];
+  if (EUR) {
+    for (const x of todosEUR(texto)) {
+      const antes = sem(texto.slice(Math.max(0, x.i - 30), x.i));
+      if (/\d+\s*x\s*(de\s*)?$/.test(antes) || /parcela|mensal|mensais|\/mes|por mes|ao mes|\/month|\bmes\b/.test(sem(texto.slice(x.i, x.i + 28)))) continue;
+      out.push({ valor: x.valor, destaque: /\b(por|apenas|so|hoje|somente|investimento|valor|total)\b\W*(de\W*)?$/.test(antes) });
+    }
+    return out;
+  }
   const re = /R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(texto))) {
@@ -369,6 +425,20 @@ const BUMP =
  * order bump. Sem nada confiável, devolve undefined e quem chama usa a página de vendas.
  */
 export function precoCheckout(texto: string): number | undefined {
+  if (EUR) {
+    const l = todosEUR(texto);
+    const corte = texto.search(BUMP);
+    const lim = corte < 0 ? Infinity : corte;
+    // "Total 19,90 €", "Pagamento único 19,90 €", "Pagar hoje 19,90 €": do pedido sem bumps (bumps vêm desmarcados).
+    const total = l.find((x) => /\b(total|pagamento unico|a pagar|pagar hoje|hoje|today)\b\W*$/.test(sem(texto.slice(Math.max(0, x.i - 25), x.i))));
+    if (total) return total.valor;
+    return l.find((x) => {
+      if (x.i >= lim) return false;
+      const antes = sem(texto.slice(Math.max(0, x.i - 14), x.i));
+      const depois = sem(texto.slice(x.i, x.i + 28));
+      return !(/\d\s*x\s*(de\s*)?$/.test(antes) || /\bde\s*$/.test(antes) || /\/mes|por mes|ao mes|\/month|mensal/.test(depois));
+    })?.valor;
+  }
   const num = (x: string) => Number(x.replace(/\./g, "").replace(",", "."));
   const valido = (v: number) => Number.isFinite(v) && v >= 5 && v <= 20000;
   const corte = texto.search(BUMP);
@@ -413,8 +483,12 @@ type Verificacao = {
   preenchido?: boolean;
   /** O checkout mostrou valores em outra moeda (alguns convertem pelo país do IP). */
   moeda?: string;
+  /** Produto físico (loja virtual ou checkout com frete): não é infoproduto e sai do radar. Guarda o motivo. */
+  fisico?: string;
   plataforma?: string;
   checkout?: string;
+  /** Sinais de produto nutra (suplemento, cosmético) na página de vendas. */
+  nutra?: string[];
   erro?: string;
 };
 
@@ -428,6 +502,21 @@ const ehCheckout = (url: string) => {
     return false;
   }
 };
+
+/** Plataformas de loja virtual (produto físico). WooCommerce fica de fora: muita loja Woo vende arquivo digital. */
+const LOJAS: [RegExp, string][] = [
+  [/cdn\.shopify\.com|myshopify\.com|Shopify\.(shop|theme)/, "Shopify"],
+  [/nuvemshop|tiendanube|d26lpennugtm8s\.cloudfront\.net/i, "Nuvemshop"],
+  [/lojaintegrada/i, "Loja Integrada"],
+  [/vtex(assets|commercestable)?\.com|vteximg/i, "VTEX"],
+  [/tray\.com\.br|traycorp/i, "Tray"],
+];
+/** Frete e entrega física. "Entrega imediata" e "receba no e-mail" (digitais) não contam. */
+const FRETE =
+  /(\bfretes?\b|\bportes? (de envio|gr[áa]tis)|envio gratuito|\bctt\b|calcul(e|ar) (o )?(frete|prazo|entrega)|prazo de entrega|forma de entrega|op[çc][õo]es de (frete|entrega)|m[ée]todo de envio|sedex|\bpac\b|transportadora|correios|pagamento na entrega|endere[çc]o de entrega|enviamos para todo|c[óo]digo de rastre)/i;
+const motivoFisico = (texto: string) => texto.match(FRETE)?.[0];
+/** Na página de vendas, só os sinais fortes: página de infoproduto às vezes diz "nada chega pelos Correios". */
+const FRETE_PAGINA = /(portes? (de envio|gr[áa]tis)|\bctt\b|calcul(e|ar) (o )?frete|frete gr[áa]tis|prazo de entrega|pagamento na entrega|enviamos para todo|entregamos em todo|c[óo]digo de rastre)/i;
 
 /** Botões que levam ao checkout ("Quero comprar", "Garantir minha vaga"...). */
 const BOTAO_COMPRA = /(comprar|compre|quero|garant|adquir|acessar agora|acesso imediato|sim,? eu|matricul|inscrev|come[çc]ar agora|pegar|baixar agora|liberar|aproveitar|finalizar)/i;
@@ -461,9 +550,9 @@ async function iniciarNavegador() {
 }
 const novaAba = async () => {
   const ctx = await navegador.newContext({
-    locale: "pt-BR",
-    timezoneId: "America/Sao_Paulo",
-    extraHTTPHeaders: { "Accept-Language": "pt-BR,pt;q=0.9" },
+    locale: EUR ? "pt-PT" : "pt-BR",
+    timezoneId: EUR ? "Europe/Lisbon" : "America/Sao_Paulo",
+    extraHTTPHeaders: { "Accept-Language": EUR ? "pt-PT,pt;q=0.9" : "pt-BR,pt;q=0.9" },
     userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36",
   });
   return { ctx, p: await ctx.newPage() };
@@ -487,15 +576,16 @@ function baixarHTML(url: string) {
   return {
     titulo: limpar(html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? ""),
     links: [...html.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1]),
+    html,
     texto: html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " "),
   };
 }
 
 /** Página de vendas: título, valores citados e o endereço do checkout (pelo link ou clicando no botão de compra). */
-export async function lerVendas(url: string): Promise<{ titulo: string; texto: string; checkout?: string }> {
+export async function lerVendas(url: string): Promise<{ titulo: string; texto: string; checkout?: string; loja?: string }> {
   if (!(await iniciarNavegador())) {
     const h = baixarHTML(url);
-    return { titulo: h.titulo, texto: h.texto, checkout: ehCheckout(url) ? url : h.links.find(ehCheckout) };
+    return { titulo: h.titulo, texto: h.texto, checkout: ehCheckout(url) ? url : h.links.find(ehCheckout), loja: LOJAS.find(([re]) => re.test(h.html))?.[1] };
   }
   const { ctx, p } = await novaAba();
   try {
@@ -505,7 +595,9 @@ export async function lerVendas(url: string): Promise<{ titulo: string; texto: s
     await p.waitForTimeout(800);
     const titulo = await p.title();
     const texto = await textoDe(p);
-    if (ehCheckout(p.url())) return { titulo, texto, checkout: p.url() };
+    const html: string = await p.content();
+    const loja = LOJAS.find(([re]) => re.test(html))?.[1];
+    if (ehCheckout(p.url())) return { titulo, texto, checkout: p.url(), loja };
     let checkout = (await linksDe(p)).find(ehCheckout);
     // Sem link direto: clica no botão de compra e vê onde vai parar (mesma aba, aba nova ou link revelado).
     if (!checkout) {
@@ -528,7 +620,7 @@ export async function lerVendas(url: string): Promise<{ titulo: string; texto: s
         if (!checkout && p.url() !== url) await p.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
       }
     }
-    return { titulo, texto, checkout };
+    return { titulo, texto, checkout, loja };
   } finally {
     await ctx.close();
   }
@@ -538,7 +630,7 @@ export async function lerVendas(url: string): Promise<{ titulo: string; texto: s
 async function blocosDoCheckout(p: any): Promise<{ bumps: string[]; resto: string }> {
   return p.evaluate(() => {
     const termos = /(termos|pol[íi]tica|privacidade|li e aceito|concordo|aceito receber|lembrar|salvar (meus )?dados|dois cart[õo]es|cupom|autor\b)/i;
-    const preco = /(R\$|US\$|\$|€)\s?\d/;
+    const preco = /(R\$|US\$|\$|€)\s?\d|\d\s?€/;
     const acao = /(adicionar|add to (purchase|order|cart)|adicione|sim,? ?(eu )?quero|quero (aproveitar|adicionar|levar)|incluir|also buy)/i;
     const caixas = [
       ...document.querySelectorAll('input[type="checkbox"], [role="checkbox"], [role="switch"]'),
@@ -559,7 +651,7 @@ async function blocosDoCheckout(p: any): Promise<{ bumps: string[]; resto: strin
         const t = el.innerText || "";
         if (/(detalhes da compra|resumo (do pedido|da compra)|order (details|summary)|^\s*total\b)/i.test(t)) break;
         // Só parcela ("12x de R$ 2,05") ainda não é o bloco inteiro do bump: sobe até achar o preço.
-        if (!preco.test(t.replace(/\d+\s*x\s*(de|of)?\s*(R\$|US\$|\$)\s?[\d.,]+\*?/gi, ""))) continue;
+        if (!preco.test(t.replace(/\d+\s*x\s*(de|of)?\s*(R\$|US\$|\$|€)\s?[\d.,]+\*?/gi, ""))) continue;
         if (t.length < 900 && !termos.test(t.slice(0, 160)) && !blocos.some((b) => b.contains(el!) || el!.contains(b))) blocos.push(el);
         break;
       }
@@ -578,7 +670,7 @@ function lerBump(texto: string): Bump {
   const linhas = texto.split(/\n+/).map((l) => limpar(l)).filter(Boolean);
   const generica = /^(sim|adicionar|adicione|add to|also buy|aproveite|leve|compre|oferta|com desconto|[ée] agora|s[óo] hoje|selecionar|quero|incluir|\d+%|r\$|us\$|\$|de r\$|por r\$|\d+\s*x)/i;
   const campo = /^(n[úu]mero|nome|cpf|cnpj|e-?mail|confirm|telefone|celular|cart[ãa]o|validade|cvv|c[óo]digo|card|expiration|security|detalhes|resumo|total|finalizar|salvar|parcelas|pagamento)/i;
-  const nome = linhas.find((l) => l.length >= 4 && !campo.test(l) && l.length <= 140 && !/R\$\s*\d/.test(l) && !generica.test(l)) ?? linhas[0] ?? "";
+  const nome = linhas.find((l) => l.length >= 4 && !campo.test(l) && l.length <= 140 && !TEM_PRECO.test(l) && !generica.test(l)) ?? linhas[0] ?? "";
   return { nome: nome.replace(/[\s:–—-]+$/, "").slice(0, 140), preco: precoProvavel(texto) };
 }
 
@@ -590,17 +682,20 @@ function bumpsPeloTexto(texto: string): Bump[] {
   let area = texto.slice(corte);
   const fim = area.search(/(detalhes da compra|resumo (do pedido|da compra)|order (details|summary)|finalizar (pagamento|compra)|comprar agora|buy now|salvar dados|existem campos inv[áa]lidos)/i);
   if (fim > 0) area = area.slice(0, fim);
-  const partes = area.split(BUMP).filter((t) => t && /R\$\s*\d/.test(t) && !BUMP.test(t));
+  const partes = area.split(BUMP).filter((t) => t && TEM_PRECO.test(t) && !BUMP.test(t));
   return partes.slice(0, 6).map(lerBump).filter((b) => b.preco !== undefined);
 }
 
 /** O front aparece em outra moeda? (bumps às vezes ficam em reais enquanto o produto principal vem em dólar) */
 const semReais = async (p: any) => {
   const t = await textoDe(p);
-  return !/R\$\s*\d/.test(t) || /(US\$|\$)\s?\d/.test(t.replace(/R\$/g, ""));
+  if (EUR) return !TEM_PRECO.test(t) || /(US\$|USD|R\$)\s?\d/.test(t);
+  return !/R\$\s*\d/.test(t) || /(US\$|USD|EUR|€|\$)\s?\d/.test(t.replace(/R\$/g, ""));
 };
 
 /** Escolhe "Brasil" no seletor de país do checkout (Hotmart, Eduzz, Greenn e outros que usam o país do IP). */
+const NOMES_PAIS = EUR ? ["Portugal"] : ["Brazil", "Brasil"];
+const CODIGOS_PAIS = EUR ? ["PT", "pt"] : ["BR", "br"];
 async function trocarParaBrasil(p: any) {
   const seletor = p
     .locator('#country-select, #selectCountryInter, select[id*="country" i], select[name*="country" i], [id*="country" i]:is(button, [role=button], [role=combobox]), button:has-text("Change country"), button:has-text("Alterar país"), :text-is("Change country")')
@@ -608,27 +703,27 @@ async function trocarParaBrasil(p: any) {
   if (!(await seletor.count())) return false;
   const tag = await seletor.evaluate((e: Element) => e.tagName).catch(() => "");
   if (tag === "SELECT") {
-    for (const op of [{ label: "Brazil" }, { label: "Brasil" }, { value: "BR" }, { value: "br" }]) {
+    for (const op of [...NOMES_PAIS.map((label) => ({ label })), ...CODIGOS_PAIS.map((value) => ({ value }))]) {
       if (await seletor.selectOption(op, { timeout: 3000 }).then(() => true, () => false)) break;
     }
   } else {
     await seletor.click({ timeout: 4000 }).catch(() => {});
     await p.waitForTimeout(1200);
     const busca = p.locator('input[type="search"], input[placeholder*="country" i], input[placeholder*="país" i], input[placeholder*="pais" i]').first();
-    if (await busca.count()) await busca.fill("Bra").catch(() => {});
+    if (await busca.count()) await busca.fill(EUR ? "Port" : "Bra").catch(() => {});
     await p.waitForTimeout(600);
-    await p.getByText(/^\s*(🇧🇷\s*)?(Brazil|Brasil)\b/).first().click({ timeout: 4000 }).catch(async () => {
-      await p.getByText(/Bra[sz]il/).first().click({ timeout: 3000 }).catch(() => {});
+    await p.getByText(new RegExp(`^\\s*(?:\\S{1,4}\\s*)?(?:${NOMES_PAIS.join("|")})\\b`)).first().click({ timeout: 4000 }).catch(async () => {
+      await p.getByText(EUR ? /Portugal/ : /Bra[sz]il/).first().click({ timeout: 3000 }).catch(() => {});
     });
   }
   await p.waitForTimeout(4500);
   return true;
 }
 
-export async function lerCheckout(url: string): Promise<Pick<Verificacao, "preco" | "precos_checkout" | "bumps" | "preenchido" | "moeda">> {
+export async function lerCheckout(url: string): Promise<Pick<Verificacao, "preco" | "precos_checkout" | "bumps" | "preenchido" | "moeda" | "fisico">> {
   if (!(await iniciarNavegador())) {
     const t = baixarHTML(url).texto;
-    return { preco: precoCheckout(t), precos_checkout: [...new Set(precos(t).map((x) => x.valor))].sort((a, b) => a - b), bumps: bumpsPeloTexto(t) };
+    return { fisico: motivoFisico(t) ? `checkout com "${motivoFisico(t)}"` : undefined, preco: precoCheckout(t), precos_checkout: [...new Set(precos(t).map((x) => x.valor))].sort((a, b) => a - b), bumps: bumpsPeloTexto(t) };
   }
   const { ctx, p } = await novaAba();
   try {
@@ -662,13 +757,14 @@ export async function lerCheckout(url: string): Promise<Pick<Verificacao, "preco
     const lista = [...bumps.map(lerBump), ...bumpsPeloTexto(resto)].filter((b) => b.preco !== undefined);
     if (process.env.RADAR_DEBUG) console.log(JSON.stringify({ url: p.url(), blocos: bumps, resto: resto.replace(/\s+/g, " ").slice(0, 1500) }, null, 1));
     const tudo = await textoDe(p);
-    const moeda = /R\$\s*\d/.test(tudo) ? undefined : /US\$\s*\d|\$\s?\d/.test(tudo) ? "USD" : /€\s?\d/.test(tudo) ? "EUR" : undefined;
+    const moeda = TEM_PRECO.test(tudo) ? undefined : EUR ? (/US\$\s*\d|USD\s?\d|\$\s?\d/.test(tudo) ? "USD" : /R\$\s*\d/.test(tudo) ? "BRL" : undefined) : /US\$\s*\d|USD\s?\d|\$\s?\d/.test(tudo) ? "USD" : /€\s?\d|EUR\s?\d/.test(tudo) ? "EUR" : undefined;
     return {
       preco: precoCheckout(resto),
       precos_checkout: [...new Set(precos(tudo).map((x) => x.valor))].sort((a, b) => a - b).slice(0, 15),
       bumps: [...new Map(lista.filter((b) => b.nome || b.preco).map((b) => [`${b.nome}|${b.preco}`, b])).values()],
       preenchido,
       moeda,
+      fisico: motivoFisico(tudo) ? `checkout com "${motivoFisico(tudo)}"` : undefined,
     };
   } finally {
     await ctx.close();
@@ -679,19 +775,30 @@ export async function lerCheckout(url: string): Promise<Pick<Verificacao, "preco
  * O preço registrado é o do CHECKOUT (o front, sem os order bumps). Criativo e legenda não contam.
  * Sem checkout encontrado, o preço fica vazio, a não ser que "preco_da_pagina_sem_checkout" esteja ligado.
  */
+/** Texto da página de vendas de cada destino verificado (para o critério de adaptação; não vai para o app). */
+const textoPagina = new Map<string, string>();
+
 async function verificar(destino: string): Promise<Verificacao> {
   const v: Verificacao = { precos_pagina: [], precos_checkout: [], bumps: [] };
   try {
     const pg = await lerVendas(destino);
     v.titulo = limpar(pg.titulo).slice(0, 120);
     v.precos_pagina = [...new Set(precos(pg.texto).map((x) => x.valor))].sort((p, q) => p - q).slice(0, 12);
+    // Loja virtual ou página falando de frete: produto físico. O checkout ainda é lido (preço e bumps ficam no registro).
+    // O site da própria plataforma (nuvemshop.com.br, shopify.com...) não é uma loja dela.
+    const sitePlataforma = /(^|\.)(nuvemshop|tiendanube|shopify|vtex|tray|lojaintegrada)\.com(\.br)?$/i.test(host(destino));
+    if (pg.loja && !sitePlataforma) v.fisico = `loja ${pg.loja}`;
+    else if (FRETE_PAGINA.test(pg.texto)) v.fisico = `página com "${pg.texto.match(FRETE_PAGINA)![0]}"`;
     if (pg.checkout) {
       v.checkout = pg.checkout;
       v.plataforma = plataformaDe(pg.checkout) ?? "própria";
       const ck = await lerCheckout(pg.checkout);
-      Object.assign(v, ck);
+      const fisico = v.fisico ?? ck.fisico;
+      Object.assign(v, ck, { fisico });
       if (v.preco !== undefined) v.fonte = "checkout";
     }
+    textoPagina.set(destino, pg.texto.slice(0, 40000));
+    v.nutra = nutraDe(pg.texto, !!v.fisico);
     if (v.preco === undefined && cfg.preco_da_pagina_sem_checkout) {
       const p = precoProvavel(pg.texto);
       if (p !== undefined) [v.preco, v.fonte] = [p, "página"];
@@ -713,18 +820,29 @@ type Oferta = {
   estimado?: boolean;
   metricas: Metricas;
   descoberta: { ativos: number; nota: number; termos: string[] };
+  /** Subnichos ("Saúde › Emagrecimento") das frases que encontraram a oferta (config "nichos"). */
+  nichos?: string[];
   verificacao?: Verificacao;
   preco?: number;
   anterior?: number;
+  /** Dor principal dos textos (anúncios e página). */
+  dor?: string;
+  adaptacao?: Adaptacao & { tipo: Tipo };
 };
 
 function avaliar(o: Oferta) {
   const m = o.metricas;
+  if (o.verificacao?.fisico) {
+    [o.falhas, o.status] = [[`produto físico (${o.verificacao.fisico})`], "fora"];
+    return;
+  }
   const c: [boolean | null, string][] = [
-    [naFaixa(o.preco), o.preco === undefined ? (o.verificacao && !o.verificacao.checkout ? "checkout não encontrado" : "preço do checkout não encontrado") : `preço R$ ${o.preco} fora da faixa de R$ ${crit.preco_min} a R$ ${crit.preco_max}`],
-    [m.ativos >= crit.min_ativos, `${m.ativos} anúncios ativos (mínimo ${crit.min_ativos})`],
+    [naFaixa(o.preco), o.preco === undefined ? (o.verificacao && !o.verificacao.checkout ? "checkout não encontrado" : "preço do checkout não encontrado") : `preço ${brl(o.preco)} fora da faixa de ${brl(crit.preco_min)} a ${brl(crit.preco_max)}`],
+    [m.maduros >= crit.min_ativos, `${m.maduros} anúncios com ${crit.min_dias_anuncio}+ dias no ar (mínimo ${crit.min_ativos}; ${m.ativos} ativos no total)`],
     [m.diasNoAr >= crit.min_dias, `criativo mais antigo com ${m.diasNoAr} dias (mínimo ${crit.min_dias})`],
     [m.novos >= crit.min_novos, `${m.novos} criativo(s) novo(s) em ${crit.novos_dias} dias (mínimo ${crit.min_novos})`],
+    [m.rajada <= crit.max_novos_dia, `${m.rajada} anúncios lançados no mesmo dia (máximo ${crit.max_novos_dia}): rajada de variações`],
+    [m.recentes <= crit.max_novos_semana, `${m.recentes} anúncios lançados em ${crit.novos_dias} dias (máximo ${crit.max_novos_semana}): variações demais para o período`],
     [o.anterior === undefined ? null : m.ativos >= o.anterior * (1 - crit.queda_max), `caiu de ${o.anterior} para ${m.ativos} anúncios ativos`],
   ];
   o.falhas = c.filter(([ok]) => ok === false).map(([, f]) => f);
@@ -738,7 +856,7 @@ const tendencia = (o: Oferta) => {
   const d = o.metricas.ativos - o.anterior;
   return d === 0 ? "estável" : `${d > 0 ? "+" : ""}${d} (antes ${o.anterior})`;
 };
-const brl = (v?: number) => (v === undefined ? "?" : `R$ ${v.toFixed(2).replace(".", ",")}`);
+const brl = (v?: number) => (v === undefined ? "?" : EUR ? `${v.toFixed(2).replace(".", ",")} €` : `R$ ${v.toFixed(2).replace(".", ",")}`);
 
 function blocoOferta(o: Oferta) {
   const m = o.metricas;
@@ -754,6 +872,7 @@ function blocoOferta(o: Oferta) {
     `- Página: https://${m.destino}`,
     `- Anunciantes: ${m.paginas.slice(0, 5).map((p) => `[${p.nome || p.id}](${urlPagina(p.id)}) (${p.anuncios})`).join(", ")}${m.paginas.length > 5 ? ` e mais ${m.paginas.length - 5}` : ""}`,
   ];
+  if (o.nichos?.length) linhas.push(`- Nichos: ${o.nichos.join("; ")}`);
   if (v?.checkout) linhas.push(`- Checkout: ${v.checkout}`);
   if (v?.bumps.length) linhas.push(`- Order bumps${v.preenchido ? " (apareceram depois de preencher o nome)" : ""}: ${v.bumps.map((b) => `${b.nome || "sem nome"} (${brl(b.preco)})`).join("; ")}`);
   else if (v?.checkout) linhas.push(`- Order bumps: nenhum${v.preenchido ? " (nem depois de preencher o nome)" : ""}`);
@@ -767,6 +886,60 @@ function blocoOferta(o: Oferta) {
   return linhas.join("\n");
 }
 
+/** Por subnicho: quantas ofertas as frases dele acharam, quantas são low ticket, quase lá e escaladas. */
+function resumoNichos(ofertas: Oferta[]) {
+  return (cfg.nichos ?? []).map((n: any) => {
+    const rotulo = `${n.nicho} › ${n.subnicho}`;
+    const lista = ofertas.filter((o) => o.nichos?.includes(rotulo));
+    return {
+      nicho: n.nicho as string,
+      subnicho: n.subnicho as string,
+      frases: (n.termos ?? []) as string[],
+      ofertas: lista.length,
+      verificadas: lista.filter((o) => o.verificacao).length,
+      low_ticket: lista.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).length,
+      quase: lista.filter((o) => o.status === "quase").length,
+      escaladas: lista.filter((o) => o.status === "escalada").length,
+      // Lista compacta das ofertas do subnicho (o app mostra ao tocar no nome).
+      lista: lista
+        .filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico)
+        .slice()
+        .sort((a, b) => b.metricas.ativos - a.metricas.ativos)
+        .map((o) => ({
+          chave: o.chave,
+          titulo: o.verificacao?.titulo,
+          preco: o.preco,
+          ativos: o.metricas.ativos,
+          status: o.status,
+          fisico: !!o.verificacao?.fisico,
+          url: o.metricas.url,
+          checkout: o.verificacao?.checkout,
+          biblioteca: o.metricas.paginas[0] ? urlPagina(o.metricas.paginas[0].id) : undefined,
+          anunciante: o.metricas.paginas[0]?.nome,
+        })),
+    };
+  });
+}
+
+/** Ficha do critério "Adaptação para low ticket" (mesmo formato de radar/criterio-adaptacao.md). */
+function blocoAdaptacao(o: Oferta) {
+  const ad = o.adaptacao!;
+  const m = o.metricas;
+  return [
+    `### Oferta: ${o.verificacao?.titulo || o.chave}`,
+    `- Data da análise: ${hoje.toLocaleDateString("pt-BR")}`,
+    `- Nicho: ${o.nichos?.length ? o.nichos.join("; ") : "—"}`,
+    `- Tipo: ${ad.tipo}${o.verificacao?.nutra ? ` (${o.verificacao.nutra.join(", ")})` : ""} · preço ${brl(o.preco)} · ${m.maduros} anúncios com ${crit.min_dias_anuncio}+ dias (${o.estimado ? "≈" : ""}${m.ativos} ativos)`,
+    `- Dor principal: ${ad.dor ?? "não identificada"}`,
+    `- Link da página e dos anúncios: ${m.url || o.chave} · ${m.paginas.slice(0, 2).map((p) => `[${p.nome || p.id}](${urlPagina(p.id)})`).join(", ")}`,
+    ...ad.itens.map((i) => `- ${i.item}: [${i.ok ? 1 : 0}] | evidência: ${i.evidencia}`),
+    `- **Nota: ${ad.nota}/6**`,
+    `- **Decisão:** ${ad.decisao}`,
+    `- Ideia de produto de entrada: (a preencher)`,
+    "",
+  ].join("\n");
+}
+
 function relatorio(ofertas: Oferta[], resumo: string[]) {
   const ordem = (l: Oferta[]) => l.sort((p, q) => q.metricas.ativos - p.metricas.ativos);
   const esc = ordem(ofertas.filter((o) => o.status === "escalada"));
@@ -774,7 +947,7 @@ function relatorio(ofertas: Oferta[], resumo: string[]) {
   const md = [
     `# Radar de ofertas low ticket — ${hoje.toLocaleDateString("pt-BR")}`,
     "",
-    `Critérios: preço de ${brl(crit.preco_min)} a ${brl(crit.preco_max)} · ${crit.min_ativos}+ anúncios ativos · criativo no ar há ${crit.min_dias}+ dias · ${crit.min_novos}+ criativo novo em ${crit.novos_dias} dias · sem queda de mais de ${Math.round(crit.queda_max * 100)}% desde a coleta anterior.`,
+    `Critérios: preço de ${brl(crit.preco_min)} a ${brl(crit.preco_max)} · ${crit.min_ativos}+ anúncios com ${crit.min_dias_anuncio}+ dias no ar · no máximo ${crit.max_novos_dia} lançados no mesmo dia e ${crit.max_novos_semana} em ${crit.novos_dias} dias · criativo no ar há ${crit.min_dias}+ dias · ${crit.min_novos}+ criativo novo em ${crit.novos_dias} dias · sem queda de mais de ${Math.round(crit.queda_max * 100)}% desde a coleta anterior.`,
     "",
     ...resumo.map((r) => `- ${r}`),
     "",
@@ -785,6 +958,18 @@ function relatorio(ofertas: Oferta[], resumo: string[]) {
   if (!esc.length) md.push("Nenhuma oferta cumpriu todos os critérios nesta coleta.", "");
   md.push(`## Quase lá: falta um critério (${quase.length})`, "");
   for (const o of quase) md.push(blocoOferta(o), "");
+  const adaptadas = ofertas.filter((o) => o.adaptacao).sort((p, q) => q.adaptacao!.nota - p.adaptacao!.nota);
+  if (adapt.ativo) {
+    md.push(`## Adaptação para low ticket (${adaptadas.length})`, "", "Ofertas nutra, físicas com dor ou mais caras que a faixa, com volume de anúncios de 7+ dias e sem rajada. Pergunta: a dor pode ser resolvida, em parte, com um produto digital barato? Nota 5-6 testar, 3-4 ajustar, 0-2 descartar.", "");
+    if (!adaptadas.length) md.push("Nenhuma oferta nesta coleta.", "");
+    for (const o of adaptadas) md.push(blocoAdaptacao(o));
+  }
+  const nichos = resumoNichos(ofertas);
+  if (nichos.length) {
+    md.push("## Por nicho", "", "| Nicho | Subnicho | Ofertas | Verificadas | Low ticket | Quase lá | Escaladas |", "|---|---|---|---|---|---|---|");
+    for (const n of nichos) md.push(`| ${n.nicho} | ${n.subnicho} | ${n.ofertas} | ${n.verificadas} | ${n.low_ticket} | ${n.quase} | ${n.escaladas} |`);
+    md.push("");
+  }
   return md.join("\n");
 }
 
@@ -800,7 +985,10 @@ async function main() {
   };
 
   // 1. Descoberta
-  const termos: string[] = a.termos ? a.termos.split(",").map((t) => t.trim()).filter(Boolean) : cfg.termos;
+  // Frases genéricas + frases dos nichos (config "nichos": nicho, subnicho e frases). --termos usa só as informadas.
+  const termoNicho = new Map<string, string[]>();
+  for (const n of cfg.nichos ?? []) for (const t of n.termos ?? []) termoNicho.set(t, [...(termoNicho.get(t) ?? []), `${n.nicho} › ${n.subnicho}`]);
+  const termos: string[] = a.termos ? a.termos.split(",").map((t) => t.trim()).filter(Boolean) : [...new Set<string>([...cfg.termos, ...termoNicho.keys(), ...(adapt.ativo ? adapt.termos : [])])];
   aviso("descoberta", `Começando: ${termos.length} buscas na Biblioteca de Anúncios`, 0, termos.length);
   let falhasBusca = 0;
   let brutos: any[];
@@ -810,6 +998,14 @@ async function main() {
     const r = await coletarNavegador(termos.map(urlBusca), "descoberta", (u) => `busca "${termoDe(u)}"`);
     brutos = r.itens;
     falhasBusca = r.falhas;
+  }
+  // Coleta vazia (ou quase) é bloqueio do Facebook, não um dia sem ofertas: falha sem publicar nada,
+  // para o workflow tentar de novo e o app continuar mostrando a última coleta boa.
+  const minAnuncios = Number(cfg.min_anuncios ?? 30);
+  if (!a["de-arquivo"] && brutos.length < minAnuncios) {
+    const msg = `Só ${brutos.length} anúncios coletados (mínimo ${minAnuncios}): o Facebook bloqueou as buscas (${falhasBusca} de ${termos.length} sem resultado).`;
+    aviso("descoberta", `${msg} Tentando de novo mais tarde.`);
+    throw new Error(msg);
   }
   if (!a["de-arquivo"]) salvarJSON(path.join(pastaColetas, `${diaHoje}.busca.json`), brutos);
 
@@ -836,19 +1032,36 @@ async function main() {
     } as Oferta;
   });
   ofertas.sort((p, q) => q.descoberta.nota - p.descoberta.nota);
+  for (const o of ofertas) o.nichos = [...new Set(o.descoberta.termos.flatMap((t) => termoNicho.get(t) ?? []))];
+  // Textos de anúncio por oferta e anunciantes por dor (critério de adaptação).
+  const textosOferta = new Map<string, string[]>();
+  for (const [chave, ads] of grupos) textosOferta.set(chave, [...new Set(ads.map((x) => x.texto).filter(Boolean))]);
+  const anunciantesPorDor = new Map<string, Map<string, { nome: string; link: string }>>();
+  for (const x of validos) {
+    const s = sem(x.texto);
+    for (const [nome, re] of DORES) {
+      if (!re.test(s)) continue;
+      const m = anunciantesPorDor.get(nome) ?? new Map();
+      if (!m.has(x.paginaId)) m.set(x.paginaId, { nome: x.pagina, link: `https://www.facebook.com/ads/library/?id=${x.id}` });
+      anunciantesPorDor.set(nome, m);
+    }
+  }
+  for (const o of ofertas) o.dor = dorDe(textosOferta.get(o.chave) ?? []);
   console.log(`${validos.length} anúncios de oferta em ${ofertas.length} ofertas. Descartados: ${[...descartes].map(([k, v]) => `${v} ${k}`).join(", ") || "nenhum"}.`);
 
   // 2. Preço das ofertas mais fortes
   const nVerificar = Number(a["verificar"] ?? cfg.verificar_paginas ?? 40);
   if (!a["sem-verificar"]) {
     const alvo = ofertas.slice(0, nVerificar);
+    // Adaptação: mais páginas com dor identificada e volume de anúncios com 7+ dias, fora das já escolhidas.
+    if (adapt.ativo) alvo.push(...ofertas.slice(nVerificar).filter((o) => o.dor && o.metricas.maduros >= 5).slice(0, adapt.verificar));
     console.log(`\n[2/3 preço] abrindo a página de ${alvo.length} oferta(s)...`);
     for (const [i, o] of alvo.entries()) {
       aviso("preco", `Lendo o preço de ${o.chave} (${i + 1} de ${alvo.length})`, i + 1, alvo.length);
       o.verificacao = await verificar(o.metricas.url || `https://${o.metricas.destino}`);
       o.preco = o.verificacao.preco;
       const v = o.verificacao;
-      const extra = [v.plataforma, v.bumps.length ? `${v.bumps.length} bump(s): ${v.bumps.map((b) => brl(b.preco)).join(", ")}` : "", v.preenchido ? "nome preenchido" : "", v.moeda ? `moeda ${v.moeda}` : "", !v.checkout ? "checkout não encontrado" : ""].filter(Boolean).join(" · ");
+      const extra = [v.fisico ? `FÍSICO: ${v.fisico}` : "", v.plataforma, v.bumps.length ? `${v.bumps.length} bump(s): ${v.bumps.map((b) => brl(b.preco)).join(", ")}` : "", v.preenchido ? "nome preenchido" : "", v.moeda ? `moeda ${v.moeda}` : "", !v.checkout ? "checkout não encontrado" : ""].filter(Boolean).join(" · ");
       console.log(`  ${String(i + 1).padStart(2)}. ${o.chave.padEnd(40)} ${v.erro ? `erro: ${v.erro}` : `${brl(o.preco).padEnd(10)} ${extra}`}`);
     }
     if (navegador) await navegador.close();
@@ -856,7 +1069,15 @@ async function main() {
 
   // 3. Aprofundamento: todos os anúncios ativos das páginas que anunciam as ofertas low ticket
   const nAprofundar = Number(a.aprofundar ?? cfg.aprofundar ?? 12);
-  const alvos = ofertas.filter((o) => naFaixa(o.preco)).slice(0, nAprofundar);
+  const tipoAdapt = (o: Oferta): Tipo | undefined => {
+    const v = o.verificacao;
+    if (!adapt.ativo || !v || v.erro) return undefined;
+    if (v.nutra) return "nutra";
+    if (v.fisico) return o.dor ? "produto físico" : undefined;
+    return o.preco !== undefined && o.preco > crit.preco_max ? "mais cara" : undefined;
+  };
+  const alvos = ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).slice(0, nAprofundar);
+  for (const o of ofertas.filter((o) => tipoAdapt(o)).slice(0, adapt.aprofundar)) if (!alvos.includes(o)) alvos.push(o);
   if (!a["sem-aprofundar"] && alvos.length) {
     const limitePag = Number(cfg.apify?.limite_por_pagina ?? 60);
     const idsPag = [...new Set(alvos.flatMap((o) => o.metricas.paginas.slice(0, cfg.paginas_por_oferta ?? 2).map((p) => p.id)).filter(Boolean))];
@@ -891,6 +1112,7 @@ async function main() {
       if (![...ids].some((id) => porPagina.has(id))) continue;
       const todos = [...(grupos.get(o.chave) ?? []), ...(gruposPag.get(o.chave) ?? [])];
       const unicos = [...new Map(todos.map((x) => [x.id, x])).values()];
+      textosOferta.set(o.chave, [...new Set(unicos.map((x) => x.texto).filter(Boolean))]);
       o.metricas = medir(unicos);
       o.aprofundada = true;
       o.limitada = fonte === "apify" && [...ids].some((id) => (porPagina.get(id) ?? 0) >= limitePag);
@@ -904,14 +1126,20 @@ async function main() {
         const daOferta = amostra.filter((x) => x.chave === o.chave).length;
         estimado += Math.round((total * daOferta) / amostra.length);
       }
-      if (estimado > o.metricas.ativos) [o.metricas.ativos, o.estimado] = [estimado, true];
+      if (estimado > o.metricas.ativos) {
+        // Os maduros e os recentes acompanham a mesma proporção da amostra.
+        const f = estimado / (o.metricas.ativos || 1);
+        o.metricas.maduros = Math.round(o.metricas.maduros * f);
+        o.metricas.recentes = Math.round(o.metricas.recentes * f);
+        [o.metricas.ativos, o.estimado] = [estimado, true];
+      }
     }
   }
 
   // 4. Histórico e critérios
   const anteriores = fs.existsSync(pastaHist) ? fs.readdirSync(pastaHist).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f < `${diaHoje}.json`).sort() : [];
   // Com o app, o histórico vem dele (cada execução no GitHub Actions começa com a pasta vazia).
-  const remoto = API ? chamarApp("GET", "/api/historico") : undefined;
+  const remoto = API ? chamarApp("GET", `/api/historico${mercado ? `?mercado=${mercado}` : ""}`) : undefined;
   const ant: Record<string, { ativos: number; preco?: number }> =
     remoto?.historico ?? (anteriores.length ? lerJSON(path.join(pastaHist, anteriores[anteriores.length - 1])) : {});
   const dataAnterior: string | undefined = remoto?.data ?? (anteriores.length ? anteriores[anteriores.length - 1].slice(0, 10) : undefined);
@@ -919,6 +1147,29 @@ async function main() {
     if (ant[o.chave] && o.aprofundada) o.anterior = ant[o.chave].ativos;
     avaliar(o);
   }
+  // Adaptação para low ticket: só quem passa nos critérios de anúncio (volume com 7+ dias, sem rajada).
+  for (const o of ofertas) {
+    const tipo = tipoAdapt(o);
+    const m = o.metricas;
+    if (!tipo || m.maduros < crit.min_ativos || m.rajada > crit.max_novos_dia || m.recentes > crit.max_novos_semana) continue;
+    const pagina = textoPagina.get(o.metricas.url || `https://${o.metricas.destino}`) ?? "";
+    const anuncios = textosOferta.get(o.chave) ?? [];
+    o.dor = dorDe([...anuncios, pagina]) ?? o.dor;
+    o.adaptacao = pontuar({
+      tipo,
+      nutra: o.verificacao?.nutra,
+      dor: o.dor,
+      anunciantesDaDor: o.dor ? [...(anunciantesPorDor.get(o.dor)?.values() ?? [])] : [],
+      diasNoAr: m.diasNoAr,
+      inicio: dataBR(m.maisAntigo),
+      textoPagina: pagina,
+      textosAnuncios: anuncios,
+      bumps: o.verificacao?.bumps ?? [],
+      cfg: adapt,
+    });
+  }
+  const adaptadas = ofertas.filter((o) => o.adaptacao).sort((p, q) => q.adaptacao!.nota - p.adaptacao!.nota || q.metricas.ativos - p.metricas.ativos);
+
   const hist: Record<string, { ativos: number; preco?: number }> = { ...ant };
   for (const o of ofertas) if (o.aprofundada) hist[o.chave] = { ativos: o.metricas.ativos, preco: o.preco };
   salvarJSON(path.join(pastaHist, `${diaHoje}.json`), hist);
@@ -927,8 +1178,9 @@ async function main() {
   const quase = ofertas.filter((o) => o.status === "quase").length;
   const resumo = [
     `${a["de-arquivo"] ? "Coleta reaproveitada" : `${termos.length} buscas`}, ${brutos.length} anúncios, ${validos.length} de oferta, ${ofertas.length} ofertas distintas.`,
-    `${ofertas.filter((o) => o.verificacao).length} páginas abertas, ${ofertas.filter((o) => o.verificacao?.checkout).length} checkouts lidos, ${ofertas.filter((o) => o.verificacao?.bumps.length).length} com order bump, ${ofertas.filter((o) => naFaixa(o.preco)).length} ofertas low ticket, ${ofertas.filter((o) => o.aprofundada).length} aprofundadas.`,
+    `${ofertas.filter((o) => o.verificacao).length} páginas abertas, ${ofertas.filter((o) => o.verificacao?.checkout).length} checkouts lidos, ${ofertas.filter((o) => o.verificacao?.bumps.length).length} com order bump, ${ofertas.filter((o) => o.verificacao?.fisico).length} produtos físicos descartados, ${ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).length} ofertas low ticket, ${ofertas.filter((o) => o.aprofundada).length} aprofundadas.`,
     `Resultado: **${esc} escalada(s)** e ${quase} quase lá.`,
+    ...(adapt.ativo ? [`Adaptação para low ticket: ${adaptadas.length} oferta(s) pontuada(s): ${adaptadas.filter((o) => o.adaptacao!.decisao === "Testar").length} testar, ${adaptadas.filter((o) => o.adaptacao!.decisao === "Ajustar").length} ajustar, ${adaptadas.filter((o) => o.adaptacao!.decisao === "Descartar").length} descartar.`] : []),
     dataAnterior ? `Tendência comparada com a coleta de ${dataAnterior}.` : "Primeira coleta: a tendência aparece a partir da próxima.",
     fonte === "apify" ? `Custo no Apify desta execução: US$ ${custoTotal.toFixed(2)}.` : `Fonte: navegador próprio (sem custo)${falhasBusca ? `; ${falhasBusca} busca(s) sem resultado` : ""}.`,
   ];
@@ -948,26 +1200,48 @@ async function main() {
   console.log(`\n${resumo.map((r) => r.replace(/\*\*/g, "")).join("\n")}\nRelatório: ${path.join(pastaSaida, "ofertas.md")}`);
 
   if (API) {
-    // Para o app: as escaladas, as quase lá e as maiores do resto (o painel não precisa das centenas de ofertas fracas).
-    const relevantes = [
-      ...ofertas.filter((o) => o.status !== "fora"),
-      ...ofertas.filter((o) => o.status === "fora" && (o.aprofundada || o.verificacao)).sort((p, q) => q.metricas.ativos - p.metricas.ativos).slice(0, 30),
-    ];
+    // Para o app: só as ofertas low ticket (preço dentro da faixa, não físicas); o resto só vai no relatório em arquivo.
+    const relevantes = ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico);
     const r = chamarApp("POST", "/api/coleta/fim", {
       execucao,
+      mercado: mercado || "BR",
       data: diaHoje,
       inicio: hoje.toISOString(),
       fim: new Date().toISOString(),
       fonte,
       criterios: crit,
+      nichos_resumo: resumoNichos(ofertas),
+      adaptacao: adaptadas.map((o) => ({
+        chave: o.chave,
+        titulo: o.verificacao?.titulo,
+        url: o.metricas.url,
+        checkout: o.verificacao?.checkout,
+        plataforma: o.verificacao?.plataforma,
+        preco: o.preco,
+        tipo: o.adaptacao!.tipo,
+        nutra: o.verificacao?.nutra,
+        dor: o.adaptacao!.dor,
+        nichos: o.nichos ?? [],
+        ativos: o.metricas.ativos,
+        estimado: !!o.estimado,
+        maduros: o.metricas.maduros,
+        dias_no_ar: o.metricas.diasNoAr,
+        mais_antigo: dataBR(o.metricas.maisAntigo),
+        bumps: o.verificacao?.bumps ?? [],
+        nota: o.adaptacao!.nota,
+        decisao: o.adaptacao!.decisao,
+        itens: o.adaptacao!.itens,
+        paginas: o.metricas.paginas.slice(0, 3).map((p) => ({ ...p, link: urlPagina(p.id) })),
+      })),
       resumo: resumo.map((x) => x.replace(/\*\*/g, "")),
       contagem: {
         buscas: termos.length,
         anuncios: brutos.length,
         validos: validos.length,
         ofertas: ofertas.length,
-        low_ticket: ofertas.filter((o) => naFaixa(o.preco)).length,
+        low_ticket: ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).length,
         aprofundadas: ofertas.filter((o) => o.aprofundada).length,
+        adaptacao: adaptadas.length,
         escaladas: esc,
         quase,
       },
@@ -975,6 +1249,7 @@ async function main() {
         chave: o.chave,
         status: o.status,
         falhas: o.falhas,
+        nichos: o.nichos ?? [],
         preco: o.preco,
         fonte_preco: o.verificacao?.fonte,
         plataforma: o.verificacao?.plataforma,
@@ -982,6 +1257,7 @@ async function main() {
         bumps: o.verificacao?.bumps ?? [],
         bumps_apos_nome: !!o.verificacao?.preenchido,
         moeda_checkout: o.verificacao?.moeda,
+        fisico: o.verificacao?.fisico,
         titulo: o.verificacao?.titulo,
         url: o.metricas.url,
         ativos: o.metricas.ativos,
@@ -992,6 +1268,9 @@ async function main() {
         dias_no_ar: o.metricas.diasNoAr,
         mais_antigo: dataBR(o.metricas.maisAntigo),
         novos: o.metricas.novos,
+        maduros: o.metricas.maduros,
+        recentes: o.metricas.recentes,
+        rajada: o.metricas.rajada,
         anterior: o.anterior,
         paginas: o.metricas.paginas.slice(0, 5).map((p) => ({ ...p, link: urlPagina(p.id) })),
         textos: o.metricas.textos,
