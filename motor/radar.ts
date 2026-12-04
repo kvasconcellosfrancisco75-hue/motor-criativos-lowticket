@@ -880,6 +880,7 @@ function resumoNichos(ofertas: Oferta[]) {
           preco: o.preco,
           ativos: o.metricas.ativos,
           status: o.status,
+          fisico: !!o.verificacao?.fisico,
           url: o.metricas.url,
         })),
     };

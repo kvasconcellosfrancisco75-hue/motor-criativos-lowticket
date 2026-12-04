@@ -1,5 +1,5 @@
 // Service worker: abre o app sem rede (casca em cache) e mostra as notificações.
-const CACHE = "radar-v2";
+const CACHE = "radar-v3";
 const CASCA = ["/", "/app.js", "/estilo.css", "/manifest.webmanifest", "/icone.svg", "/icone-192.png"];
 
 self.addEventListener("install", (ev) => {

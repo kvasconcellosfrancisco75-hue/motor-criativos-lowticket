@@ -17,6 +17,9 @@ const estado = {
   indice: undefined,
   status: "escalada",
   abertas: new Set(),
+  subAbertos: new Set(),
+  filtroSub: "",
+  soLow: false,
   series: {},
   mercado: (() => {
     try {
@@ -211,22 +214,42 @@ function cartaoOferta(o) {
   </article>`;
 }
 
+/** Low ticket: preço dentro da faixa dos critérios e não é produto físico. */
+function ehLow(o) {
+  const c = estado.coleta?.criterios || {};
+  return o.preco != null && !o.fisico && o.preco >= (c.preco_min ?? 0) && o.preco <= (c.preco_max ?? Infinity);
+}
+
 /** Subnicho que abre e mostra as ofertas dele (lista completa da coleta; coletas antigas só têm as aprofundadas). */
 function subnicho(n) {
   const rotulo = `${n.nicho} › ${n.subnicho}`;
-  const itens = n.lista || (estado.coleta.ofertas || []).filter((o) => o.nichos?.includes(rotulo)).sort((a, b) => b.ativos - a.ativos);
+  let itens = n.lista || (estado.coleta.ofertas || []).filter((o) => o.nichos?.includes(rotulo)).sort((a, b) => b.ativos - a.ativos);
+  if (estado.soLow) itens = itens.filter(ehLow);
   const resumo = `${n.ofertas} ofertas · ${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}`;
   const rot = { escalada: "escalada", quase: "quase lá" };
-  return `<details class="subnicho"><summary>${esc(n.subnicho)} <small>${resumo}</small></summary>${itens.length
-    ? `<ul class="lista">${itens.map((o) => `<li>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titulo || o.chave)}</a>` : esc(o.titulo || o.chave)} · ${o.preco != null ? `<b>${brl(o.preco)}</b>` : "preço ?"} · ${o.ativos} ativos${rot[o.status] ? ` · <b>${rot[o.status]}</b>` : ""}</li>`).join("")}</ul>${n.lista ? "" : `<p class="nota">Coleta antiga: só aparecem as ofertas aprofundadas (${itens.length} de ${n.ofertas}).</p>`}`
-    : `<p class="nota">Nenhuma oferta encontrada por este subnicho.</p>`}</details>`;
+  return `<details class="subnicho" data-sub="${esc(rotulo)}"${estado.subAbertos.has(rotulo) ? " open" : ""}><summary>${esc(n.subnicho)} <small>${resumo}</small></summary>${itens.length
+    ? `<ul class="lista">${itens.map((o) => `<li class="of-sub">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titulo || o.chave)}</a>` : `<span>${esc(o.titulo || o.chave)}</span>`}<span class="of-meta">${o.preco != null ? `<b>${brl(o.preco)}</b>` : "preço ?"} · ${o.ativos} ativos${rot[o.status] ? ` · <b>${rot[o.status]}</b>` : ""}</span></li>`).join("")}</ul>${n.lista ? "" : `<p class="nota">Coleta antiga: só aparecem as ofertas aprofundadas.</p>`}`
+    : `<p class="nota">${estado.soLow ? "Nenhuma oferta low ticket neste subnicho." : "Nenhuma oferta encontrada por este subnicho."}</p>`}</details>`;
+}
+
+function filtros(c) {
+  if (!c.nichos_resumo?.length) return "";
+  const opcoes = ["Riqueza", "Saúde", "Relacionamentos"].map((g) => `<optgroup label="${esc(g)}">${c.nichos_resumo.filter((n) => n.nicho === g).map((n) => { const r = `${g} › ${n.subnicho}`; return `<option value="${esc(r)}"${estado.filtroSub === r ? " selected" : ""}>${esc(n.subnicho)}</option>`; }).join("")}</optgroup>`).join("");
+  return `<div class="filtros">
+    <select id="filtro-sub" aria-label="Filtrar por subnicho"><option value="">Todos os subnichos</option>${opcoes}</select>
+    <button class="chip${estado.soLow ? " ativo" : ""}" data-low aria-pressed="${estado.soLow}">Apenas low ticket</button>
+  </div>`;
 }
 
 function listaOfertas() {
   const c = estado.coleta;
   if (!c) return `<div class="vazio"><b>Ainda sem resultados</b>Quando a primeira coleta terminar, as ofertas aparecem aqui.</div>`;
   const por = { escalada: [], quase: [], fora: [] };
-  for (const o of c.ofertas || []) por[o.status]?.push(o);
+  for (const o of c.ofertas || []) {
+    if (estado.filtroSub && !o.nichos?.includes(estado.filtroSub)) continue;
+    if (estado.soLow && !ehLow(o)) continue;
+    por[o.status]?.push(o);
+  }
   const seg = [
     ["escalada", "Escaladas"],
     ["quase", "Quase lá"],
@@ -239,12 +262,13 @@ function listaOfertas() {
     fora: "Nada por aqui.",
   }[estado.status];
   const nichos = c.nichos_resumo?.length
-    ? `<details class="eventos"><summary>Por nicho (${c.nichos_resumo.length} subnichos)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
-        const l = c.nichos_resumo.filter((n) => n.nicho === g);
+    ? `<details class="eventos" id="painel-nicho"${estado.painelAberto ? " open" : ""}><summary>Por nicho (${c.nichos_resumo.length} subnichos)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
+        const l = c.nichos_resumo.filter((n) => n.nicho === g && (!estado.filtroSub || `${g} › ${n.subnicho}` === estado.filtroSub));
         return l.length ? `<h4>${esc(g)}</h4>${l.map(subnicho).join("")}` : "";
       }).join("")}</details>`
     : "";
   return `
+    ${filtros(c)}
     ${nichos}
     <div class="segmentos" role="tablist">${seg.map(([k, n]) => `<button data-status="${k}" class="${estado.status === k ? "ativo" : ""}">${n}<small>${por[k].length}</small></button>`).join("")}</div>
     ${daVez.length ? daVez.map(cartaoOferta).join("") : `<div class="vazio">${vazio}</div>`}
@@ -421,6 +445,7 @@ $app.addEventListener("click", async (ev) => {
     }
     return;
   }
+  if (t.closest("[data-low]")) return ((estado.soLow = !estado.soLow), telaHoje());
   const st = t.closest("[data-status]");
   if (st) return ((estado.status = st.dataset.status), telaHoje());
   const dia = t.closest("[data-dia]");
@@ -443,6 +468,18 @@ $app.addEventListener("click", async (ev) => {
   }
 });
 
+$app.addEventListener("change", (ev) => {
+  if (ev.target.id === "filtro-sub") {
+    estado.filtroSub = ev.target.value;
+    if (estado.filtroSub) (estado.painelAberto = true), estado.subAbertos.add(estado.filtroSub);
+    telaHoje();
+  }
+});
+$app.addEventListener("toggle", (ev) => {
+  const d = ev.target;
+  if (d.id === "painel-nicho") estado.painelAberto = d.open;
+  else if (d.dataset?.sub) d.open ? estado.subAbertos.add(d.dataset.sub) : estado.subAbertos.delete(d.dataset.sub);
+}, true);
 document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && atualizarAgora());
 
 async function iniciar() {
