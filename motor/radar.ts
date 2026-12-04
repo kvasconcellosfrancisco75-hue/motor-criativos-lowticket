@@ -870,6 +870,18 @@ function resumoNichos(ofertas: Oferta[]) {
       low_ticket: lista.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico).length,
       quase: lista.filter((o) => o.status === "quase").length,
       escaladas: lista.filter((o) => o.status === "escalada").length,
+      // Lista compacta das ofertas do subnicho (o app mostra ao tocar no nome).
+      lista: lista
+        .slice()
+        .sort((a, b) => b.metricas.ativos - a.metricas.ativos)
+        .map((o) => ({
+          chave: o.chave,
+          titulo: o.verificacao?.titulo,
+          preco: o.preco,
+          ativos: o.metricas.ativos,
+          status: o.status,
+          url: o.metricas.url,
+        })),
     };
   });
 }

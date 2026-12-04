@@ -211,6 +211,17 @@ function cartaoOferta(o) {
   </article>`;
 }
 
+/** Subnicho que abre e mostra as ofertas dele (lista completa da coleta; coletas antigas só têm as aprofundadas). */
+function subnicho(n) {
+  const rotulo = `${n.nicho} › ${n.subnicho}`;
+  const itens = n.lista || (estado.coleta.ofertas || []).filter((o) => o.nichos?.includes(rotulo)).sort((a, b) => b.ativos - a.ativos);
+  const resumo = `${n.ofertas} ofertas · ${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}`;
+  const rot = { escalada: "escalada", quase: "quase lá" };
+  return `<details class="subnicho"><summary>${esc(n.subnicho)} <small>${resumo}</small></summary>${itens.length
+    ? `<ul class="lista">${itens.map((o) => `<li>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titulo || o.chave)}</a>` : esc(o.titulo || o.chave)} · ${o.preco != null ? `<b>${brl(o.preco)}</b>` : "preço ?"} · ${o.ativos} ativos${rot[o.status] ? ` · <b>${rot[o.status]}</b>` : ""}</li>`).join("")}</ul>${n.lista ? "" : `<p class="nota">Coleta antiga: só aparecem as ofertas aprofundadas (${itens.length} de ${n.ofertas}).</p>`}`
+    : `<p class="nota">Nenhuma oferta encontrada por este subnicho.</p>`}</details>`;
+}
+
 function listaOfertas() {
   const c = estado.coleta;
   if (!c) return `<div class="vazio"><b>Ainda sem resultados</b>Quando a primeira coleta terminar, as ofertas aparecem aqui.</div>`;
@@ -230,7 +241,7 @@ function listaOfertas() {
   const nichos = c.nichos_resumo?.length
     ? `<details class="eventos"><summary>Por nicho (${c.nichos_resumo.length} subnichos)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
         const l = c.nichos_resumo.filter((n) => n.nicho === g);
-        return l.length ? `<h4>${esc(g)}</h4><ul class="lista">${l.map((n) => `<li>${esc(n.subnicho)} · <b>${n.ofertas}</b> ofertas · ${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}</li>`).join("")}</ul>` : "";
+        return l.length ? `<h4>${esc(g)}</h4>${l.map(subnicho).join("")}` : "";
       }).join("")}</details>`
     : "";
   return `

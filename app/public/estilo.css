@@ -164,3 +164,11 @@ details.eventos[open] summary::before { content: "▾ "; }
 .aba svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .aba.ativa { color: var(--marca); }
 .carregando { color: var(--suave); text-align: center; padding: 40px 0; }
+
+details.subnicho { border-top: 1px solid var(--linha, rgba(128,128,128,.25)); padding: 8px 0; }
+details.subnicho summary { cursor: pointer; font-size: 14px; list-style: none; }
+details.subnicho summary::-webkit-details-marker { display: none; }
+details.subnicho summary::before { content: "▸ "; }
+details.subnicho[open] summary::before { content: "▾ "; }
+details.subnicho summary small { display: block; color: var(--suave); font-size: 12px; margin-left: 14px; }
+details.subnicho .lista { margin-top: 8px; }
