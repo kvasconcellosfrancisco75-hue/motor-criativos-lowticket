@@ -20,7 +20,7 @@ const estado = {
   subAbertos: new Set(),
   itensAbertos: new Set(),
   filtroSub: "",
-  soLow: false,
+  modelagem: {},
   series: {},
   mercado: (() => {
     try {
@@ -187,6 +187,7 @@ function cartaoOferta(o) {
         ${o.bumps?.length
           ? `<ul class="lista">${o.bumps.map((b) => `<li>${esc(b.nome || "Sem nome")} · <b>${brl(b.preco)}</b></li>`).join("")}</ul>${o.bumps_apos_nome ? `<p class="nota">Apareceram depois de preencher o nome no checkout.</p>` : ""}`
           : `<p class="nota">${o.checkout ? `Nenhum no checkout${o.bumps_apos_nome ? ", nem depois de preencher o nome" : ""}.` : "Checkout não encontrado."}</p>`}
+        ${blocoModelagem(o.chave)}
         ${o.nichos?.length ? `<h4>Nichos</h4><p class="nota">${o.nichos.map(esc).join("<br>")}</p>` : ""}
         <h4>Anunciantes</h4>
         <ul class="lista">${(o.paginas || []).map((p) => `<li><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.nome || p.id)}</a> · ${p.anuncios} na amostra</li>`).join("")}</ul>
@@ -215,6 +216,13 @@ function cartaoOferta(o) {
   </article>`;
 }
 
+/** Três caminhos de modelagem da oferta: subnichar, mudar o ângulo, lateralizar. */
+function blocoModelagem(chave) {
+  const m = estado.modelagem?.[chave];
+  if (!m) return `<h4>Modelagem</h4><p class="nota">Sem sugestões para esta oferta ainda.</p>`;
+  return `<h4>Modelagem</h4><ul class="lista">${[["Subnichar", m.subnichar], ["Mudar o ângulo", m.angulo], ["Lateralizar", m.lateralizar]].map(([t, v]) => `<li><b>${t}:</b> ${esc(v)}</li>`).join("")}</ul>`;
+}
+
 /** Low ticket: preço dentro da faixa dos critérios e não é produto físico. */
 function ehLow(o) {
   const c = estado.coleta?.criterios || {};
@@ -225,8 +233,8 @@ function ehLow(o) {
 function subnicho(n) {
   const rotulo = `${n.nicho} › ${n.subnicho}`;
   let itens = n.lista || (estado.coleta.ofertas || []).filter((o) => o.nichos?.includes(rotulo)).sort((a, b) => b.ativos - a.ativos);
-  if (estado.soLow) itens = itens.filter(ehLow);
-  const resumo = `${n.ofertas} ofertas · ${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}`;
+  itens = itens.filter(ehLow);
+  const resumo = `${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}`;
   const rot = { escalada: "escalada", quase: "quase lá" };
   return `<details class="subnicho" data-sub="${esc(rotulo)}"${estado.subAbertos.has(rotulo) ? " open" : ""}><summary>${esc(n.subnicho)} <small>${resumo}</small></summary>${itens.length
     ? `<ul class="lista">${itens.map((o) => {
@@ -235,21 +243,21 @@ function subnicho(n) {
         const bib = o.biblioteca || o.paginas?.[0]?.link;
         return `<li class="of-sub"><button class="of-btn" data-item="${esc(k)}" aria-expanded="${ab}"><span class="of-nome">${esc(o.titulo || o.chave)}</span><span class="of-meta">${o.titulo ? `${esc(o.chave)} · ` : ""}${o.preco != null ? `<b>${brl(o.preco)}</b>` : "preço ?"} · ${o.ativos} ativos${rot[o.status] ? ` · <b>${rot[o.status]}</b>` : ""}</span></button>${ab ? `<div class="of-card">
           <p class="nota">${o.anunciante || o.paginas?.[0]?.nome ? `Anunciante: ${esc(o.anunciante || o.paginas[0].nome)}` : ""}</p>
+          ${blocoModelagem(o.chave)}
           <div class="acoes">
             ${o.url ? `<a class="botao principal" href="${esc(o.url)}" target="_blank" rel="noopener">Página</a>` : `<span class="botao off">Página: não encontrada</span>`}
             ${o.checkout ? `<a class="botao" href="${esc(o.checkout)}" target="_blank" rel="noopener">Checkout</a>` : `<span class="botao off">Checkout: não lido</span>`}
             ${bib ? `<a class="botao" href="${esc(bib)}" target="_blank" rel="noopener">Biblioteca</a>` : `<span class="botao off">Biblioteca: sem link</span>`}
           </div></div>` : ""}</li>`;
       }).join("")}</ul>${n.lista ? "" : `<p class="nota">Coleta antiga: só aparecem as ofertas aprofundadas.</p>`}`
-    : `<p class="nota">${estado.soLow ? "Nenhuma oferta low ticket neste subnicho." : "Nenhuma oferta encontrada por este subnicho."}</p>`}</details>`;
+    : `<p class="nota">Nenhuma oferta low ticket neste subnicho.</p>`}</details>`;
 }
 
 function filtros(c) {
   if (!c.nichos_resumo?.length) return "";
-  const opcoes = ["Riqueza", "Saúde", "Relacionamentos"].map((g) => `<optgroup label="${esc(g)}">${c.nichos_resumo.filter((n) => n.nicho === g).map((n) => { const r = `${g} › ${n.subnicho}`; return `<option value="${esc(r)}"${estado.filtroSub === r ? " selected" : ""}>${esc(n.subnicho)}</option>`; }).join("")}</optgroup>`).join("");
+  const opcoes = ["Riqueza", "Saúde", "Relacionamentos"].map((g) => `<optgroup label="${esc(g)}">${c.nichos_resumo.filter((n) => n.nicho === g && n.low_ticket > 0).map((n) => { const r = `${g} › ${n.subnicho}`; return `<option value="${esc(r)}"${estado.filtroSub === r ? " selected" : ""}>${esc(n.subnicho)}</option>`; }).join("")}</optgroup>`).join("");
   return `<div class="filtros">
     <select id="filtro-sub" aria-label="Filtrar por subnicho"><option value="">Todos os subnichos</option>${opcoes}</select>
-    <button class="chip${estado.soLow ? " ativo" : ""}" data-low aria-pressed="${estado.soLow}">Apenas low ticket</button>
   </div>`;
 }
 
@@ -259,7 +267,7 @@ function listaOfertas() {
   const por = { escalada: [], quase: [], fora: [] };
   for (const o of c.ofertas || []) {
     if (estado.filtroSub && !o.nichos?.includes(estado.filtroSub)) continue;
-    if (estado.soLow && !ehLow(o)) continue;
+    if (!ehLow(o)) continue;
     por[o.status]?.push(o);
   }
   const seg = [
@@ -274,8 +282,8 @@ function listaOfertas() {
     fora: "Nada por aqui.",
   }[estado.status];
   const nichos = c.nichos_resumo?.length
-    ? `<details class="eventos" id="painel-nicho"${estado.painelAberto ? " open" : ""}><summary>Por nicho (${c.nichos_resumo.length} subnichos)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
-        const l = c.nichos_resumo.filter((n) => n.nicho === g && (!estado.filtroSub || `${g} › ${n.subnicho}` === estado.filtroSub));
+    ? `<details class="eventos" id="painel-nicho"${estado.painelAberto ? " open" : ""}><summary>Por nicho (${c.nichos_resumo.filter((n) => n.low_ticket > 0).length} subnichos com low ticket)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
+        const l = c.nichos_resumo.filter((n) => n.nicho === g && n.low_ticket > 0 && (!estado.filtroSub || `${g} › ${n.subnicho}` === estado.filtroSub));
         return l.length ? `<h4>${esc(g)}</h4>${l.map(subnicho).join("")}` : "";
       }).join("")}</details>`
     : "";
@@ -398,6 +406,7 @@ function desenhar() {
 }
 
 async function carregarColeta() {
+  estado.modelagem = await api(`/api/modelagem${qm()}`).catch(() => ({}));
   estado.coleta = await api(`/api/coleta${estado.data ? `?data=${encodeURIComponent(estado.data)}${qm("&")}` : qm()}`);
 }
 
@@ -463,7 +472,6 @@ $app.addEventListener("click", async (ev) => {
     estado.itensAbertos.has(k) ? estado.itensAbertos.delete(k) : estado.itensAbertos.add(k);
     return telaHoje();
   }
-  if (t.closest("[data-low]")) return ((estado.soLow = !estado.soLow), telaHoje());
   const st = t.closest("[data-status]");
   if (st) return ((estado.status = st.dataset.status), telaHoje());
   const dia = t.closest("[data-dia]");

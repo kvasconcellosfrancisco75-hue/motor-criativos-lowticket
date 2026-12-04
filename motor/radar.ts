@@ -872,6 +872,7 @@ function resumoNichos(ofertas: Oferta[]) {
       escaladas: lista.filter((o) => o.status === "escalada").length,
       // Lista compacta das ofertas do subnicho (o app mostra ao tocar no nome).
       lista: lista
+        .filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico)
         .slice()
         .sort((a, b) => b.metricas.ativos - a.metricas.ativos)
         .map((o) => ({
@@ -1089,11 +1090,8 @@ async function main() {
   console.log(`\n${resumo.map((r) => r.replace(/\*\*/g, "")).join("\n")}\nRelatório: ${path.join(pastaSaida, "ofertas.md")}`);
 
   if (API) {
-    // Para o app: as escaladas, as quase lá e as maiores do resto (o painel não precisa das centenas de ofertas fracas).
-    const relevantes = [
-      ...ofertas.filter((o) => o.status !== "fora"),
-      ...ofertas.filter((o) => o.status === "fora" && (o.aprofundada || o.verificacao)).sort((p, q) => q.metricas.ativos - p.metricas.ativos).slice(0, 30),
-    ];
+    // Para o app: só as ofertas low ticket (preço dentro da faixa, não físicas); o resto só vai no relatório em arquivo.
+    const relevantes = ofertas.filter((o) => naFaixa(o.preco) && !o.verificacao?.fisico);
     const r = chamarApp("POST", "/api/coleta/fim", {
       execucao,
       mercado: mercado || "BR",

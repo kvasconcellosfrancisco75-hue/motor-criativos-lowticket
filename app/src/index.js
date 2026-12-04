@@ -205,6 +205,14 @@ export default {
         return json({ erro: "rota desconhecida" }, 404);
       }
 
+      if (p === "/api/modelagem" && post) {
+        if (!robo(req, env)) return json({ erro: "não autorizado" }, 401);
+        const { mercado, itens } = await req.json();
+        const chave = `${pfx(mercado)}modelagem`;
+        await gravar(env, chave, { ...(await ler(env, chave, {})), ...(itens || {}) });
+        return json({ ok: true });
+      }
+
       if (p === "/api/entrar" && post) {
         const { codigo } = await req.json().catch(() => ({}));
         if (!env.APP_SENHA || !igual(String(codigo || "").trim(), env.APP_SENHA)) {
@@ -219,6 +227,7 @@ export default {
 
       if (!(await sessaoValida(req, env))) return json({ erro: "Entre com o código de acesso" }, 401);
 
+      if (p === "/api/modelagem") return json(await ler(env, `${pfx(url.searchParams.get("mercado"))}modelagem`, {}));
       if (p === "/api/agora") return json(await ler(env, "agora", { estado: "nunca" }));
       if (p === "/api/coletas") return json(await ler(env, `${pfx(url.searchParams.get("mercado"))}indice`, []));
       if (p === "/api/coleta") {
