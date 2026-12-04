@@ -35,7 +35,7 @@ import { Biblioteca } from "./biblioteca";
 
 const a = args();
 const cfg = lerJSON(path.resolve(a.config ?? "radar/config.json"));
-const crit = { preco_min: 17, preco_max: 97, min_ativos: 15, min_dias: 21, novos_dias: 7, min_novos: 1, queda_max: 0.2, ...(cfg.criterios ?? {}) };
+const crit = { preco_min: 17, preco_max: 97, min_ativos: 15, min_dias: 21, novos_dias: 7, min_novos: 1, min_dias_anuncio: 7, max_novos_dia: 3, max_novos_semana: 7, queda_max: 0.2, ...(cfg.criterios ?? {}) };
 const pastaDados = path.resolve(a.saida ?? cfg.saida ?? "radar/dados");
 const hoje = new Date();
 const diaHoje = hoje.toISOString().slice(0, 10);
@@ -277,6 +277,12 @@ type Metricas = {
   maisAntigo: number;
   diasNoAr: number;
   novos: number;
+  /** Anúncios (com duplicados) cujo criativo está no ar há `min_dias_anuncio` dias ou mais: só eles contam para o mínimo de ativos. */
+  maduros: number;
+  /** Anúncios (com duplicados) lançados nos últimos `novos_dias` dias. */
+  recentes: number;
+  /** Maior número de anúncios lançados no mesmo dia, entre os recentes. */
+  rajada: number;
   destino: string;
   url: string;
   textos: { texto: string; link: string; versoes: number; inicio: string }[];
@@ -302,7 +308,16 @@ function medir(ads: Anuncio[]): Metricas {
   const destinoTop = [...destinos.entries()].sort((p, q) => q[1] - p[1])[0]?.[0] ?? "";
   const urlTop = criativos.find((x) => semRastreio(x.destino) === destinoTop)?.destino ?? "";
   const corteNovo = hoje.getTime() - crit.novos_dias * DIA;
+  const corteMaduro = hoje.getTime() - crit.min_dias_anuncio * DIA;
+  const porDia = new Map<string, number>();
+  for (const x of criativos.filter((x) => x.inicio >= corteNovo)) {
+    const d = new Date(x.inicio).toISOString().slice(0, 10);
+    porDia.set(d, (porDia.get(d) ?? 0) + x.versoes);
+  }
   return {
+    maduros: criativos.filter((x) => x.inicio && x.inicio <= corteMaduro).reduce((s, x) => s + x.versoes, 0),
+    recentes: criativos.filter((x) => x.inicio >= corteNovo).reduce((s, x) => s + x.versoes, 0),
+    rajada: Math.max(0, ...porDia.values()),
     ativos: criativos.reduce((s, x) => s + x.versoes, 0),
     criativos: criativos.length,
     paginas: [...paginas.values()].sort((p, q) => q.anuncios - p.anuncios),
@@ -810,9 +825,11 @@ function avaliar(o: Oferta) {
   }
   const c: [boolean | null, string][] = [
     [naFaixa(o.preco), o.preco === undefined ? (o.verificacao && !o.verificacao.checkout ? "checkout não encontrado" : "preço do checkout não encontrado") : `preço ${brl(o.preco)} fora da faixa de ${brl(crit.preco_min)} a ${brl(crit.preco_max)}`],
-    [m.ativos >= crit.min_ativos, `${m.ativos} anúncios ativos (mínimo ${crit.min_ativos})`],
+    [m.maduros >= crit.min_ativos, `${m.maduros} anúncios com ${crit.min_dias_anuncio}+ dias no ar (mínimo ${crit.min_ativos}; ${m.ativos} ativos no total)`],
     [m.diasNoAr >= crit.min_dias, `criativo mais antigo com ${m.diasNoAr} dias (mínimo ${crit.min_dias})`],
     [m.novos >= crit.min_novos, `${m.novos} criativo(s) novo(s) em ${crit.novos_dias} dias (mínimo ${crit.min_novos})`],
+    [m.rajada <= crit.max_novos_dia, `${m.rajada} anúncios lançados no mesmo dia (máximo ${crit.max_novos_dia}): rajada de variações`],
+    [m.recentes <= crit.max_novos_semana, `${m.recentes} anúncios lançados em ${crit.novos_dias} dias (máximo ${crit.max_novos_semana}): variações demais para o período`],
     [o.anterior === undefined ? null : m.ativos >= o.anterior * (1 - crit.queda_max), `caiu de ${o.anterior} para ${m.ativos} anúncios ativos`],
   ];
   o.falhas = c.filter(([ok]) => ok === false).map(([, f]) => f);
@@ -898,7 +915,7 @@ function relatorio(ofertas: Oferta[], resumo: string[]) {
   const md = [
     `# Radar de ofertas low ticket — ${hoje.toLocaleDateString("pt-BR")}`,
     "",
-    `Critérios: preço de ${brl(crit.preco_min)} a ${brl(crit.preco_max)} · ${crit.min_ativos}+ anúncios ativos · criativo no ar há ${crit.min_dias}+ dias · ${crit.min_novos}+ criativo novo em ${crit.novos_dias} dias · sem queda de mais de ${Math.round(crit.queda_max * 100)}% desde a coleta anterior.`,
+    `Critérios: preço de ${brl(crit.preco_min)} a ${brl(crit.preco_max)} · ${crit.min_ativos}+ anúncios com ${crit.min_dias_anuncio}+ dias no ar · no máximo ${crit.max_novos_dia} lançados no mesmo dia e ${crit.max_novos_semana} em ${crit.novos_dias} dias · criativo no ar há ${crit.min_dias}+ dias · ${crit.min_novos}+ criativo novo em ${crit.novos_dias} dias · sem queda de mais de ${Math.round(crit.queda_max * 100)}% desde a coleta anterior.`,
     "",
     ...resumo.map((r) => `- ${r}`),
     "",
@@ -1046,7 +1063,13 @@ async function main() {
         const daOferta = amostra.filter((x) => x.chave === o.chave).length;
         estimado += Math.round((total * daOferta) / amostra.length);
       }
-      if (estimado > o.metricas.ativos) [o.metricas.ativos, o.estimado] = [estimado, true];
+      if (estimado > o.metricas.ativos) {
+        // Os maduros e os recentes acompanham a mesma proporção da amostra.
+        const f = estimado / (o.metricas.ativos || 1);
+        o.metricas.maduros = Math.round(o.metricas.maduros * f);
+        o.metricas.recentes = Math.round(o.metricas.recentes * f);
+        [o.metricas.ativos, o.estimado] = [estimado, true];
+      }
     }
   }
 
@@ -1135,6 +1158,9 @@ async function main() {
         dias_no_ar: o.metricas.diasNoAr,
         mais_antigo: dataBR(o.metricas.maisAntigo),
         novos: o.metricas.novos,
+        maduros: o.metricas.maduros,
+        recentes: o.metricas.recentes,
+        rajada: o.metricas.rajada,
         anterior: o.anterior,
         paginas: o.metricas.paginas.slice(0, 5).map((p) => ({ ...p, link: urlPagina(p.id) })),
         textos: o.metricas.textos,

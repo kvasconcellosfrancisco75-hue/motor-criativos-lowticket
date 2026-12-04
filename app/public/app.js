@@ -181,6 +181,7 @@ function cartaoOferta(o) {
         <ul class="lista">
           <li>Preço do front: <b>${brl(o.preco)}</b>${o.fonte_preco ? ` (lido ${o.fonte_preco === "checkout" ? "no checkout" : "na página"})` : ""}${o.plataforma ? ` · ${esc(o.plataforma)}` : ""}</li>
           <li>Anúncios ativos: <b>${o.estimado ? "≈" : ""}${o.ativos}${o.limitada ? "+" : ""}</b>${o.aprofundada ? (o.estimado ? " (estimado pelo total das páginas)" : "") : " (só o que apareceu na busca)"} · ${o.criativos} criativo(s)</li>
+          ${o.maduros != null ? `<li>${o.maduros} com ${estado.coleta?.criterios?.min_dias_anuncio ?? 7}+ dias no ar · ${o.recentes} lançados na semana · até ${o.rajada} no mesmo dia</li>` : ""}
           <li>No ar desde ${esc(o.mais_antigo)} (${o.dias_no_ar} dias) · ${o.novos} criativo(s) novo(s) na semana</li>
         </ul>
         <h4>Order bumps</h4>
@@ -292,7 +293,7 @@ function listaOfertas() {
     ${nichos}
     <div class="segmentos" role="tablist">${seg.map(([k, n]) => `<button data-status="${k}" class="${estado.status === k ? "ativo" : ""}">${n}<small>${por[k].length}</small></button>`).join("")}</div>
     ${daVez.length ? daVez.map(cartaoOferta).join("") : `<div class="vazio">${vazio}</div>`}
-    <p class="nota">Critérios: ${c.criterios?.preco_min != null ? `de ${brl(c.criterios.preco_min)} a` : "até"} ${brl(c.criterios?.preco_max)} · ${c.criterios?.min_ativos}+ anúncios ativos · no ar há ${c.criterios?.min_dias}+ dias · criativo novo em ${c.criterios?.novos_dias} dias · sem queda forte.</p>`;
+    <p class="nota">Critérios: ${c.criterios?.preco_min != null ? `de ${brl(c.criterios.preco_min)} a` : "até"} ${brl(c.criterios?.preco_max)} · ${c.criterios?.min_ativos}+ anúncios com ${c.criterios?.min_dias_anuncio ?? 7}+ dias no ar · máx. ${c.criterios?.max_novos_dia ?? 3} lançados no mesmo dia e ${c.criterios?.max_novos_semana ?? 7} em ${c.criterios?.novos_dias} dias · no ar há ${c.criterios?.min_dias}+ dias · criativo novo em ${c.criterios?.novos_dias} dias · sem queda forte.</p>`;
 }
 
 function telaHoje() {
