@@ -183,3 +183,5 @@ details.subnicho .lista { margin-top: 8px; }
 .of-nome { color: var(--texto); font-weight: 600; }
 .of-card { margin-top: 8px; padding: 8px; background: var(--cartao-2); border-radius: 10px; }
 .botao.off { opacity: .5; }
+.segmentos.grupos { flex-wrap: wrap; }
+.segmentos.grupos button { flex: 1 1 30%; font-size: 13px; padding: 7px 4px; }

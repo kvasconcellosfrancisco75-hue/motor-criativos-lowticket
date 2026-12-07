@@ -22,6 +22,11 @@ const estado = {
   filtroSub: "",
   modelagem: {},
   series: {},
+  cardapio: undefined,
+  vistaCard: "ideias",
+  grupoCard: "A",
+  ideiasAbertas: new Set(),
+  mercadoRadar: null,
   mercado: (() => {
     try {
       return localStorage.getItem("mercado") === "PT" ? "PT" : "BR";
@@ -34,7 +39,7 @@ const MERCADOS = [["BR", "Brasil"], ["PT", "Portugal"]];
 const qm = (sep = "?") => (estado.mercado === "BR" ? "" : `${sep}mercado=${estado.mercado}`);
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const brl = (v) => (v == null ? "?" : estado.mercado === "BR" ? `R$ ${Number(v).toFixed(2).replace(".", ",")}` : `${Number(v).toFixed(2).replace(".", ",")} €`);
+const brl = (v) => (v == null ? "?" : estado.mercado !== "PT" ? `R$ ${Number(v).toFixed(2).replace(".", ",")}` : `${Number(v).toFixed(2).replace(".", ",")} €`);
 const seletorMercado = () => `<div class="segmentos" role="tablist" aria-label="Mercado">${MERCADOS.map(([k, n]) => `<button data-mercado="${k}" class="${estado.mercado === k ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
 const dataBR = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "");
 const diaSemana = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "short" });
@@ -347,12 +352,73 @@ function telaHoje() {
   const passado = estado.data && c && c.data !== hojeISO();
   $app.innerHTML = `
     <header class="topo">
-      <div><h1>Radar</h1><div class="sub">${c ? `Coleta de ${diaSemana(c.data)}, ${dataBR(c.data)}` : "Ofertas low ticket escaladas"}${estado.mercado !== "BR" ? " · valores em euro" : ""}</div></div>
+      <div><h1>Radar</h1><div class="sub">${c ? `Coleta de ${diaSemana(c.data)}, ${dataBR(c.data)}` : "Ofertas low ticket escaladas"}${estado.mercado === "PT" ? " · valores em euro" : ""}</div></div>
       ${passado ? `<button class="voltar" data-hoje>Mais recente</button>` : ""}
     </header>
     ${seletorMercado()}
     ${passado || estado.mercado !== "BR" ? "" : cartaoColeta()}
     ${estado.coleta === undefined ? `<div class="carregando">Carregando…</div>` : listaOfertas()}`;
+}
+
+// ───────────── cardápio low ticket ─────────────
+
+const GRUPOS_CARD = [
+  ["A", "Escalando", "A oferta encontrada passou em todos os critérios do radar."],
+  ["B", "Quase lá", "A oferta encontrada ficou a um critério de passar."],
+  ["C", "Fora da faixa", "Há oferta do mesmo tema com 15+ anúncios de 7+ dias, mas fora da faixa de preço, sem checkout ou sem criativo novo."],
+  ["D", "Pouco volume", "Há anúncios na busca, mas nenhuma oferta do tema com volume. A busca lê só os primeiros ~30 anúncios de cada termo."],
+  ["E", "Sem resposta", "A Biblioteca de Anúncios não respondeu a esta busca depois de 8 tentativas."],
+];
+const ROT_STATUS = { escalada: "escalada", quase: "quase lá", fora: "não passou" };
+const linkAnuncio = (id) => `https://www.facebook.com/ads/library/?id=${encodeURIComponent(id)}`;
+
+function cartaoIdeia(i) {
+  const aberta = estado.ideiasAbertas.has(i.n);
+  const corpo = aberta
+    ? `<div class="oferta-corpo">
+        <h4>Ideia do Cardápio</h4>
+        <ul class="lista">
+          <li><b>${esc(i.titulo)}</b></li>
+          <li>${esc(i.promessa)}</li>
+          <li>${esc(i.formato)} · ${esc(i.faixa)}</li>
+        </ul>
+        <h4>Busca na Biblioteca de Anúncios</h4>
+        <p class="nota">Termo: <b>"${esc(i.termo)}"</b>${i.grupo === "E" ? " · sem resposta" : ` · ${i.amostra} anúncios lidos${i.total_meta ? ` de ${i.total_meta.toLocaleString("pt-BR")} no total` : ""}`}</p>
+        ${i.aderencia || i.nota ? `<h4>Aderência</h4><p class="nota">${i.aderencia ? `<b>${esc(i.aderencia)}</b>. ` : ""}${esc(i.nota || "")}</p>` : ""}
+        ${i.ofertas?.length ? `<h4>Oferta encontrada</h4>${i.ofertas.map((o) => `<div class="of-card">
+            <p class="nota"><b>${esc(o.titulo || o.chave)}</b><br>${esc(o.chave)} · ${o.preco != null ? brl(o.preco) : "preço ?"} · ${o.maduros} anúncios com 7+ dias · <b>${ROT_STATUS[o.status] || esc(o.status)}</b>${o.falhas?.length && o.status !== "escalada" ? `<br>Falta: ${o.falhas.map(esc).join("; ")}` : ""}</p>
+            ${o.anuncios?.length ? `<div class="acoes">${o.anuncios.map((a, n) => `<a class="botao" href="${linkAnuncio(a)}" target="_blank" rel="noopener">Anúncio ${n + 1}</a>`).join("")}</div>` : ""}
+          </div>`).join("")}` : ""}
+      </div>`
+    : "";
+  const o = i.ofertas?.[0];
+  return `<article class="oferta">
+    <button class="oferta-cab" data-ideia="${esc(i.n)}" aria-expanded="${aberta}">
+      <div class="oferta-linha1">
+        <div class="oferta-nome">${esc(i.n)}. ${esc(i.titulo)}<div class="oferta-dominio">${esc(i.nicho)} › ${esc(i.subnicho)}</div></div>
+      </div>
+      ${o ? `<span class="tag">${esc(o.chave)}</span>${o.preco != null ? `<span class="tag">${brl(o.preco)}</span>` : ""}` : ""}${i.aderencia ? `<span class="tag">aderência ${esc(i.aderencia)}</span>` : ""}
+    </button>${corpo}
+  </article>`;
+}
+
+function telaCardapio() {
+  const d = estado.cardapio;
+  const cab = `<header class="topo"><div><h1>Cardápio Low Ticket</h1><div class="sub">${d ? `${d.ideias.length} ideias cruzadas com a Biblioteca de Anúncios · ${dataBR(d.data)}` : "Ideias do Cardápio na Biblioteca de Anúncios"}</div></div></header>
+    <div class="segmentos" role="tablist">${[["ideias", "Ideias"], ["ofertas", "Ofertas"]].map(([k, n]) => `<button data-vista="${k}" class="${estado.vistaCard === k ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
+  if (estado.vistaCard === "ofertas") {
+    $app.innerHTML = `${cab}${estado.coleta === undefined ? `<div class="carregando">Carregando…</div>` : listaOfertas()}`;
+    return;
+  }
+  if (d === undefined) return ($app.innerHTML = `${cab}<div class="carregando">Carregando…</div>`);
+  if (!d) return ($app.innerHTML = `${cab}<div class="vazio"><b>Ainda sem cruzamento</b>As ideias aparecem aqui quando o cruzamento for enviado.</div>`);
+  const por = Object.fromEntries(GRUPOS_CARD.map(([k]) => [k, d.ideias.filter((i) => i.grupo === k)]));
+  const g = GRUPOS_CARD.find(([k]) => k === estado.grupoCard) || GRUPOS_CARD[0];
+  $app.innerHTML = `${cab}
+    <div class="segmentos grupos" role="tablist">${GRUPOS_CARD.map(([k, n]) => `<button data-grupo="${k}" class="${g[0] === k ? "ativo" : ""}">${n}<small>${por[k].length}</small></button>`).join("")}</div>
+    <p class="nota">${esc(g[2])}</p>
+    ${por[g[0]].length ? por[g[0]].map(cartaoIdeia).join("") : `<div class="vazio">Nenhuma ideia neste grupo.</div>`}
+    <p class="nota">Critérios do radar: de R$ 17 a R$ 47 · 15+ anúncios com 7+ dias · no ar há 21+ dias · criativo novo em 7 dias. As ideias vêm de ${esc(d.fonte || "Cardápio")} e não têm prova de venda própria.</p>`;
 }
 
 // ───────────── histórico ─────────────
@@ -444,10 +510,39 @@ const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") 
 
 // ───────────── navegação e atualização ─────────────
 
+const redesenhar = () => (estado.tela === "cardapio" ? telaCardapio() : telaHoje());
+
+/** A aba Cardápio usa a coleta própria ("CARD"), sem mexer na escolha Brasil/Portugal das outras abas. */
+async function trocarTela(tela) {
+  const card = tela === "cardapio";
+  const eraCard = estado.tela === "cardapio";
+  estado.tela = tela;
+  if (card !== eraCard) {
+    if (card) (estado.mercadoRadar = estado.mercado), (estado.mercado = "CARD");
+    else estado.mercado = estado.mercadoRadar || "BR";
+    Object.assign(estado, { data: null, coleta: undefined, indice: undefined, series: {}, abertas: new Set(), status: "escalada", filtroSub: "" });
+    history.replaceState(null, "", "/");
+  }
+  desenhar();
+  if (card) {
+    if (estado.cardapio === undefined) estado.cardapio = await api("/api/cardapio").catch(() => null);
+    if (estado.coleta === undefined) await carregarColeta().catch(() => (estado.coleta = null));
+    if (estado.tela === "cardapio") telaCardapio();
+  } else if (card !== eraCard && tela !== "historico") {
+    await carregarColeta().catch(() => (estado.coleta = null));
+    desenhar();
+  }
+  if (estado.tela === "historico") {
+    estado.indice = await api(`/api/coletas${qm()}`).catch(() => []);
+    if (estado.tela === "historico") telaHistorico();
+  }
+}
+
 function desenhar() {
   $abas.hidden = false;
   for (const b of $abas.querySelectorAll(".aba")) b.classList.toggle("ativa", b.dataset.tela === estado.tela);
   if (estado.tela === "hoje") telaHoje();
+  else if (estado.tela === "cardapio") telaCardapio();
   else if (estado.tela === "historico") telaHistorico();
   else telaAjustes();
 }
@@ -464,7 +559,7 @@ async function atualizarAgora() {
     const antes = estado.agora;
     estado.agora = await api("/api/agora");
     // Terminou agora: busca o resultado novo.
-    if (antes && antes.estado === "rodando" && estado.agora.estado === "concluida" && !estado.data) await carregarColeta();
+    if (antes && antes.estado === "rodando" && estado.agora.estado === "concluida" && !estado.data && estado.tela !== "cardapio") await carregarColeta();
     if (estado.tela === "hoje" && !estado.data) telaHoje();
   } catch {}
   relogio = setTimeout(atualizarAgora, estado.agora?.estado === "rodando" && document.visibilityState === "visible" ? 5000 : 60000);
@@ -473,12 +568,7 @@ async function atualizarAgora() {
 $abas.addEventListener("click", async (ev) => {
   const b = ev.target.closest(".aba");
   if (!b) return;
-  estado.tela = b.dataset.tela;
-  desenhar();
-  if (estado.tela === "historico") {
-    estado.indice = await api(`/api/coletas${qm()}`).catch(() => []);
-    if (estado.tela === "historico") telaHistorico();
-  }
+  await trocarTela(b.dataset.tela);
 });
 
 $app.addEventListener("click", async (ev) => {
@@ -487,7 +577,7 @@ $app.addEventListener("click", async (ev) => {
   if (abrir) {
     const k = abrir.dataset.abrir;
     estado.abertas.has(k) ? estado.abertas.delete(k) : estado.abertas.add(k);
-    telaHoje();
+    redesenhar();
     if (!k.startsWith("ad:") && estado.abertas.has(k) && !estado.series[k]) {
       estado.series[k] = await api(`/api/serie?chave=${encodeURIComponent(k)}${qm("&")}`).catch(() => []);
       const alvo = document.querySelector(`[data-serie="${CSS.escape(k)}"]`);
@@ -517,10 +607,20 @@ $app.addEventListener("click", async (ev) => {
   if (it) {
     const k = it.dataset.item;
     estado.itensAbertos.has(k) ? estado.itensAbertos.delete(k) : estado.itensAbertos.add(k);
-    return telaHoje();
+    return redesenhar();
   }
+  const ide = t.closest("[data-ideia]");
+  if (ide) {
+    const k = ide.dataset.ideia;
+    estado.ideiasAbertas.has(k) ? estado.ideiasAbertas.delete(k) : estado.ideiasAbertas.add(k);
+    return telaCardapio();
+  }
+  const vis = t.closest("[data-vista]");
+  if (vis) return ((estado.vistaCard = vis.dataset.vista), telaCardapio());
+  const gru = t.closest("[data-grupo]");
+  if (gru) return ((estado.grupoCard = gru.dataset.grupo), telaCardapio());
   const st = t.closest("[data-status]");
-  if (st) return ((estado.status = st.dataset.status), telaHoje());
+  if (st) return ((estado.status = st.dataset.status), redesenhar());
   const dia = t.closest("[data-dia]");
   if (dia) {
     estado.data = dia.dataset.dia;
@@ -545,7 +645,7 @@ $app.addEventListener("change", (ev) => {
   if (ev.target.id === "filtro-sub") {
     estado.filtroSub = ev.target.value;
     if (estado.filtroSub) (estado.painelAberto = true), estado.subAbertos.add(estado.filtroSub);
-    telaHoje();
+    redesenhar();
   }
 });
 $app.addEventListener("toggle", (ev) => {

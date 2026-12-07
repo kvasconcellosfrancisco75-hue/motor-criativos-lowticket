@@ -55,7 +55,8 @@ const fonte: "navegador" | "apify" = (a.fonte ?? cfg.fonte ?? "navegador") as an
 // ───────────────────────────── app (progresso e resultado) ─────────────────────────────
 
 /** Mercado do app: o Brasil é o padrão; outro país (ex.: PT) vai para o app em separado, sem tocar no Brasil. */
-const mercado = pais === "BR" ? "" : pais;
+/** `mercado` no config separa uma coleta especial (ex.: "CARD", Cardápio) da coleta diária do país. */
+const mercado = cfg.mercado ? String(cfg.mercado) : pais === "BR" ? "" : pais;
 const API = (process.env.RADAR_API ?? "").replace(/\/$/, "");
 const TOKEN = process.env.RADAR_TOKEN ?? "";
 const execucao = `${diaHoje}-${hoje.getTime().toString(36)}`;

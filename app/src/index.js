@@ -6,6 +6,7 @@
 //   POST /api/coleta/erro     a coleta falhou
 //   GET  /api/historico       ativos por oferta na última coleta (para a tendência)
 // Rotas do app (cookie de sessão, obtido com o código de acesso APP_SENHA):
+//   POST /api/cardapio (robô) e GET /api/cardapio: cruzamento das ideias do Cardápio
 //   POST /api/entrar, POST /api/sair, GET /api/agora, GET /api/coletas, GET /api/coleta?data=, GET /api/serie?chave=
 //   GET /api/push/chave, POST /api/push/inscrever, POST /api/push/cancelar, POST /api/push/teste
 
@@ -215,6 +216,13 @@ export default {
         return json({ ok: true });
       }
 
+      // Cruzamento das ideias do Cardápio com a Biblioteca de Anúncios (aba "Cardápio Low Ticket").
+      if (p === "/api/cardapio" && post) {
+        if (!robo(req, env)) return json({ erro: "não autorizado" }, 401);
+        await gravar(env, "cardapio", await req.json());
+        return json({ ok: true });
+      }
+
       if (p === "/api/entrar" && post) {
         const { codigo } = await req.json().catch(() => ({}));
         if (!env.APP_SENHA || !igual(String(codigo || "").trim(), env.APP_SENHA)) {
@@ -230,6 +238,7 @@ export default {
       if (!(await sessaoValida(req, env))) return json({ erro: "Entre com o código de acesso" }, 401);
 
       if (p === "/api/modelagem") return json(await ler(env, `${pfx(url.searchParams.get("mercado"))}modelagem`, {}));
+      if (p === "/api/cardapio") return json(await ler(env, "cardapio", null));
       if (p === "/api/agora") return json(await ler(env, "agora", { estado: "nunca" }));
       if (p === "/api/coletas") return json(await ler(env, `${pfx(url.searchParams.get("mercado"))}indice`, []));
       if (p === "/api/coleta") {
