@@ -45,7 +45,7 @@
   "paginas_por_oferta": 2,
   "criterios": {
     "preco_min": 17,
-    "preco_max": 97,
+    "preco_max": 47,
     "min_ativos": 15,
     "min_dias": 21,
     "novos_dias": 7,
