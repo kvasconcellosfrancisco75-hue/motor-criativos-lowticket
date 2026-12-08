@@ -38,17 +38,53 @@ def svg(nome):
 
 def preparar(texto):
     """Ajustes de markdown antes da conversão."""
+    brutas = [l for l in texto.split("\n") if not l.startswith("[Diagramação")]
+
+    def proxima(i):
+        for l in brutas[i + 1:]:
+            if l.strip():
+                return l
+        return ""
+
+    def simples(l):
+        return bool(l.strip()) and not re.match(r"^(\||- |\s|\d+\. |#|>|<|\*\*[^*]+\*\*$)", l)
+
     linhas = []
-    for linha in texto.split("\n"):
-        if linha.startswith("[Diagramação"):
+    pular = set()
+    for i, linha in enumerate(brutas):
+        if i in pular:
             continue
-        # linha que é só negrito vira subtítulo
         m = re.fullmatch(r"\*\*([^*]+)\*\*", linha.strip())
         if m:
-            linhas.append("")
-            linhas.append("### " + m.group(1))
-            linhas.append("")
+            rotulo = m.group(1).strip()
+            num = re.match(r"(\d+)\.\s+(.+)", rotulo)
+            seguinte = proxima(i)
+            if num:
+                # item numerado com explicação: vira cartão
+                j = brutas.index(seguinte, i + 1)
+                pular.add(j)
+                linhas += ["", f'<div class="cartao"><span class="cartao-n">{num.group(1)}</span>'
+                           f'<div><p class="cartao-t">{num.group(2)}</p><p>{seguinte.strip()}</p></div></div>', ""]
+            elif rotulo.endswith(".") and re.match(r"^(- |\d+\. )", seguinte):
+                # frase de comando antes de uma lista: chamada, não subtítulo
+                linhas += ["", f'<p class="chamada">{rotulo}</p>', ""]
+            else:
+                linhas += ["", "### " + rotulo.rstrip(":"), ""]
             continue
+        # "**Subtítulo** — nota" ou "**Subtítulo** (nota)": subtítulo + nota pequena
+        m = re.match(r"^\*\*([^*]+)\*\*\s*(—\s*.+|\(.+)$", linha)
+        if m and not m.group(1).endswith((":", "?")):
+            nota = m.group(2).strip().lstrip("—").strip().rstrip(":")
+            if nota.startswith("(") and nota.endswith(")"):
+                nota = nota[1:-1]
+            nota = nota[0].upper() + nota[1:]
+            if not nota.endswith("."):
+                nota += "."
+            linhas += ["", "### " + m.group(1), "", f'<p class="nota">{nota}</p>', ""]
+            continue
+        # duas linhas de texto seguidas são dois parágrafos
+        if simples(linha) and linhas and simples(linhas[-1]):
+            linhas.append("")
         # sublista com 3 espaços vira 4 (padrão do markdown)
         linha = re.sub(r"^   (- )", r"    \1", linha)
         # linhas de preencher (____) viram traço para escrever
@@ -91,6 +127,18 @@ def pos(html):
     # tabelas de ficha em branco: linhas vazias mais altas
     html = re.sub(r"<tr>(<td>\d+</td>)(<td></td>)+</tr>",
                   lambda m: m.group(0).replace("<tr>", '<tr class="vazia">'), html)
+    # só nos trechos de texto (fora das tags):
+    # "R$ 150,00" e "1.350 + 1.500" não quebram no meio, e palavra curta
+    # (artigo, preposição) não fica sozinha no fim da linha
+    def texto(t):
+        t = re.sub(r"R\$ (?=\S)", "R$\u00a0", t)
+        t = re.sub(r"(?<=\d) ([×÷=+−→-]) (?=\d)", "\u00a0\\1 ", t)
+        t = re.sub(r"(?<![\wÀ-ú])(a|o|e|é|de|do|da|dos|das|em|no|na|nos|nas|um|uma|com|por|para|que|se|ou|sem|ao|à|os|as|só|não|já|seu|sua) (?=\S)",
+                   "\\1\u00a0", t, flags=re.I)
+        return t
+
+    partes_ = re.split(r"(<[^>]+>)", html)
+    html = "".join(x if x.startswith("<") else texto(x) for x in partes_)
     return html
 
 
@@ -199,7 +247,7 @@ def pagina(p):
                 f'<span class="abertura-nome">{nome}</span>'
                 f'<span class="abertura-frase">{frase}</span></div></div>')
         classes.append("com-abertura")
-    etiqueta = nome_bloco(p["bloco"])
+    etiqueta = "" if p["abertura"] else nome_bloco(p["bloco"])
     if p["comp"]:
         etiqueta = f"Complemento opcional {p['comp']}"
         classes.append("complemento")

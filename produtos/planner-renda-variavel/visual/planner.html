@@ -50,7 +50,7 @@ body { font-family: "Inter", sans-serif; color: var(--texto); -webkit-print-colo
 }
 .placa-pag {
   margin: 0 auto; display: block; width: fit-content; max-width: 100%;
-  font-family: "Nunito", sans-serif; font-weight: 900; font-size: calc(19pt * var(--escala)); line-height: 1.15;
+  font-family: "Nunito", sans-serif; font-weight: 900; font-size: 18pt; line-height: 1.15; text-wrap: balance;
   color: #fff8e1; text-shadow: 0 1.5px 0 var(--madeira-esc);
   padding: 3.2mm 9mm 3.6mm;
   background:
@@ -79,13 +79,13 @@ body { font-family: "Inter", sans-serif; color: var(--texto); -webkit-print-colo
 .abertura-nome { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 16pt; line-height: 1.12; }
 .abertura-frase { font-family: "Caveat Brush", cursive; font-size: 17pt; color: var(--amarelo); }
 .com-abertura .titulo-pag { margin-bottom: 4mm; }
-.com-abertura .placa-pag { font-size: calc(16pt * var(--escala)); }
+
 
 /* ---------- texto ---------- */
 .conteudo p { margin: 0 0 2.6mm; }
 .conteudo h3 {
   display: inline-block; margin: 3mm 0 2mm; padding: 1.3mm 5mm 1.5mm 4mm;
-  font-family: "Nunito", sans-serif; font-weight: 900; font-size: calc(11.5pt * var(--escala)); color: #fff;
+  font-family: "Nunito", sans-serif; font-weight: 900; font-size: 11.5pt; color: #fff; text-wrap: balance;
   background: var(--verde-esc);
   border-radius: 2mm 6mm 6mm 2mm;
   box-shadow: 0 .8mm 0 rgba(0,0,0,.15);
@@ -101,10 +101,10 @@ body { font-family: "Inter", sans-serif; color: var(--texto); -webkit-print-colo
   background: var(--verde); color: #fff; font-size: 7.5pt; font-weight: 700; line-height: 4.4mm; text-align: center;
 }
 /* lista numerada com círculo amarelo */
-.conteudo ol { list-style: none; counter-reset: n; padding: 0; margin: 0 0 3mm; }
-.conteudo ol > li { counter-increment: n; position: relative; padding-left: 8mm; margin-bottom: 1.6mm; min-height: 5.5mm; }
+.conteudo ol { list-style: none; padding: 0; margin: 0 0 3mm; }
+.conteudo ol > li { position: relative; padding-left: 8mm; margin-bottom: 1.6mm; min-height: 5.5mm; }
 .conteudo ol > li::before {
-  content: counter(n); position: absolute; left: 0; top: -.3mm; width: 5.6mm; height: 5.6mm; border-radius: 50%;
+  content: counter(list-item); position: absolute; left: 0; top: -.3mm; width: 5.6mm; height: 5.6mm; border-radius: 50%;
   background: var(--amarelo); color: var(--madeira-esc); font-family: "Nunito", sans-serif; font-weight: 900;
   font-size: 9pt; line-height: 5.6mm; text-align: center; box-shadow: 0 .5mm 0 #c99c00;
 }
@@ -234,6 +234,34 @@ footer .num:empty { display: none; }
   .pagina { margin: 0 auto 8mm; box-shadow: 0 2mm 8mm rgba(0,0,0,.2); }
 }
 @media print { body { background: none; } }
+
+/* ---------- hierarquia e quebra de linha ---------- */
+.conteudo p, .conteudo li, td, .caixa p { text-wrap: pretty; hyphens: manual; orphans: 2; widows: 2; }
+.abertura-nome, .capa-promessa, .etiquetas span { text-wrap: balance; }
+/* subtítulo de seção sempre em linha própria, com respiro acima */
+.conteudo h3 { display: table; margin-top: 4.5mm; }
+.conteudo > h3:first-child { margin-top: 0; }
+/* frase de comando antes de um exercício */
+.conteudo p.chamada {
+  font-family: "Nunito", sans-serif; font-weight: 800; font-size: 13pt; line-height: 1.25;
+  color: var(--verde-esc); margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: .5mm dashed var(--verde-medio);
+}
+/* nota técnica logo abaixo de um subtítulo */
+.conteudo p.nota { font-size: .88em; color: #5d6d52; margin-top: -1mm; }
+/* cartões numerados */
+.cartao {
+  display: flex; gap: 4mm; align-items: flex-start; background: #fff; border-radius: 4mm;
+  padding: 3.5mm 4.5mm; margin: 0 0 3mm; box-shadow: 0 0 0 .35mm var(--verde-medio), 0 1mm 3mm rgba(0,0,0,.06);
+}
+.cartao-n {
+  flex: 0 0 10mm; height: 10mm; border-radius: 50%; background: var(--amarelo); color: var(--madeira-esc);
+  font-family: "Nunito", sans-serif; font-weight: 900; font-size: 15pt; display: grid; place-items: center;
+  box-shadow: 0 .6mm 0 #c99c00;
+}
+.cartao p { margin: 0; }
+.cartao .cartao-t { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 12pt; color: var(--verde-esc); margin-bottom: 1mm; }
+.tecnica .conteudo h3 { margin-top: 2.5mm; margin-bottom: 1.5mm; font-size: 10.5pt; }
+.tecnica .tab { margin-bottom: 2.5mm; }
 </style></head>
 <body>
 <section class="pagina capa">
@@ -268,29 +296,29 @@ footer .num:empty { display: none; }
     
     <h2 class="placa-pag">Como usar este material</h2>
   </header>
-  <div class="conteudo"><h3>Sua primeira ação</h3>
-<p>Antes de ler o resto, faça o primeiro acesso à planilha. Vá direto para o Bloco 0 (página 5). Leva poucos minutos e evita o problema mais comum: comprar e não conseguir abrir ou editar.</p>
-<h3>O que você precisa</h3>
+  <div class="conteudo"><h3>Sua primeira ação</h3>
+<p>Antes de ler o resto, faça o primeiro acesso à planilha. Vá direto para o Bloco 0 (página 5). Leva poucos minutos e evita o problema mais comum: comprar e não conseguir abrir ou editar.</p>
+<h3>O que você precisa</h3>
 <ul>
-<li>Um celular ou computador com internet.</li>
-<li>Uma conta Google (a mesma do Gmail serve). É nela que fica a sua cópia da planilha.</li>
-<li>Opcional: impressora, se preferir usar as fichas em papel.</li>
-<li>Seus comprovantes do último mês: extrato do banco, Pix recebidos, relatório da maquininha ou do aplicativo.</li>
+<li>Um celular ou computador com internet.</li>
+<li>Uma conta Google (a mesma do Gmail serve). É nela que fica a sua cópia da planilha.</li>
+<li>Opcional: impressora, se preferir usar as fichas em papel.</li>
+<li>Seus comprovantes do último mês: extrato do banco, Pix recebidos, relatório da maquininha ou do aplicativo.</li>
 </ul>
-<h3>Como o material funciona</h3>
-<p>São seis blocos, sempre na mesma ordem. Cada bloco tem:</p>
+<h3>Como o material funciona</h3>
+<p>São seis blocos, sempre na mesma ordem. Cada bloco tem:</p>
 <ol>
-<li>uma instrução curta;</li>
-<li>um exemplo preenchido com a Carla, manicure (exemplo fictício);</li>
-<li>um exercício;</li>
-<li>uma versão em branco para você usar todo mês.</li>
+<li>uma instrução curta;</li>
+<li>um exemplo preenchido com a Carla, manicure (exemplo fictício);</li>
+<li>um exercício;</li>
+<li>uma versão em branco para você usar todo mês.</li>
 </ol>
-<p>Tudo que está nas fichas impressas também está na planilha. Use o que for mais fácil para você. Não precisa usar os dois.</p>
-<h3>O que este material não faz</h3>
+<p>Tudo que está nas fichas impressas também está na planilha. Use o que for mais fácil para você. Não precisa usar os dois.</p>
+<h3>O que este material não faz</h3>
 <ul>
-<li>Não indica investimento, empréstimo, crédito ou forma de pagar dívidas.</li>
-<li>Não garante que vai sobrar dinheiro. Ele mostra o que entra, o que sai e quanto é seguro tirar para a casa.</li>
-<li>Não substitui contador. Valores de DAS, impostos e taxas mudam: confira sempre na sua guia, no seu banco e na sua maquininha.</li>
+<li>Não indica investimento, empréstimo, crédito ou forma de pagar dívidas.</li>
+<li>Não garante que vai sobrar dinheiro. Ele mostra o que entra, o que sai e quanto é seguro tirar para a casa.</li>
+<li>Não substitui contador. Valores de DAS, impostos e taxas mudam: confira sempre na sua guia, no seu banco e na sua maquininha.</li>
 </ul></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">2</span></footer>
 </section>
@@ -300,16 +328,16 @@ footer .num:empty { display: none; }
     
     <h2 class="placa-pag">Por que este planner e não uma planilha qualquer</h2>
   </header>
-  <div class="conteudo"><p>Planilha grátis de "controle de gastos" foi feita para quem recebe salário no dia 5. Você não recebe assim.</p>
-<p>Este planner foi montado para três coisas que um modelo genérico não faz:</p>
-<h3>1. Separa o dinheiro do trabalho do dinheiro da casa.</h3>
-<p>Você só lança o que entra do trabalho e o que gasta para trabalhar. A casa recebe um valor fixo, a sua retirada. Não precisa anotar cada pão, cada conta de luz, cada lanche.</p>
-<h3>2. Calcula uma retirada que aguenta o mês fraco.</h3>
-<p>A retirada é baseada nos seus piores meses, não nos melhores. Assim, quando o mês for fraco, a casa não sente tanto.</p>
-<h3>3. Começa o mês no dia que você escolher.</h3>
-<p>Se o seu dinheiro começa a entrar no dia 10, o seu mês começa no dia 10. Cada recebimento é uma linha: diária, cliente, quinzena ou repasse de aplicativo.</p>
-<h3>O arquivo é seu.</h3>
-<p>A planilha fica na sua conta Google. Não tem assinatura, não tem mensalidade e não depende de aplicativo. Se você parar de usar por um tempo, os dados continuam lá.</p></div>
+  <div class="conteudo"><p>Planilha grátis de "controle de gastos" foi feita para quem recebe salário no dia 5. Você não recebe assim.</p>
+<p>Este planner foi montado para três coisas que um modelo genérico não faz:</p>
+<div class="cartao"><span class="cartao-n">1</span><div><p class="cartao-t">Separa o dinheiro do trabalho do dinheiro da casa.</p><p>Você só lança o que entra do trabalho e o que gasta para trabalhar. A casa recebe um valor fixo, a sua retirada. Não precisa anotar cada pão, cada conta de luz, cada lanche.</p></div></div>
+
+<div class="cartao"><span class="cartao-n">2</span><div><p class="cartao-t">Calcula uma retirada que aguenta o mês fraco.</p><p>A retirada é baseada nos seus piores meses, não nos melhores. Assim, quando o mês for fraco, a casa não sente tanto.</p></div></div>
+
+<div class="cartao"><span class="cartao-n">3</span><div><p class="cartao-t">Começa o mês no dia que você escolher.</p><p>Se o seu dinheiro começa a entrar no dia 10, o seu mês começa no dia 10. Cada recebimento é uma linha: diária, cliente, quinzena ou repasse de aplicativo.</p></div></div>
+
+<h3>O arquivo é seu.</h3>
+<p>A planilha fica na sua conta Google. Não tem assinatura, não tem mensalidade e não depende de aplicativo. Se você parar de usar por um tempo, os dados continuam lá.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">3</span></footer>
 </section>
 <section class="pagina">
@@ -323,7 +351,7 @@ footer .num:empty { display: none; }
 <tr>
 <th>Ordem</th>
 <th>Bloco</th>
-<th>O que você faz</th>
+<th>O que você faz</th>
 <th>Página</th>
 </tr>
 </thead>
@@ -331,86 +359,86 @@ footer .num:empty { display: none; }
 <tr>
 <td>0</td>
 <td>Primeiro acesso</td>
-<td>Abre a planilha, faz sua cópia e testa a edição</td>
+<td>Abre a planilha, faz sua cópia e testa a edição</td>
 <td>5</td>
 </tr>
 <tr>
 <td>1</td>
-<td>Registro de valores recebidos e previstos</td>
-<td>Lança cada valor que entrou ou vai entrar</td>
+<td>Registro de valores recebidos e previstos</td>
+<td>Lança cada valor que entrou ou vai entrar</td>
 <td>8</td>
 </tr>
 <tr>
 <td>2</td>
-<td>Painel de despesas profissionais</td>
-<td>Lança o que gastou para trabalhar e vê o total por tipo</td>
+<td>Painel de despesas profissionais</td>
+<td>Lança o que gastou para trabalhar e vê o total por tipo</td>
 <td>12</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Quadro de retirada pessoal</td>
-<td>Define quanto vai para a casa por mês ou por quinzena</td>
+<td>Quadro de retirada pessoal</td>
+<td>Define quanto vai para a casa por mês ou por quinzena</td>
 <td>16</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Calendário de recebimentos</td>
-<td>Vê semana a semana o que entra e o que sai</td>
+<td>Calendário de recebimentos</td>
+<td>Vê semana a semana o que entra e o que sai</td>
 <td>20</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Cenários de mês baixo e alto</td>
-<td>Descobre quanto separar no mês bom para cobrir o mês fraco</td>
+<td>Cenários de mês baixo e alto</td>
+<td>Descobre quanto separar no mês bom para cobrir o mês fraco</td>
 <td>23</td>
 </tr>
 <tr>
 <td>—</td>
-<td>Especificação da planilha</td>
-<td>Referência das abas, colunas e fórmulas</td>
+<td>Especificação da planilha</td>
+<td>Referência das abas, colunas e fórmulas</td>
 <td>27</td>
 </tr>
 <tr>
 <td>—</td>
-<td>Checklist de execução e revisão</td>
-<td>Confere se fez tudo</td>
+<td>Checklist de execução e revisão</td>
+<td>Confere se fez tudo</td>
 <td>33</td>
 </tr>
 <tr>
 <td>—</td>
-<td>Próximo passo e cuidados</td>
-<td>O que fazer no próximo ciclo</td>
+<td>Próximo passo e cuidados</td>
+<td>O que fazer no próximo ciclo</td>
 <td>34</td>
 </tr>
 </tbody>
 </table></div>
 <h3>Rotina recomendada</h3>
 <ul>
-<li>Todo dia que receber: 1 minuto no Bloco 1.</li>
-<li>Toda vez que gastar para trabalhar: 1 minuto no Bloco 2.</li>
-<li>Uma vez por semana: olhar o Bloco 4.</li>
-<li>No fim do ciclo: Blocos 3 e 5.</li>
+<li>Todo dia que receber: 1 minuto no Bloco 1.</li>
+<li>Toda vez que gastar para trabalhar: 1 minuto no Bloco 2.</li>
+<li>Uma vez por semana: olhar o Bloco 4.</li>
+<li>No fim do ciclo: Blocos 3 e 5.</li>
 </ul></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">4</span></footer>
 </section>
 <section class="pagina com-abertura">
   <div class="abertura"><img src="img/celular.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 0</span><span class="abertura-nome">Primeiro acesso</span><span class="abertura-frase">Comece pelo acesso</span></div></div>
   <header class="titulo-pag">
-    <span class="etiqueta">Bloco 0</span>
+    
     <h2 class="placa-pag">Primeiro acesso pelo celular</h2>
   </header>
-  <div class="conteudo"><p>Você recebeu um link no e-mail da compra. Esse link abre uma tela para fazer a <strong>sua cópia</strong> da planilha. A cópia é sua: só você edita.</p>
-<h3>Passo a passo no celular</h3>
+  <div class="conteudo"><p>Você recebeu um link no e-mail da compra. Esse link abre uma tela para fazer a <strong>sua cópia</strong> da planilha. A cópia é sua: só você edita.</p>
+<h3>Passo a passo no celular</h3>
 <ol>
-<li>Abra o e-mail da compra e toque no link da planilha.</li>
-<li>Se o celular perguntar como abrir, escolha o navegador (Chrome ou Safari).</li>
-<li>Confira se você está na sua conta Google. O seu e-mail aparece no canto de cima da tela. Se não estiver, toque em <strong>Fazer login</strong>.</li>
-<li>Vai aparecer a tela <strong>Copiar documento</strong>. Toque no botão <strong>Fazer uma cópia</strong>.</li>
-<li>A sua cópia abre com o nome "Cópia de Planner Financeiro…". Ela já está salva na sua conta.</li>
-<li>Se pedir para abrir no aplicativo <strong>Planilhas Google</strong>, toque em abrir. Se não tiver o aplicativo, instale pela loja do celular (é gratuito).</li>
-<li>Teste: toque na aba <strong>Início</strong>, toque na célula do seu nome e digite. Se o texto aparecer, está tudo certo.</li>
+<li>Abra o e-mail da compra e toque no link da planilha.</li>
+<li>Se o celular perguntar como abrir, escolha o navegador (Chrome ou Safari).</li>
+<li>Confira se você está na sua conta Google. O seu e-mail aparece no canto de cima da tela. Se não estiver, toque em <strong>Fazer login</strong>.</li>
+<li>Vai aparecer a tela <strong>Copiar documento</strong>. Toque no botão <strong>Fazer uma cópia</strong>.</li>
+<li>A sua cópia abre com o nome "Cópia de Planner Financeiro…". Ela já está salva na sua conta.</li>
+<li>Se pedir para abrir no aplicativo <strong>Planilhas Google</strong>, toque em abrir. Se não tiver o aplicativo, instale pela loja do celular (é gratuito).</li>
+<li>Teste: toque na aba <strong>Início</strong>, toque na célula do seu nome e digite. Se o texto aparecer, está tudo certo.</li>
 </ol>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Dica:</strong> renomeie o arquivo para "Meu planner" para achar fácil. No aplicativo, toque nos três pontinhos e depois em <strong>Renomear</strong>.</p></div></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Dica:</strong> renomeie o arquivo para "Meu planner" para achar fácil. No aplicativo, toque nos três pontinhos e depois em <strong>Renomear</strong>.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">5</span></footer>
 </section>
 <section class="pagina">
@@ -419,17 +447,17 @@ footer .num:empty { display: none; }
     <span class="etiqueta">Bloco 0</span>
     <h2 class="placa-pag">Primeiro acesso pelo computador</h2>
   </header>
-  <div class="conteudo"><h3>Passo a passo no computador</h3>
+  <div class="conteudo"><h3>Passo a passo no computador</h3>
 <ol>
-<li>Abra o e-mail da compra no computador e clique no link da planilha.</li>
-<li>Veja no canto superior direito se a foto ou a letra é da sua conta Google. Se não for, clique nela e troque de conta, ou clique em <strong>Fazer login</strong>.</li>
-<li>Na tela <strong>Copiar documento</strong>, clique em <strong>Fazer uma cópia</strong>.</li>
-<li>A sua cópia abre numa nova aba do navegador. Ela fica salva no seu Google Drive.</li>
-<li>Clique em cima do nome do arquivo, no topo, e troque para "Meu planner".</li>
-<li>Teste: na aba <strong>Início</strong>, clique na célula do seu nome e digite.</li>
+<li>Abra o e-mail da compra no computador e clique no link da planilha.</li>
+<li>Veja no canto superior direito se a foto ou a letra é da sua conta Google. Se não for, clique nela e troque de conta, ou clique em <strong>Fazer login</strong>.</li>
+<li>Na tela <strong>Copiar documento</strong>, clique em <strong>Fazer uma cópia</strong>.</li>
+<li>A sua cópia abre numa nova aba do navegador. Ela fica salva no seu Google Drive.</li>
+<li>Clique em cima do nome do arquivo, no topo, e troque para "Meu planner".</li>
+<li>Teste: na aba <strong>Início</strong>, clique na célula do seu nome e digite.</li>
 </ol>
-<h3>Onde a planilha fica guardada?</h3>
-<p>No seu Google Drive (drive.google.com), na pasta <strong>Meu Drive</strong>. Ela aparece também no aplicativo Planilhas Google do celular, porque é a mesma conta.</p></div>
+<h3>Onde a planilha fica guardada?</h3>
+<p>No seu Google Drive (drive.google.com), na pasta <strong>Meu Drive</strong>. Ela aparece também no aplicativo Planilhas Google do celular, porque é a mesma conta.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">6</span></footer>
 </section>
 <section class="pagina">
@@ -441,76 +469,76 @@ footer .num:empty { display: none; }
   <div class="conteudo"><div class="tab"><table>
 <thead>
 <tr>
-<th>O que aparece</th>
-<th>Por que acontece</th>
-<th>O que fazer</th>
+<th>O que aparece</th>
+<th>Por que acontece</th>
+<th>O que fazer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>"Você precisa de permissão" com o botão <strong>Solicitar acesso</strong></td>
-<td>Você abriu o arquivo original, e não o link de cópia. Ou está numa conta Google diferente da que usou antes</td>
-<td>Não clique em "Solicitar acesso". Volte ao e-mail e use o link exato da compra. Ele leva para a tela "Copiar documento"</td>
+<td>"Você precisa de permissão" com o botão <strong>Solicitar acesso</strong></td>
+<td>Você abriu o arquivo original, e não o link de cópia. Ou está numa conta Google diferente da que usou antes</td>
+<td>Não clique em "Solicitar acesso". Volte ao e-mail e use o link exato da compra. Ele leva para a tela "Copiar documento"</td>
 </tr>
 <tr>
-<td>A tela pede para entrar numa conta</td>
-<td>Você não está logado no Google</td>
-<td>Faça login com o seu Gmail e abra o link de novo</td>
+<td>A tela pede para entrar numa conta</td>
+<td>Você não está logado no Google</td>
+<td>Faça login com o seu Gmail e abra o link de novo</td>
 </tr>
 <tr>
-<td>Abriu, mas não consigo digitar</td>
-<td>Você está vendo o arquivo original, só para leitura</td>
-<td>Use o menu <strong>Arquivo › Fazer uma cópia</strong> (no computador) ou os três pontinhos › <strong>Fazer uma cópia</strong> (no aplicativo)</td>
+<td>Abriu, mas não consigo digitar</td>
+<td>Você está vendo o arquivo original, só para leitura</td>
+<td>Use o menu <strong>Arquivo › Fazer uma cópia</strong> (no computador) ou os três pontinhos › <strong>Fazer uma cópia</strong> (no aplicativo)</td>
 </tr>
 <tr>
-<td>Aparece um aviso amarelo ao mexer numa célula</td>
-<td>Você tocou numa célula de fórmula, protegida para não apagar o cálculo</td>
-<td>Toque em <strong>Cancelar</strong>. Digite só nas células brancas</td>
+<td>Aparece um aviso amarelo ao mexer numa célula</td>
+<td>Você tocou numa célula de fórmula, protegida para não apagar o cálculo</td>
+<td>Toque em <strong>Cancelar</strong>. Digite só nas células brancas</td>
 </tr>
 <tr>
-<td>O link não abre no celular</td>
-<td>O celular tentou abrir num aplicativo que não lê planilhas</td>
-<td>Copie o link e cole no Chrome ou no Safari</td>
+<td>O link não abre no celular</td>
+<td>O celular tentou abrir num aplicativo que não lê planilhas</td>
+<td>Copie o link e cole no Chrome ou no Safari</td>
 </tr>
 <tr>
-<td>Não acho mais a planilha</td>
-<td>Ela está na sua conta, mas com outro nome</td>
-<td>Abra drive.google.com e procure por "planner" na busca</td>
+<td>Não acho mais a planilha</td>
+<td>Ela está na sua conta, mas com outro nome</td>
+<td>Abra drive.google.com e procure por "planner" na busca</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Se nada disso resolver</strong>, responda o e-mail da compra contando o que aparece na tela. Uma foto da tela ajuda.</p>
-<h3>Exercício do Bloco 0</h3>
+<p><strong>Se nada disso resolver</strong>, responda o e-mail da compra contando o que aparece na tela. Uma foto da tela ajuda.</p>
+<h3>Exercício do Bloco 0</h3>
 <p>Marque quando conseguir:</p>
 <ul class="checks">
-<li class="check"><span class="quad"></span>Fiz a minha cópia.</li>
-<li class="check"><span class="quad"></span>Digitei meu nome na aba Início.</li>
-<li class="check"><span class="quad"></span>Abri a planilha no celular e no computador (ou só no que eu vou usar).</li>
-<li class="check"><span class="quad"></span>Renomeei o arquivo para um nome fácil de achar.</li>
+<li class="check"><span class="quad"></span>Fiz a minha cópia.</li>
+<li class="check"><span class="quad"></span>Digitei meu nome na aba Início.</li>
+<li class="check"><span class="quad"></span>Abri a planilha no celular e no computador (ou só no que eu vou usar).</li>
+<li class="check"><span class="quad"></span>Renomeei o arquivo para um nome fácil de achar.</li>
 </ul></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">7</span></footer>
 </section>
 <section class="pagina com-abertura">
   <div class="abertura"><img src="img/maquininha.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 1</span><span class="abertura-nome">Registro de valores recebidos e previstos</span><span class="abertura-frase">Tudo que entra</span></div></div>
   <header class="titulo-pag">
-    <span class="etiqueta">Bloco 1</span>
+    
     <h2 class="placa-pag">Como registrar o que entra</h2>
   </header>
-  <div class="conteudo"><h3>O que é</h3>
-<p>Uma lista de tudo que você recebeu ou vai receber pelo seu trabalho dentro do ciclo. Cada recebimento é uma linha.</p>
-<h3>O que é o ciclo</h3>
-<p>É o seu mês. Ele começa no dia que você escolher, por exemplo dia 10, e termina no dia anterior do mês seguinte, dia 9. Escolha o dia em que o dinheiro costuma começar a entrar ou em que você paga as contas da casa. Você digita esse dia uma vez, na aba <strong>Início</strong>.</p>
+  <div class="conteudo"><h3>O que é</h3>
+<p>Uma lista de tudo que você recebeu ou vai receber pelo seu trabalho dentro do ciclo. Cada recebimento é uma linha.</p>
+<h3>O que é o ciclo</h3>
+<p>É o seu mês. Ele começa no dia que você escolher, por exemplo dia 10, e termina no dia anterior do mês seguinte, dia 9. Escolha o dia em que o dinheiro costuma começar a entrar ou em que você paga as contas da casa. Você digita esse dia uma vez, na aba <strong>Início</strong>.</p>
 <h3>Como preencher cada linha</h3>
 <ol>
-<li><strong>Data:</strong> o dia em que o dinheiro entrou ou vai entrar.</li>
-<li><strong>Cliente ou serviço:</strong> um nome curto. Exemplo: "Ana – mão e pé" ou "Diária salão".</li>
-<li><strong>Valor cobrado:</strong> o valor cheio que você cobrou.</li>
-<li><strong>Forma de pagamento:</strong> escolha na lista (Pix, Dinheiro, Transferência, Cartão débito, Cartão crédito, App ou plataforma).</li>
-<li><strong>Situação:</strong> <strong>Recebido</strong> se o dinheiro já está com você. <strong>Previsto</strong> se está combinado mas ainda não entrou.</li>
+<li><strong>Data:</strong> o dia em que o dinheiro entrou ou vai entrar.</li>
+<li><strong>Cliente ou serviço:</strong> um nome curto. Exemplo: "Ana – mão e pé" ou "Diária salão".</li>
+<li><strong>Valor cobrado:</strong> o valor cheio que você cobrou.</li>
+<li><strong>Forma de pagamento:</strong> escolha na lista (Pix, Dinheiro, Transferência, Cartão débito, Cartão crédito, App ou plataforma).</li>
+<li><strong>Situação:</strong> <strong>Recebido</strong> se o dinheiro já está com você. <strong>Previsto</strong> se está combinado mas ainda não entrou.</li>
 </ol>
-<p>A planilha calcula sozinha a taxa da forma de pagamento e o <strong>valor que fica</strong> com você.</p>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Regra de ouro:</strong> previsto só é previsto se tem data e valor combinados. "Talvez a cliente volte" não entra.</p></div>
-<p><strong>Quando o previsto entrar</strong>, troque a situação de Previsto para Recebido e ajuste a data, se mudou. Se não entrar, apague a linha.</p></div>
+<p>A planilha calcula sozinha a taxa da forma de pagamento e o <strong>valor que fica</strong> com você.</p>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Regra de ouro:</strong> previsto só é previsto se tem data e valor combinados. "Talvez a cliente volte" não entra.</p></div>
+<p><strong>Quando o previsto entrar</strong>, troque a situação de Previsto para Recebido e ajuste a data, se mudou. Se não entrar, apague a linha.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">8</span></footer>
 </section>
 <section class="pagina">
@@ -519,192 +547,192 @@ footer .num:empty { display: none; }
     <span class="etiqueta">Bloco 1</span>
     <h2 class="placa-pag">Exemplo preenchido: recebimentos da Carla</h2>
   </header>
-  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Atende em casa e faz diárias em um salão. Escolheu o ciclo de <strong>10/03/2027 a 09/04/2027</strong>.</p>
-<p>Taxas usadas no exemplo (fictícias): Pix 0%, Dinheiro 0%, Transferência 0%, Cartão débito 2%, Cartão crédito 4%, App ou plataforma 0%. Confira as suas na maquininha ou no aplicativo.</p>
+  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Atende em casa e faz diárias em um salão. Escolheu o ciclo de <strong>10/03/2027 a 09/04/2027</strong>.</p>
+<p>Taxas usadas no exemplo (fictícias): Pix 0%, Dinheiro 0%, Transferência 0%, Cartão débito 2%, Cartão crédito 4%, App ou plataforma 0%. Confira as suas na maquininha ou no aplicativo.</p>
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Nº</th>
 <th>Data</th>
-<th>Cliente ou serviço</th>
+<th>Cliente ou serviço</th>
 <th>Valor cobrado</th>
 <th>Forma</th>
 <th>Situação</th>
 <th>Taxa</th>
-<th>Valor que fica</th>
+<th>Valor que fica</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
 <td>10/03</td>
-<td>Ana – mão e pé</td>
-<td>R$ 70,00</td>
+<td>Ana – mão e pé</td>
+<td>R$ 70,00</td>
 <td>Pix</td>
 <td>Recebido</td>
 <td>0%</td>
-<td>R$ 70,00</td>
+<td>R$ 70,00</td>
 </tr>
 <tr>
 <td>2</td>
 <td>11/03</td>
 <td>Bia – alongamento</td>
-<td>R$ 150,00</td>
+<td>R$ 150,00</td>
 <td>Cartão crédito</td>
 <td>Recebido</td>
 <td>4%</td>
-<td>R$ 144,00</td>
+<td>R$ 144,00</td>
 </tr>
 <tr>
 <td>3</td>
 <td>12/03</td>
 <td>Diária Salão Flor</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 <td>Transferência</td>
 <td>Recebido</td>
 <td>0%</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 </tr>
 <tr>
 <td>4</td>
 <td>14/03</td>
 <td>Duda – mão</td>
-<td>R$ 40,00</td>
+<td>R$ 40,00</td>
 <td>Dinheiro</td>
 <td>Recebido</td>
 <td>0%</td>
-<td>R$ 40,00</td>
+<td>R$ 40,00</td>
 </tr>
 <tr>
 <td>5</td>
 <td>17/03</td>
-<td>Eli – esmaltação em gel</td>
-<td>R$ 100,00</td>
+<td>Eli – esmaltação em gel</td>
+<td>R$ 100,00</td>
 <td>Cartão débito</td>
 <td>Recebido</td>
 <td>2%</td>
-<td>R$ 98,00</td>
+<td>R$ 98,00</td>
 </tr>
 <tr>
 <td>6</td>
 <td>19/03</td>
 <td>Diária Salão Flor</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 <td>Transferência</td>
 <td>Recebido</td>
 <td>0%</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 </tr>
 <tr>
 <td>7</td>
 <td>21/03</td>
-<td>Fê – mão e pé</td>
-<td>R$ 70,00</td>
+<td>Fê – mão e pé</td>
+<td>R$ 70,00</td>
 <td>Pix</td>
 <td>Recebido</td>
 <td>0%</td>
-<td>R$ 70,00</td>
+<td>R$ 70,00</td>
 </tr>
 <tr>
 <td>8</td>
 <td>24/03</td>
 <td>Gabi – alongamento</td>
-<td>R$ 150,00</td>
+<td>R$ 150,00</td>
 <td>Cartão crédito</td>
 <td>Recebido</td>
 <td>4%</td>
-<td>R$ 144,00</td>
+<td>R$ 144,00</td>
 </tr>
 <tr>
 <td>9</td>
 <td>26/03</td>
 <td>Diária Salão Flor</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 <td>Transferência</td>
 <td>Recebido</td>
 <td>0%</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 </tr>
 <tr>
 <td>10</td>
 <td>28/03</td>
 <td>Helô – manutenção</td>
-<td>R$ 90,00</td>
+<td>R$ 90,00</td>
 <td>Pix</td>
 <td>Recebido</td>
 <td>0%</td>
-<td>R$ 90,00</td>
+<td>R$ 90,00</td>
 </tr>
 <tr class="previsto">
 <td>11</td>
 <td>31/03</td>
-<td>Ivone – mão e pé</td>
-<td>R$ 70,00</td>
+<td>Ivone – mão e pé</td>
+<td>R$ 70,00</td>
 <td>Pix</td>
 <td>Previsto</td>
 <td>0%</td>
-<td>R$ 70,00</td>
+<td>R$ 70,00</td>
 </tr>
 <tr class="previsto">
 <td>12</td>
 <td>02/04</td>
 <td>Diária Salão Flor</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 <td>Transferência</td>
 <td>Previsto</td>
 <td>0%</td>
-<td>R$ 200,00</td>
+<td>R$ 200,00</td>
 </tr>
 <tr class="previsto">
 <td>13</td>
 <td>04/04</td>
 <td>Júlia – alongamento</td>
-<td>R$ 150,00</td>
+<td>R$ 150,00</td>
 <td>Cartão crédito</td>
 <td>Previsto</td>
 <td>4%</td>
-<td>R$ 144,00</td>
+<td>R$ 144,00</td>
 </tr>
 <tr class="previsto">
 <td>14</td>
 <td>07/04</td>
-<td>Kel – esmaltação em gel</td>
-<td>R$ 100,00</td>
+<td>Kel – esmaltação em gel</td>
+<td>R$ 100,00</td>
 <td>Pix</td>
 <td>Previsto</td>
 <td>0%</td>
-<td>R$ 100,00</td>
+<td>R$ 100,00</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Totais do ciclo da Carla</h3>
+<h3>Totais do ciclo da Carla</h3>
 <div class="tab"><table>
 <thead>
 <tr>
 <th></th>
 <th>Valor cobrado</th>
 <th>Taxas</th>
-<th>Valor que fica</th>
+<th>Valor que fica</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Recebido</td>
-<td>R$ 1.270,00</td>
-<td>R$ 14,00</td>
-<td>R$ 1.256,00</td>
+<td>R$ 1.270,00</td>
+<td>R$ 14,00</td>
+<td>R$ 1.256,00</td>
 </tr>
 <tr class="previsto">
 <td>Previsto</td>
-<td>R$ 520,00</td>
-<td>R$ 6,00</td>
-<td>R$ 514,00</td>
+<td>R$ 520,00</td>
+<td>R$ 6,00</td>
+<td>R$ 514,00</td>
 </tr>
 <tr class="total">
-<td>Total do ciclo</td>
-<td>R$ 1.790,00</td>
-<td>R$ 20,00</td>
-<td>R$ 1.770,00</td>
+<td>Total do ciclo</td>
+<td>R$ 1.790,00</td>
+<td>R$ 20,00</td>
+<td>R$ 1.770,00</td>
 </tr>
 </tbody>
 </table></div></div>
@@ -716,19 +744,20 @@ footer .num:empty { display: none; }
     <span class="etiqueta">Bloco 1</span>
     <h2 class="placa-pag">Exercício do Bloco 1</h2>
   </header>
-  <div class="conteudo"><h3>Monte o seu primeiro registro em 15 minutos.</h3>
+  <div class="conteudo"><p class="chamada">Monte o seu primeiro registro em 15 minutos.</p>
+
 <ol>
-<li>Escolha o dia de início do seu ciclo e escreva aqui: dia <span class="linha" style="width:13mm"></span>.</li>
-<li>Abra o extrato do banco e o histórico de Pix do último ciclo.</li>
-<li>Lance cada valor recebido do trabalho. Ignore transferências entre as suas próprias contas e dinheiro que não veio do trabalho (presente, devolução, empréstimo).</li>
-<li>Abra o relatório da maquininha ou do aplicativo e lance as vendas no cartão com a forma correta.</li>
-<li>Pense nos próximos dias: tem cliente marcado com valor combinado? Lance como <strong>Previsto</strong>.</li>
-<li>Confira: o total <strong>Recebido</strong> bate com o que entrou no extrato vindo do trabalho? Se não bater, procure a linha que faltou.</li>
+<li>Escolha o dia de início do seu ciclo e escreva aqui: dia <span class="linha" style="width:13mm"></span>.</li>
+<li>Abra o extrato do banco e o histórico de Pix do último ciclo.</li>
+<li>Lance cada valor recebido do trabalho. Ignore transferências entre as suas próprias contas e dinheiro que não veio do trabalho (presente, devolução, empréstimo).</li>
+<li>Abra o relatório da maquininha ou do aplicativo e lance as vendas no cartão com a forma correta.</li>
+<li>Pense nos próximos dias: tem cliente marcado com valor combinado? Lance como <strong>Previsto</strong>.</li>
+<li>Confira: o total <strong>Recebido</strong> bate com o que entrou no extrato vindo do trabalho? Se não bater, procure a linha que faltou.</li>
 </ol>
-<h3>Perguntas para responder depois do exercício</h3>
+<h3>Perguntas para responder depois do exercício</h3>
 <ul>
-<li>Qual forma de pagamento mais aparece? <span class="linha" style="width:40mm"></span></li>
-<li>Quanto você perdeu em taxas neste ciclo? R$ <span class="linha" style="width:22mm"></span></li>
+<li>Qual forma de pagamento mais aparece? <span class="linha" style="width:40mm"></span></li>
+<li>Quanto você perdeu em taxas neste ciclo? R$ <span class="linha" style="width:22mm"></span></li>
 <li>Quantos recebimentos ficaram como Previsto? <span class="linha" style="width:13mm"></span></li>
 </ul></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">10</span></footer>
@@ -745,12 +774,12 @@ footer .num:empty { display: none; }
 <tr>
 <th>Nº</th>
 <th>Data</th>
-<th>Cliente ou serviço</th>
+<th>Cliente ou serviço</th>
 <th>Valor cobrado</th>
 <th>Forma</th>
-<th>Recebido ou Previsto</th>
+<th>Recebido ou Previsto</th>
 <th>Taxa (%)</th>
-<th>Valor que fica</th>
+<th>Valor que fica</th>
 </tr>
 </thead>
 <tbody>
@@ -956,15 +985,15 @@ footer .num:empty { display: none; }
 </tr>
 </tbody>
 </table></div>
-<p>Como calcular à mão o valor que fica: valor cobrado × (100 − taxa) ÷ 100.
-Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
+<p>Como calcular à mão o valor que fica: valor cobrado × (100 − taxa) ÷ 100.</p>
+<p>Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <div class="tab"><table>
 <thead>
 <tr class="total">
 <th>Totais</th>
 <th>Valor cobrado</th>
 <th>Taxas</th>
-<th>Valor que fica</th>
+<th>Valor que fica</th>
 </tr>
 </thead>
 <tbody>
@@ -981,7 +1010,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td></td>
 </tr>
 <tr class="total">
-<td>Total do ciclo</td>
+<td>Total do ciclo</td>
 <td></td>
 <td></td>
 <td></td>
@@ -993,11 +1022,11 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <section class="pagina com-abertura">
   <div class="abertura"><img src="img/unha.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 2</span><span class="abertura-nome">Painel de despesas profissionais</span><span class="abertura-frase">O que custa trabalhar</span></div></div>
   <header class="titulo-pag">
-    <span class="etiqueta">Bloco 2</span>
+    
     <h2 class="placa-pag">Como registrar o que você gasta para trabalhar</h2>
   </header>
-  <div class="conteudo"><h3>O que entra aqui</h3>
-<p>Só o que você gasta <strong>para trabalhar</strong>. Conta de luz da casa, mercado e escola não entram. Essas saem da sua retirada (Bloco 3).</p>
+  <div class="conteudo"><h3>O que entra aqui</h3>
+<p>Só o que você gasta <strong>para trabalhar</strong>. Conta de luz da casa, mercado e escola não entram. Essas saem da sua retirada (Bloco 3).</p>
 <h3>Categorias</h3>
 <div class="tab"><table>
 <thead>
@@ -1012,40 +1041,40 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td>Esmalte, produto, peça, papel, embalagem</td>
 </tr>
 <tr>
-<td>Taxas e tarifas</td>
-<td>Mensalidade da maquininha, tarifa do banco da conta do trabalho, taxa fixa de plataforma</td>
+<td>Taxas e tarifas</td>
+<td>Mensalidade da maquininha, tarifa do banco da conta do trabalho, taxa fixa de plataforma</td>
 </tr>
 <tr>
 <td>Transporte</td>
-<td>Ônibus, combustível, aplicativo de corrida para atender cliente</td>
+<td>Ônibus, combustível, aplicativo de corrida para atender cliente</td>
 </tr>
 <tr>
-<td>DAS e impostos</td>
-<td>Guia do MEI ou outro imposto do trabalho</td>
+<td>DAS e impostos</td>
+<td>Guia do MEI ou outro imposto do trabalho</td>
 </tr>
 <tr>
 <td>Equipamento</td>
-<td>Ferramenta, aparelho, manutenção de equipamento</td>
+<td>Ferramenta, aparelho, manutenção de equipamento</td>
 </tr>
 <tr>
 <td>Divulgação</td>
-<td>Impulsionamento, cartão de visita, impressão de panfleto</td>
+<td>Impulsionamento, cartão de visita, impressão de panfleto</td>
 </tr>
 <tr>
 <td>Outros</td>
-<td>O que não couber nas outras</td>
+<td>O que não couber nas outras</td>
 </tr>
 </tbody>
 </table></div>
-<div class="caixa alerta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><p><strong>Atenção às taxas da maquininha e do aplicativo:</strong> a taxa de cada venda já é descontada no Bloco 1. Não lance de novo aqui. Lance aqui só taxas fixas, como aluguel ou mensalidade da maquininha.</p></div>
-<div class="caixa alerta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><p><strong>Sobre o DAS do MEI:</strong> digite o valor que está na <strong>sua</strong> guia. Este material não informa o valor da guia, porque ele muda e depende da sua atividade.</p></div>
+<div class="caixa alerta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><p><strong>Atenção às taxas da maquininha e do aplicativo:</strong> a taxa de cada venda já é descontada no Bloco 1. Não lance de novo aqui. Lance aqui só taxas fixas, como aluguel ou mensalidade da maquininha.</p></div>
+<div class="caixa alerta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><p><strong>Sobre o DAS do MEI:</strong> digite o valor que está na <strong>sua</strong> guia. Este material não informa o valor da guia, porque ele muda e depende da sua atividade.</p></div>
 <h3>Como preencher cada linha</h3>
 <ol>
-<li><strong>Data</strong> do gasto ou do vencimento.</li>
+<li><strong>Data</strong> do gasto ou do vencimento.</li>
 <li><strong>Descrição</strong> curta.</li>
-<li><strong>Categoria</strong> na lista.</li>
+<li><strong>Categoria</strong> na lista.</li>
 <li><strong>Valor</strong>.</li>
-<li><strong>Situação:</strong> <strong>Paga</strong> ou <strong>A pagar</strong>.</li>
+<li><strong>Situação:</strong> <strong>Paga</strong> ou <strong>A pagar</strong>.</li>
 </ol></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">12</span></footer>
 </section>
@@ -1055,7 +1084,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
     <span class="etiqueta">Bloco 2</span>
     <h2 class="placa-pag">Exemplo preenchido: despesas da Carla</h2>
   </header>
-  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Ciclo de 10/03/2027 a 09/04/2027. O valor do DAS abaixo é fictício e serve só para mostrar onde ele entra.</p>
+  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Ciclo de 10/03/2027 a 09/04/2027. O valor do DAS abaixo é fictício e serve só para mostrar onde ele entra.</p>
 <div class="tab"><table>
 <thead>
 <tr>
@@ -1071,117 +1100,117 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tr>
 <td>1</td>
 <td>10/03</td>
-<td>Esmaltes e removedor</td>
+<td>Esmaltes e removedor</td>
 <td>Material</td>
-<td>R$ 120,00</td>
+<td>R$ 120,00</td>
 <td>Paga</td>
 </tr>
 <tr>
 <td>2</td>
 <td>15/03</td>
-<td>Lixas, palitos e algodão</td>
+<td>Lixas, palitos e algodão</td>
 <td>Material</td>
-<td>R$ 60,00</td>
+<td>R$ 60,00</td>
 <td>Paga</td>
 </tr>
 <tr>
 <td>3</td>
 <td>18/03</td>
-<td>Transporte para atendimentos</td>
+<td>Transporte para atendimentos</td>
 <td>Transporte</td>
-<td>R$ 80,00</td>
+<td>R$ 80,00</td>
 <td>Paga</td>
 </tr>
 <tr>
 <td>4</td>
 <td>20/03</td>
-<td>DAS do MEI (valor fictício)</td>
-<td>DAS e impostos</td>
-<td>R$ 80,00</td>
+<td>DAS do MEI (valor fictício)</td>
+<td>DAS e impostos</td>
+<td>R$ 80,00</td>
 <td>Paga</td>
 </tr>
 <tr>
 <td>5</td>
 <td>25/03</td>
-<td>Impulsionamento de post</td>
+<td>Impulsionamento de post</td>
 <td>Divulgação</td>
-<td>R$ 30,00</td>
+<td>R$ 30,00</td>
 <td>Paga</td>
 </tr>
 <tr>
 <td>6</td>
 <td>03/04</td>
-<td>Transporte para atendimentos</td>
+<td>Transporte para atendimentos</td>
 <td>Transporte</td>
-<td>R$ 40,00</td>
-<td>A pagar</td>
+<td>R$ 40,00</td>
+<td>A pagar</td>
 </tr>
 <tr>
 <td>7</td>
 <td>05/04</td>
-<td>Gel e tips</td>
+<td>Gel e tips</td>
 <td>Material</td>
-<td>R$ 90,00</td>
-<td>A pagar</td>
+<td>R$ 90,00</td>
+<td>A pagar</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Painel da Carla (por categoria)</h3>
+<h3>Painel da Carla (por categoria)</h3>
 <div class="tab"><table>
 <thead>
 <tr class="total">
 <th>Categoria</th>
-<th>Total no ciclo</th>
+<th>Total no ciclo</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Material</td>
-<td>R$ 270,00</td>
+<td>R$ 270,00</td>
 </tr>
 <tr>
-<td>Taxas e tarifas</td>
-<td>R$ 0,00</td>
+<td>Taxas e tarifas</td>
+<td>R$ 0,00</td>
 </tr>
 <tr>
 <td>Transporte</td>
-<td>R$ 120,00</td>
+<td>R$ 120,00</td>
 </tr>
 <tr>
-<td>DAS e impostos</td>
-<td>R$ 80,00</td>
+<td>DAS e impostos</td>
+<td>R$ 80,00</td>
 </tr>
 <tr>
 <td>Equipamento</td>
-<td>R$ 0,00</td>
+<td>R$ 0,00</td>
 </tr>
 <tr>
 <td>Divulgação</td>
-<td>R$ 30,00</td>
+<td>R$ 30,00</td>
 </tr>
 <tr>
 <td>Outros</td>
-<td>R$ 0,00</td>
+<td>R$ 0,00</td>
 </tr>
 <tr class="total">
-<td><strong>Total de despesas</strong></td>
-<td><strong>R$ 500,00</strong></td>
+<td><strong>Total de despesas</strong></td>
+<td><strong>R$ 500,00</strong></td>
 </tr>
 <tr>
-<td>Já pagas</td>
-<td>R$ 370,00</td>
+<td>Já pagas</td>
+<td>R$ 370,00</td>
 </tr>
 <tr>
-<td>A pagar</td>
-<td>R$ 130,00</td>
+<td>A pagar</td>
+<td>R$ 130,00</td>
 </tr>
 <tr>
-<td>Taxas por venda (já descontadas no Bloco 1, não somam aqui)</td>
-<td>R$ 20,00</td>
+<td>Taxas por venda (já descontadas no Bloco 1, não somam aqui)</td>
+<td>R$ 20,00</td>
 </tr>
 </tbody>
 </table></div>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>O que a Carla aprendeu olhando o painel:</strong> material é mais da metade das despesas (R$ 270,00 de R$ 500,00). É o primeiro lugar onde ela vai olhar preço no próximo ciclo.</p></div></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>O que a Carla aprendeu olhando o painel:</strong> material é mais da metade das despesas (R$ 270,00 de R$ 500,00). É o primeiro lugar onde ela vai olhar preço no próximo ciclo.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">13</span></footer>
 </section>
 <section class="pagina">
@@ -1190,23 +1219,24 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
     <span class="etiqueta">Bloco 2</span>
     <h2 class="placa-pag">Exercício do Bloco 2</h2>
   </header>
-  <div class="conteudo"><h3>Descubra quanto custa trabalhar.</h3>
+  <div class="conteudo"><p class="chamada">Descubra quanto custa trabalhar.</p>
+
 <ol>
-<li>Separe os gastos do trabalho do último ciclo: notas, comprovantes de Pix, fatura do cartão.</li>
-<li>Lance cada um com a categoria certa.</li>
+<li>Separe os gastos do trabalho do último ciclo: notas, comprovantes de Pix, fatura do cartão.</li>
+<li>Lance cada um com a categoria certa.</li>
 <li>
-<p>Olhe o painel e responda:</p>
+<p>Olhe o painel e responda:</p>
 <ul>
-<li>Qual categoria tem o maior valor? <span class="linha" style="width:40mm"></span></li>
-<li>Quanto do total ainda está <strong>A pagar</strong>? R$ <span class="linha" style="width:22mm"></span></li>
-<li>Tem algum gasto que você fazia sem perceber? Qual? <span class="linha" style="width:40mm"></span></li>
+<li>Qual categoria tem o maior valor? <span class="linha" style="width:40mm"></span></li>
+<li>Quanto do total ainda está <strong>A pagar</strong>? R$ <span class="linha" style="width:22mm"></span></li>
+<li>Tem algum gasto que você fazia sem perceber? Qual? <span class="linha" style="width:40mm"></span></li>
 </ul>
 </li>
 <li>
-<p>Pense no próximo ciclo: algum gasto já tem data marcada (DAS, reposição de material, mensalidade)? Lance agora como <strong>A pagar</strong>.</p>
+<p>Pense no próximo ciclo: algum gasto já tem data marcada (DAS, reposição de material, mensalidade)? Lance agora como <strong>A pagar</strong>.</p>
 </li>
 </ol>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Para pensar:</strong> se o total de despesas do trabalho está alto, não corte no escuro. Primeiro veja qual categoria pesa mais. Esta ficha mostra onde olhar. A decisão é sua.</p></div></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Para pensar:</strong> se o total de despesas do trabalho está alto, não corte no escuro. Primeiro veja qual categoria pesa mais. Esta ficha mostra onde olhar. A decisão é sua.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">14</span></footer>
 </section>
 <section class="pagina ficha">
@@ -1225,7 +1255,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <th>Descrição</th>
 <th>Categoria</th>
 <th>Valor</th>
-<th>Paga ou A pagar</th>
+<th>Paga ou A pagar</th>
 </tr>
 </thead>
 <tbody>
@@ -1327,12 +1357,12 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </tr>
 </tbody>
 </table></div>
-<h3>Painel por categoria</h3>
+<h3>Painel por categoria</h3>
 <div class="tab"><table>
 <thead>
 <tr class="total">
 <th>Categoria</th>
-<th>Total no ciclo</th>
+<th>Total no ciclo</th>
 </tr>
 </thead>
 <tbody>
@@ -1341,7 +1371,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td></td>
 </tr>
 <tr>
-<td>Taxas e tarifas</td>
+<td>Taxas e tarifas</td>
 <td></td>
 </tr>
 <tr>
@@ -1349,7 +1379,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td></td>
 </tr>
 <tr>
-<td>DAS e impostos</td>
+<td>DAS e impostos</td>
 <td></td>
 </tr>
 <tr>
@@ -1365,27 +1395,29 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td></td>
 </tr>
 <tr class="total">
-<td><strong>Total de despesas</strong></td>
+<td><strong>Total de despesas</strong></td>
 <td></td>
 </tr>
 <tr>
-<td>Já pagas</td>
+<td>Já pagas</td>
 <td></td>
 </tr>
 <tr>
-<td>A pagar</td>
+<td>A pagar</td>
 <td></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Taxas da sua maquininha e do seu aplicativo</strong> (confira e anote):</p>
+<h3>Taxas da sua maquininha e do seu aplicativo</h3>
+<p class="nota">Confira e anote.</p>
+
 <div class="tab"><table>
 <thead>
 <tr>
-<th>Forma de pagamento</th>
+<th>Forma de pagamento</th>
 <th>Taxa (%)</th>
 <th>Onde conferi</th>
-<th>Data da conferência</th>
+<th>Data da conferência</th>
 </tr>
 </thead>
 <tbody>
@@ -1420,7 +1452,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td></td>
 </tr>
 <tr>
-<td>App ou plataforma</td>
+<td>App ou plataforma</td>
 <td></td>
 <td></td>
 <td></td>
@@ -1432,27 +1464,27 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <section class="pagina com-abertura">
   <div class="abertura"><img src="img/notas.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 3</span><span class="abertura-nome">Quadro de retirada pessoal</span><span class="abertura-frase">O salário que você se paga</span></div></div>
   <header class="titulo-pag">
-    <span class="etiqueta">Bloco 3</span>
+    
     <h2 class="placa-pag">O que é a retirada e por que ela é fixa</h2>
   </header>
-  <div class="conteudo"><p><strong>Retirada</strong> é o valor que sai do dinheiro do trabalho e vai para a casa. É o seu "salário".</p>
-<p>Com renda que varia, o erro comum é tirar para a casa tudo que entrou no mês bom. Aí, no mês fraco, falta.</p>
-<p>A ideia aqui é o contrário: <strong>a casa recebe sempre o mesmo valor, calculado pelos seus meses fracos.</strong></p>
+  <div class="conteudo"><p><strong>Retirada</strong> é o valor que sai do dinheiro do trabalho e vai para a casa. É o seu "salário".</p>
+<p>Com renda que varia, o erro comum é tirar para a casa tudo que entrou no mês bom. Aí, no mês fraco, falta.</p>
+<p>A ideia aqui é o contrário: <strong>a casa recebe sempre o mesmo valor, calculado pelos seus meses fracos.</strong></p>
 <ul>
-<li>No mês bom, o que passar da retirada fica separado num <strong>caixa do mês fraco</strong>.</li>
-<li>No mês fraco, o que faltar para a retirada sai desse caixa.</li>
+<li>No mês bom, o que passar da retirada fica separado num <strong>caixa do mês fraco</strong>.</li>
+<li>No mês fraco, o que faltar para a retirada sai desse caixa.</li>
 </ul>
-<p>Assim, a casa sente menos a variação.</p>
-<h3>Regra conservadora, passo a passo</h3>
+<p>Assim, a casa sente menos a variação.</p>
+<h3>Regra conservadora, passo a passo</h3>
 <ol>
-<li>Pegue os seus últimos 6 ciclos. Se tiver menos, use quantos tiver.</li>
-<li>Para cada ciclo, calcule o <strong>lucro do trabalho</strong>: valor que ficou dos recebimentos (Bloco 1) menos as despesas do trabalho (Bloco 2).</li>
-<li>Escolha os <strong>3 menores</strong> lucros. Se tiver menos de 3 ciclos, use só o menor.</li>
-<li>Faça a média desses 3: some e divida por 3. Esse é o seu <strong>lucro de mês fraco</strong>.</li>
-<li>Arredonde <strong>para baixo</strong>, para a dezena de 50 reais mais próxima. Esse é a sua <strong>retirada mensal</strong>.</li>
-<li>Se você paga as contas da casa em duas vezes, divida por 2: é a sua <strong>retirada por quinzena</strong>.</li>
+<li>Pegue os seus últimos 6 ciclos. Se tiver menos, use quantos tiver.</li>
+<li>Para cada ciclo, calcule o <strong>lucro do trabalho</strong>: valor que ficou dos recebimentos (Bloco 1) menos as despesas do trabalho (Bloco 2).</li>
+<li>Escolha os <strong>3 menores</strong> lucros. Se tiver menos de 3 ciclos, use só o menor.</li>
+<li>Faça a média desses 3: some e divida por 3. Esse é o seu <strong>lucro de mês fraco</strong>.</li>
+<li>Arredonde <strong>para baixo</strong>, para a dezena de 50 reais mais próxima. Esse é a sua <strong>retirada mensal</strong>.</li>
+<li>Se você paga as contas da casa em duas vezes, divida por 2: é a sua <strong>retirada por quinzena</strong>.</li>
 </ol>
-<p><strong>Onde guardar o caixa do mês fraco?</strong> Num lugar separado do dinheiro do dia a dia, que você não use para gastos comuns (por exemplo, uma conta ou um envelope à parte). Este material não indica onde aplicar dinheiro.</p></div>
+<p><strong>Onde guardar o caixa do mês fraco?</strong> Num lugar separado do dinheiro do dia a dia, que você não use para gastos comuns (por exemplo, uma conta ou um envelope à parte). Este material não indica onde aplicar dinheiro.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">16</span></footer>
 </section>
 <section class="pagina">
@@ -1467,65 +1499,65 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tr>
 <th>Ciclo</th>
 <th>Período</th>
-<th>Valor que ficou (entradas sem taxas)</th>
-<th>Despesas do trabalho</th>
-<th>Lucro do trabalho</th>
+<th>Valor que ficou (entradas sem taxas)</th>
+<th>Despesas do trabalho</th>
+<th>Lucro do trabalho</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>10/09 a 09/10/2026</td>
-<td>R$ 2.300,00</td>
-<td>R$ 400,00</td>
-<td>R$ 1.900,00</td>
+<td>10/09 a 09/10/2026</td>
+<td>R$ 2.300,00</td>
+<td>R$ 400,00</td>
+<td>R$ 1.900,00</td>
 </tr>
 <tr>
 <td>2</td>
-<td>10/10 a 09/11/2026</td>
-<td>R$ 2.800,00</td>
-<td>R$ 450,00</td>
-<td>R$ 2.350,00</td>
+<td>10/10 a 09/11/2026</td>
+<td>R$ 2.800,00</td>
+<td>R$ 450,00</td>
+<td>R$ 2.350,00</td>
 </tr>
 <tr>
 <td>3</td>
-<td>10/11 a 09/12/2026</td>
-<td>R$ 3.400,00</td>
-<td>R$ 500,00</td>
-<td>R$ 2.900,00</td>
+<td>10/11 a 09/12/2026</td>
+<td>R$ 3.400,00</td>
+<td>R$ 500,00</td>
+<td>R$ 2.900,00</td>
 </tr>
 <tr>
 <td>4</td>
-<td>10/12/2026 a 09/01/2027</td>
-<td>R$ 1.700,00</td>
-<td>R$ 350,00</td>
-<td>R$ 1.350,00</td>
+<td>10/12/2026 a 09/01/2027</td>
+<td>R$ 1.700,00</td>
+<td>R$ 350,00</td>
+<td>R$ 1.350,00</td>
 </tr>
 <tr>
 <td>5</td>
-<td>10/01 a 09/02/2027</td>
-<td>R$ 1.900,00</td>
-<td>R$ 400,00</td>
-<td>R$ 1.500,00</td>
+<td>10/01 a 09/02/2027</td>
+<td>R$ 1.900,00</td>
+<td>R$ 400,00</td>
+<td>R$ 1.500,00</td>
 </tr>
 <tr>
 <td>6</td>
-<td>10/02 a 09/03/2027</td>
-<td>R$ 2.100,00</td>
-<td>R$ 400,00</td>
-<td>R$ 1.700,00</td>
+<td>10/02 a 09/03/2027</td>
+<td>R$ 2.100,00</td>
+<td>R$ 400,00</td>
+<td>R$ 1.700,00</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Cálculo da retirada</h3>
+<h3>Cálculo da retirada</h3>
 <ol>
-<li>Os 3 menores lucros: R$ 1.350,00 (ciclo 4), R$ 1.500,00 (ciclo 5) e R$ 1.700,00 (ciclo 6).</li>
-<li>Soma: 1.350 + 1.500 + 1.700 = R$ 4.550,00.</li>
-<li>Média: 4.550 ÷ 3 = R$ 1.516,67. Esse é o lucro de mês fraco.</li>
-<li>Arredondado para baixo em 50: <strong>R$ 1.500,00 de retirada mensal</strong>.</li>
-<li>Por quinzena: 1.500 ÷ 2 = <strong>R$ 750,00</strong>.</li>
+<li>Os 3 menores lucros: R$ 1.350,00 (ciclo 4), R$ 1.500,00 (ciclo 5) e R$ 1.700,00 (ciclo 6).</li>
+<li>Soma: 1.350 + 1.500 + 1.700 = R$ 4.550,00.</li>
+<li>Média: 4.550 ÷ 3 = R$ 1.516,67. Esse é o lucro de mês fraco.</li>
+<li>Arredondado para baixo em 50: <strong>R$ 1.500,00 de retirada mensal</strong>.</li>
+<li>Por quinzena: 1.500 ÷ 2 = <strong>R$ 750,00</strong>.</li>
 </ol>
-<h3>Retiradas da Carla no ciclo atual (10/03 a 09/04/2027)</h3>
+<h3>Retiradas da Carla no ciclo atual (10/03 a 09/04/2027)</h3>
 <div class="tab"><table>
 <thead>
 <tr>
@@ -1537,17 +1569,17 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tbody>
 <tr>
 <td>15/03/2027</td>
-<td>R$ 750,00</td>
+<td>R$ 750,00</td>
 <td>Feita</td>
 </tr>
 <tr>
 <td>30/03/2027</td>
-<td>R$ 750,00</td>
+<td>R$ 750,00</td>
 <td>Prevista</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Painel da Carla neste ciclo</h3>
+<h3>Painel da Carla neste ciclo</h3>
 <div class="tab"><table>
 <thead>
 <tr>
@@ -1558,39 +1590,39 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tbody>
 <tr>
 <td>Retirada mensal decidida</td>
-<td>R$ 1.500,00</td>
+<td>R$ 1.500,00</td>
 </tr>
 <tr>
-<td>Retiradas já feitas</td>
-<td>R$ 750,00</td>
+<td>Retiradas já feitas</td>
+<td>R$ 750,00</td>
 </tr>
 <tr>
-<td><strong>Ainda posso tirar para a casa neste ciclo</strong></td>
-<td><strong>R$ 750,00</strong></td>
+<td><strong>Ainda posso tirar para a casa neste ciclo</strong></td>
+<td><strong>R$ 750,00</strong></td>
 </tr>
 <tr>
-<td>Dinheiro do trabalho disponível agora (recebido R$ 1.256,00 − despesas pagas R$ 370,00 − retiradas feitas R$ 750,00)</td>
-<td>R$ 136,00</td>
+<td>Dinheiro do trabalho disponível agora (recebido R$ 1.256,00 − despesas pagas R$ 370,00 − retiradas feitas R$ 750,00)</td>
+<td>R$ 136,00</td>
 </tr>
 <tr>
-<td>Lucro previsto do ciclo (R$ 1.256,00 + R$ 514,00 − R$ 370,00 − R$ 130,00)</td>
-<td>R$ 1.270,00</td>
+<td>Lucro previsto do ciclo (R$ 1.256,00 + R$ 514,00 − R$ 370,00 − R$ 130,00)</td>
+<td>R$ 1.270,00</td>
 </tr>
 <tr>
-<td>Falta para completar a retirada (sai do caixa do mês fraco)</td>
-<td>R$ 230,00</td>
+<td>Falta para completar a retirada (sai do caixa do mês fraco)</td>
+<td>R$ 230,00</td>
 </tr>
 <tr>
-<td>Caixa do mês fraco antes do ciclo (valor fictício)</td>
-<td>R$ 600,00</td>
+<td>Caixa do mês fraco antes do ciclo (valor fictício)</td>
+<td>R$ 600,00</td>
 </tr>
 <tr>
-<td>Caixa do mês fraco depois do ciclo</td>
-<td>R$ 370,00</td>
+<td>Caixa do mês fraco depois do ciclo</td>
+<td>R$ 370,00</td>
 </tr>
 </tbody>
 </table></div>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Leitura:</strong> este ciclo está mais fraco que a média. O lucro previsto (R$ 1.270,00) não chega à retirada (R$ 1.500,00). A Carla completa os R$ 230,00 com o caixa do mês fraco, e a casa recebe o mesmo valor de sempre.</p></div></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Leitura:</strong> este ciclo está mais fraco que a média. O lucro previsto (R$ 1.270,00) não chega à retirada (R$ 1.500,00). A Carla completa os R$ 230,00 com o caixa do mês fraco, e a casa recebe o mesmo valor de sempre.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">17</span></footer>
 </section>
 <section class="pagina">
@@ -1599,15 +1631,16 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
     <span class="etiqueta">Bloco 3</span>
     <h2 class="placa-pag">Exercício do Bloco 3</h2>
   </header>
-  <div class="conteudo"><h3>Calcule a sua retirada.</h3>
+  <div class="conteudo"><p class="chamada">Calcule a sua retirada.</p>
+
 <ol>
-<li>Anote o lucro do trabalho dos seus últimos ciclos (até 6):</li>
+<li>Anote o lucro do trabalho dos seus últimos ciclos (até 6):</li>
 </ol>
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Ciclo</th>
-<th>Lucro do trabalho</th>
+<th>Lucro do trabalho</th>
 </tr>
 </thead>
 <tbody>
@@ -1638,19 +1671,19 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </tbody>
 </table></div>
 <ol start="2">
-<li>Circule os 3 menores.</li>
-<li>Some os 3 circulados: R$ <span class="linha" style="width:22mm"></span></li>
-<li>Divida por 3: R$ <span class="linha" style="width:22mm"></span> (lucro de mês fraco)</li>
-<li>Arredonde para baixo em 50: R$ <span class="linha" style="width:22mm"></span> (retirada mensal)</li>
-<li>Divida por 2, se for usar quinzena: R$ <span class="linha" style="width:22mm"></span></li>
+<li>Circule os 3 menores.</li>
+<li>Some os 3 circulados: R$ <span class="linha" style="width:22mm"></span></li>
+<li>Divida por 3: R$ <span class="linha" style="width:22mm"></span> (lucro de mês fraco)</li>
+<li>Arredonde para baixo em 50: R$ <span class="linha" style="width:22mm"></span> (retirada mensal)</li>
+<li>Divida por 2, se for usar quinzena: R$ <span class="linha" style="width:22mm"></span></li>
 </ol>
-<h3>Confira com a sua realidade</h3>
+<h3>Confira com a sua realidade</h3>
 <ul>
-<li>As contas fixas da casa cabem nessa retirada? ( ) Sim ( ) Não</li>
-<li>Se não cabem, a diferença é de R$ <span class="linha" style="width:22mm"></span>.</li>
+<li>As contas fixas da casa cabem nessa retirada? ( ) Sim ( ) Não</li>
+<li>Se não cabem, a diferença é de R$ <span class="linha" style="width:22mm"></span>.</li>
 </ul>
-<p>Se a retirada não cobre as contas fixas da casa, isso é uma informação, não um fracasso. Mostra que, com a renda dos meses fracos, a conta não fecha. Com esse número, você decide o próximo passo: buscar mais clientes, rever preço ou rever gastos da casa. Este material não decide por você.</p>
-<p><strong>Não tem histórico?</strong> Comece com o menor valor que você lembra de ter tirado num mês ruim. Depois de 3 ciclos usando este planner, refaça o cálculo com números reais.</p></div>
+<p>Se a retirada não cobre as contas fixas da casa, isso é uma informação, não um fracasso. Mostra que, com a renda dos meses fracos, a conta não fecha. Com esse número, você decide o próximo passo: buscar mais clientes, rever preço ou rever gastos da casa. Este material não decide por você.</p>
+<p><strong>Não tem histórico?</strong> Comece com o menor valor que você lembra de ter tirado num mês ruim. Depois de 3 ciclos usando este planner, refaça o cálculo com números reais.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">18</span></footer>
 </section>
 <section class="pagina ficha">
@@ -1670,15 +1703,15 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </thead>
 <tbody>
 <tr>
-<td>Lucro de mês fraco (média dos 3 menores)</td>
+<td>Lucro de mês fraco (média dos 3 menores)</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Retirada mensal (arredondada para baixo em 50)</td>
+<td>Retirada mensal (arredondada para baixo em 50)</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Retirada por quinzena</td>
+<td>Retirada por quinzena</td>
 <td>R$</td>
 </tr>
 </tbody>
@@ -1689,7 +1722,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tr>
 <th>Data</th>
 <th>Valor</th>
-<th>Feita ou Prevista</th>
+<th>Feita ou Prevista</th>
 </tr>
 </thead>
 <tbody>
@@ -1715,7 +1748,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </tr>
 </tbody>
 </table></div>
-<h3>Painel do ciclo</h3>
+<h3>Painel do ciclo</h3>
 <div class="tab"><table>
 <thead>
 <tr>
@@ -1726,13 +1759,13 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </thead>
 <tbody>
 <tr class="total">
-<td>Recebido (valor que fica)</td>
-<td>Total Recebido do Bloco 1</td>
+<td>Recebido (valor que fica)</td>
+<td>Total Recebido do Bloco 1</td>
 <td>R$</td>
 </tr>
 <tr class="total">
-<td>Previsto (valor que fica)</td>
-<td>Total Previsto do Bloco 1</td>
+<td>Previsto (valor que fica)</td>
+<td>Total Previsto do Bloco 1</td>
 <td>R$</td>
 </tr>
 <tr>
@@ -1741,7 +1774,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td>R$</td>
 </tr>
 <tr>
-<td>Despesas a pagar</td>
+<td>Despesas a pagar</td>
 <td>Bloco 2</td>
 <td>R$</td>
 </tr>
@@ -1751,37 +1784,37 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td>R$</td>
 </tr>
 <tr>
-<td>Ainda posso tirar para a casa</td>
+<td>Ainda posso tirar para a casa</td>
 <td>Retirada mensal − retiradas feitas</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Dinheiro do trabalho disponível agora</td>
+<td>Dinheiro do trabalho disponível agora</td>
 <td>Recebido − despesas pagas − retiradas feitas</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Lucro previsto do ciclo</td>
-<td>Recebido + previsto − despesas pagas − despesas a pagar</td>
+<td>Lucro previsto do ciclo</td>
+<td>Recebido + previsto − despesas pagas − despesas a pagar</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Falta para a retirada</td>
-<td>Retirada mensal − lucro previsto (se der negativo, escreva 0)</td>
+<td>Falta para a retirada</td>
+<td>Retirada mensal − lucro previsto (se der negativo, escreva 0)</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Sobra para o caixa do mês fraco</td>
-<td>Lucro previsto − retirada mensal (se der negativo, escreva 0)</td>
+<td>Sobra para o caixa do mês fraco</td>
+<td>Lucro previsto − retirada mensal (se der negativo, escreva 0)</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Caixa do mês fraco antes</td>
-<td>Valor que você tem separado</td>
+<td>Caixa do mês fraco antes</td>
+<td>Valor que você tem separado</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Caixa do mês fraco depois</td>
+<td>Caixa do mês fraco depois</td>
 <td>Caixa antes − falta + sobra</td>
 <td>R$</td>
 </tr>
@@ -1792,20 +1825,20 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <section class="pagina com-abertura">
   <div class="abertura"><img src="img/calendario.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 4</span><span class="abertura-nome">Calendário de recebimentos</span><span class="abertura-frase">Semana a semana</span></div></div>
   <header class="titulo-pag">
-    <span class="etiqueta">Bloco 4</span>
+    
     <h2 class="placa-pag">Como ler o seu ciclo semana a semana</h2>
   </header>
-  <div class="conteudo"><p>O ciclo é dividido em semanas de 7 dias, contadas a partir do <strong>seu</strong> dia de início. A última semana pode ter menos dias.</p>
-<p>Para cada semana, o calendário mostra:</p>
+  <div class="conteudo"><p>O ciclo é dividido em semanas de 7 dias, contadas a partir do <strong>seu</strong> dia de início. A última semana pode ter menos dias.</p>
+<p>Para cada semana, o calendário mostra:</p>
 <ul>
-<li><strong>Recebido:</strong> o que já entrou (valor que fica).</li>
-<li><strong>Previsto:</strong> o que está combinado para entrar.</li>
-<li><strong>Despesas:</strong> gastos do trabalho com data naquela semana.</li>
-<li><strong>Retiradas:</strong> o que foi ou vai para a casa.</li>
-<li><strong>Saldo da semana:</strong> recebido + previsto − despesas − retiradas.</li>
+<li><strong>Recebido:</strong> o que já entrou (valor que fica).</li>
+<li><strong>Previsto:</strong> o que está combinado para entrar.</li>
+<li><strong>Despesas:</strong> gastos do trabalho com data naquela semana.</li>
+<li><strong>Retiradas:</strong> o que foi ou vai para a casa.</li>
+<li><strong>Saldo da semana:</strong> recebido + previsto − despesas − retiradas.</li>
 </ul>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Para que serve:</strong> ver com antecedência a semana em que sai mais do que entra. Nessa semana, você já sabe que vai usar dinheiro que entrou antes ou que precisa de mais atendimentos.</p></div>
-<p><strong>Na planilha</strong>, o calendário se monta sozinho a partir dos Blocos 1, 2 e 3. <strong>No papel</strong>, some as linhas de cada semana.</p></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Para que serve:</strong> ver com antecedência a semana em que sai mais do que entra. Nessa semana, você já sabe que vai usar dinheiro que entrou antes ou que precisa de mais atendimentos.</p></div>
+<p><strong>Na planilha</strong>, o calendário se monta sozinho a partir dos Blocos 1, 2 e 3. <strong>No papel</strong>, some as linhas de cada semana.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">20</span></footer>
 </section>
 <section class="pagina">
@@ -1814,7 +1847,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
     <span class="etiqueta">Bloco 4</span>
     <h2 class="placa-pag">Exemplo preenchido: o calendário da Carla</h2>
   </header>
-  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Ciclo de 10/03/2027 (quarta-feira) a 09/04/2027. As semanas vão de quarta a terça.</p>
+  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Ciclo de 10/03/2027 (quarta-feira) a 09/04/2027. As semanas vão de quarta a terça.</p>
 <div class="tab"><table>
 <thead>
 <tr class="previsto">
@@ -1824,78 +1857,78 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <th>Previsto</th>
 <th>Despesas</th>
 <th>Retiradas</th>
-<th>Saldo da semana</th>
+<th>Saldo da semana</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>10/03 a 16/03</td>
-<td>R$ 454,00</td>
-<td>R$ 0,00</td>
-<td>R$ 180,00</td>
-<td>R$ 750,00</td>
-<td class="neg">− R$ 476,00</td>
+<td>10/03 a 16/03</td>
+<td>R$ 454,00</td>
+<td>R$ 0,00</td>
+<td>R$ 180,00</td>
+<td>R$ 750,00</td>
+<td class="neg">− R$ 476,00</td>
 </tr>
 <tr>
 <td>2</td>
-<td>17/03 a 23/03</td>
-<td>R$ 368,00</td>
-<td>R$ 0,00</td>
-<td>R$ 160,00</td>
-<td>R$ 0,00</td>
-<td>R$ 208,00</td>
+<td>17/03 a 23/03</td>
+<td>R$ 368,00</td>
+<td>R$ 0,00</td>
+<td>R$ 160,00</td>
+<td>R$ 0,00</td>
+<td>R$ 208,00</td>
 </tr>
 <tr>
 <td>3</td>
-<td>24/03 a 30/03</td>
-<td>R$ 434,00</td>
-<td>R$ 0,00</td>
-<td>R$ 30,00</td>
-<td>R$ 750,00</td>
-<td class="neg">− R$ 346,00</td>
+<td>24/03 a 30/03</td>
+<td>R$ 434,00</td>
+<td>R$ 0,00</td>
+<td>R$ 30,00</td>
+<td>R$ 750,00</td>
+<td class="neg">− R$ 346,00</td>
 </tr>
 <tr>
 <td>4</td>
-<td>31/03 a 06/04</td>
-<td>R$ 0,00</td>
-<td>R$ 414,00</td>
-<td>R$ 130,00</td>
-<td>R$ 0,00</td>
-<td>R$ 284,00</td>
+<td>31/03 a 06/04</td>
+<td>R$ 0,00</td>
+<td>R$ 414,00</td>
+<td>R$ 130,00</td>
+<td>R$ 0,00</td>
+<td>R$ 284,00</td>
 </tr>
 <tr>
 <td>5</td>
-<td>07/04 a 09/04</td>
-<td>R$ 0,00</td>
-<td>R$ 100,00</td>
-<td>R$ 0,00</td>
-<td>R$ 0,00</td>
-<td>R$ 100,00</td>
+<td>07/04 a 09/04</td>
+<td>R$ 0,00</td>
+<td>R$ 100,00</td>
+<td>R$ 0,00</td>
+<td>R$ 0,00</td>
+<td>R$ 100,00</td>
 </tr>
 <tr class="total">
 <td><strong>Total</strong></td>
 <td></td>
-<td><strong>R$ 1.256,00</strong></td>
-<td><strong>R$ 514,00</strong></td>
-<td><strong>R$ 500,00</strong></td>
-<td><strong>R$ 1.500,00</strong></td>
-<td class="neg"><strong>− R$ 230,00</strong></td>
+<td><strong>R$ 1.256,00</strong></td>
+<td><strong>R$ 514,00</strong></td>
+<td><strong>R$ 500,00</strong></td>
+<td><strong>R$ 1.500,00</strong></td>
+<td class="neg"><strong>− R$ 230,00</strong></td>
 </tr>
 </tbody>
 </table></div>
-<h3>De onde vêm os números (conferência)</h3>
+<h3>De onde vêm os números (conferência)</h3>
 <ul>
-<li>Semana 1, recebido: Ana R$ 70,00 + Bia R$ 144,00 + Diária R$ 200,00 + Duda R$ 40,00 = R$ 454,00.</li>
-<li>Semana 1, despesas: esmaltes R$ 120,00 + lixas R$ 60,00 = R$ 180,00.</li>
-<li>Semana 2, recebido: Eli R$ 98,00 + Diária R$ 200,00 + Fê R$ 70,00 = R$ 368,00.</li>
-<li>Semana 2, despesas: transporte R$ 80,00 + DAS R$ 80,00 = R$ 160,00.</li>
-<li>Semana 3, recebido: Gabi R$ 144,00 + Diária R$ 200,00 + Helô R$ 90,00 = R$ 434,00.</li>
-<li>Semana 4, previsto: Ivone R$ 70,00 + Diária R$ 200,00 + Júlia R$ 144,00 = R$ 414,00.</li>
-<li>Semana 4, despesas: transporte R$ 40,00 + gel R$ 90,00 = R$ 130,00.</li>
-<li>Semana 5, previsto: Kel R$ 100,00.</li>
+<li>Semana 1, recebido: Ana R$ 70,00 + Bia R$ 144,00 + Diária R$ 200,00 + Duda R$ 40,00 = R$ 454,00.</li>
+<li>Semana 1, despesas: esmaltes R$ 120,00 + lixas R$ 60,00 = R$ 180,00.</li>
+<li>Semana 2, recebido: Eli R$ 98,00 + Diária R$ 200,00 + Fê R$ 70,00 = R$ 368,00.</li>
+<li>Semana 2, despesas: transporte R$ 80,00 + DAS R$ 80,00 = R$ 160,00.</li>
+<li>Semana 3, recebido: Gabi R$ 144,00 + Diária R$ 200,00 + Helô R$ 90,00 = R$ 434,00.</li>
+<li>Semana 4, previsto: Ivone R$ 70,00 + Diária R$ 200,00 + Júlia R$ 144,00 = R$ 414,00.</li>
+<li>Semana 4, despesas: transporte R$ 40,00 + gel R$ 90,00 = R$ 130,00.</li>
+<li>Semana 5, previsto: Kel R$ 100,00.</li>
 </ul>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Leitura:</strong> as semanas 1 e 3 ficam negativas por causa das retiradas da quinzena. O total do ciclo fecha em − R$ 230,00, o mesmo valor que falta para a retirada no Bloco 3. A Carla já sabe, desde o dia 10, que vai precisar do caixa do mês fraco.</p></div></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Leitura:</strong> as semanas 1 e 3 ficam negativas por causa das retiradas da quinzena. O total do ciclo fecha em − R$ 230,00, o mesmo valor que falta para a retirada no Bloco 3. A Carla já sabe, desde o dia 10, que vai precisar do caixa do mês fraco.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">21</span></footer>
 </section>
 <section class="pagina">
@@ -1906,11 +1939,11 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
   </header>
   <div class="conteudo"><h3>Exercício</h3>
 <ol>
-<li>Anote as datas de início e fim de cada semana do seu ciclo.</li>
-<li>Some o que entrou e o que está previsto em cada semana.</li>
-<li>Some as despesas do trabalho de cada semana.</li>
-<li>Anote as retiradas nas semanas em que elas acontecem.</li>
-<li>Marque com um círculo a semana de saldo mais negativo. O que você pode fazer antes dela? <span class="linha" style="width:40mm"></span></li>
+<li>Anote as datas de início e fim de cada semana do seu ciclo.</li>
+<li>Some o que entrou e o que está previsto em cada semana.</li>
+<li>Some as despesas do trabalho de cada semana.</li>
+<li>Anote as retiradas nas semanas em que elas acontecem.</li>
+<li>Marque com um círculo a semana de saldo mais negativo. O que você pode fazer antes dela? <span class="linha" style="width:40mm"></span></li>
 </ol>
 <h3>Ficha reutilizável</h3>
 <p>Ciclo: de <span class="linha" style="width:9mm"></span>/<span class="linha" style="width:9mm"></span>/<span class="linha" style="width:13mm"></span> a <span class="linha" style="width:9mm"></span>/<span class="linha" style="width:9mm"></span>/<span class="linha" style="width:13mm"></span></p>
@@ -1924,7 +1957,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <th>Previsto</th>
 <th>Despesas</th>
 <th>Retiradas</th>
-<th>Saldo da semana</th>
+<th>Saldo da semana</th>
 </tr>
 </thead>
 <tbody>
@@ -1990,30 +2023,30 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Saldo da semana = recebido + previsto − despesas − retiradas.</p></div>
+<p>Saldo da semana = recebido + previsto − despesas − retiradas.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">22</span></footer>
 </section>
 <section class="pagina com-abertura">
   <div class="abertura"><img src="img/moedas.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 5</span><span class="abertura-nome">Cenários de mês baixo e alto</span><span class="abertura-frase">Mês fraco, mês forte</span></div></div>
   <header class="titulo-pag">
-    <span class="etiqueta">Bloco 5</span>
+    
     <h2 class="placa-pag">Como preparar o mês fraco no mês bom</h2>
   </header>
-  <div class="conteudo"><p>Você já sabe a sua retirada (Bloco 3). Agora vai ver dois cenários com os seus próprios números.</p>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Cenário de mês fraco:</strong> a média dos seus 3 menores lucros.
-<strong>Cenário de mês forte:</strong> a média dos seus 3 maiores lucros.</p></div>
-<p>Com eles você responde três perguntas:</p>
+  <div class="conteudo"><p>Você já sabe a sua retirada (Bloco 3). Agora vai ver dois cenários com os seus próprios números.</p>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Cenário de mês fraco:</strong> a média dos seus 3 menores lucros.</p></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Cenário de mês forte:</strong> a média dos seus 3 maiores lucros.</p></div>
+<p>Com eles você responde três perguntas:</p>
 <ol>
-<li><strong>No mês forte, quanto separar?</strong> Lucro de mês forte − retirada. Esse valor vai para o caixa do mês fraco.</li>
-<li><strong>No pior mês que já teve, quanto faltaria?</strong> Retirada − menor lucro. Esse valor sai do caixa.</li>
-<li><strong>Quanto deixar no caixa, no mínimo?</strong> O que faltaria no pior mês × 3. Assim o caixa aguenta três meses ruins seguidos como o pior que você já teve.</li>
+<li><strong>No mês forte, quanto separar?</strong> Lucro de mês forte − retirada. Esse valor vai para o caixa do mês fraco.</li>
+<li><strong>No pior mês que já teve, quanto faltaria?</strong> Retirada − menor lucro. Esse valor sai do caixa.</li>
+<li><strong>Quanto deixar no caixa, no mínimo?</strong> O que faltaria no pior mês × 3. Assim o caixa aguenta três meses ruins seguidos como o pior que você já teve.</li>
 </ol>
-<p>E duas perguntas sobre o ciclo atual:</p>
+<p>E duas perguntas sobre o ciclo atual:</p>
 <ol start="4">
-<li><strong>Se nenhum previsto entrar</strong>, quanto falta para a retirada?</li>
-<li><strong>Se todos os previstos entrarem</strong>, quanto falta ou sobra?</li>
+<li><strong>Se nenhum previsto entrar</strong>, quanto falta para a retirada?</li>
+<li><strong>Se todos os previstos entrarem</strong>, quanto falta ou sobra?</li>
 </ol>
-<div class="caixa alerta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><p><strong>Se o caixa não cobre o pior caso:</strong> reduza a retirada deste ciclo até o valor que o caixa e o lucro cobrem. É melhor a casa receber um pouco menos agora do que faltar tudo no próximo mês fraco.</p></div></div>
+<div class="caixa alerta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><p><strong>Se o caixa não cobre o pior caso:</strong> reduza a retirada deste ciclo até o valor que o caixa e o lucro cobrem. É melhor a casa receber um pouco menos agora do que faltar tudo no próximo mês fraco.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">23</span></footer>
 </section>
 <section class="pagina">
@@ -2022,7 +2055,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
     <span class="etiqueta">Bloco 5</span>
     <h2 class="placa-pag">Exemplo preenchido: os cenários da Carla</h2>
   </header>
-  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Mesmo histórico da página 17.</p>
+  <div class="conteudo"><p><strong>Carla, manicure, exemplo fictício.</strong> Mesmo histórico da página 17.</p>
 <h3>Cenários pelo histórico</h3>
 <div class="tab"><table>
 <thead>
@@ -2034,73 +2067,73 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </thead>
 <tbody>
 <tr>
-<td>Lucro de mês fraco</td>
-<td>(1.350 + 1.500 + 1.700) ÷ 3</td>
-<td>R$ 1.516,67</td>
+<td>Lucro de mês fraco</td>
+<td>(1.350 + 1.500 + 1.700) ÷ 3</td>
+<td>R$ 1.516,67</td>
 </tr>
 <tr>
-<td>Lucro de mês forte</td>
-<td>(2.900 + 2.350 + 1.900) ÷ 3</td>
-<td>R$ 2.383,33</td>
+<td>Lucro de mês forte</td>
+<td>(2.900 + 2.350 + 1.900) ÷ 3</td>
+<td>R$ 2.383,33</td>
 </tr>
 <tr>
-<td>Menor lucro do histórico</td>
+<td>Menor lucro do histórico</td>
 <td>Ciclo 4</td>
-<td>R$ 1.350,00</td>
+<td>R$ 1.350,00</td>
 </tr>
 <tr>
 <td>Retirada mensal</td>
 <td>Bloco 3</td>
-<td>R$ 1.500,00</td>
+<td>R$ 1.500,00</td>
 </tr>
 <tr>
-<td><strong>No mês forte, separar para o caixa</strong></td>
-<td>2.383,33 − 1.500,00</td>
-<td><strong>R$ 883,33</strong></td>
+<td><strong>No mês forte, separar para o caixa</strong></td>
+<td>2.383,33 − 1.500,00</td>
+<td><strong>R$ 883,33</strong></td>
 </tr>
 <tr>
-<td><strong>No pior mês, tirar do caixa</strong></td>
-<td>1.500,00 − 1.350,00</td>
-<td><strong>R$ 150,00</strong></td>
+<td><strong>No pior mês, tirar do caixa</strong></td>
+<td>1.500,00 − 1.350,00</td>
+<td><strong>R$ 150,00</strong></td>
 </tr>
 <tr>
 <td><strong>Caixa mínimo sugerido</strong></td>
-<td>150,00 × 3</td>
-<td><strong>R$ 450,00</strong></td>
+<td>150,00 × 3</td>
+<td><strong>R$ 450,00</strong></td>
 </tr>
 </tbody>
 </table></div>
-<h3>Cenários do ciclo atual (10/03 a 09/04/2027)</h3>
+<h3>Cenários do ciclo atual (10/03 a 09/04/2027)</h3>
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Cenário</th>
 <th>Conta</th>
-<th>Lucro do ciclo</th>
-<th>Falta para a retirada</th>
+<th>Lucro do ciclo</th>
+<th>Falta para a retirada</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Se nenhum previsto entrar</td>
-<td>1.256,00 − 370,00 − 130,00</td>
-<td>R$ 756,00</td>
-<td>R$ 744,00</td>
+<td>Se nenhum previsto entrar</td>
+<td>1.256,00 − 370,00 − 130,00</td>
+<td>R$ 756,00</td>
+<td>R$ 744,00</td>
 </tr>
 <tr>
-<td>Se todos os previstos entrarem</td>
-<td>1.256,00 + 514,00 − 370,00 − 130,00</td>
-<td>R$ 1.270,00</td>
-<td>R$ 230,00</td>
+<td>Se todos os previstos entrarem</td>
+<td>1.256,00 + 514,00 − 370,00 − 130,00</td>
+<td>R$ 1.270,00</td>
+<td>R$ 230,00</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Leitura da Carla</h3>
+<h3>Leitura da Carla</h3>
 <ul>
-<li>Com todos os previstos, ela usa R$ 230,00 do caixa e fica com R$ 370,00. Isso está abaixo do caixa mínimo sugerido (R$ 450,00). No próximo mês forte, a prioridade é repor o caixa.</li>
-<li>Se nenhum previsto entrar, faltam R$ 744,00, e o caixa tem R$ 600,00. Não cobre. Nesse caso, a Carla reduz a segunda retirada da quinzena: em vez de R$ 750,00, tira R$ 606,00 (o caixa de R$ 600,00 cobre o resto da falta). Ela decide isso no dia 30/03, olhando quais previstos já entraram.</li>
+<li>Com todos os previstos, ela usa R$ 230,00 do caixa e fica com R$ 370,00. Isso está abaixo do caixa mínimo sugerido (R$ 450,00). No próximo mês forte, a prioridade é repor o caixa.</li>
+<li>Se nenhum previsto entrar, faltam R$ 744,00, e o caixa tem R$ 600,00. Não cobre. Nesse caso, a Carla reduz a segunda retirada da quinzena: em vez de R$ 750,00, tira R$ 606,00 (o caixa de R$ 600,00 cobre o resto da falta). Ela decide isso no dia 30/03, olhando quais previstos já entraram.</li>
 </ul>
-<p>Conferência do último número: falta de R$ 744,00 − caixa de R$ 600,00 = R$ 144,00 a menos na retirada. R$ 750,00 − R$ 144,00 = R$ 606,00.</p></div>
+<p>Conferência do último número: falta de R$ 744,00 − caixa de R$ 600,00 = R$ 144,00 a menos na retirada. R$ 750,00 − R$ 144,00 = R$ 606,00.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">24</span></footer>
 </section>
 <section class="pagina">
@@ -2109,25 +2142,26 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
     <span class="etiqueta">Bloco 5</span>
     <h2 class="placa-pag">Exercício do Bloco 5</h2>
   </header>
-  <div class="conteudo"><h3>Monte os seus cenários.</h3>
+  <div class="conteudo"><p class="chamada">Monte os seus cenários.</p>
+
 <ol>
-<li>Lucro de mês fraco (do Bloco 3): R$ <span class="linha" style="width:22mm"></span></li>
-<li>Os seus 3 maiores lucros: R$ <span class="linha" style="width:13mm"></span> + R$ <span class="linha" style="width:13mm"></span> + R$ <span class="linha" style="width:13mm"></span> = R$ <span class="linha" style="width:13mm"></span> ÷ 3 = R$ <span class="linha" style="width:22mm"></span> (lucro de mês forte)</li>
-<li>No mês forte, separar: lucro de mês forte − retirada = R$ <span class="linha" style="width:22mm"></span></li>
-<li>Seu menor lucro: R$ <span class="linha" style="width:22mm"></span></li>
-<li>No pior mês, tirar do caixa: retirada − menor lucro = R$ <span class="linha" style="width:22mm"></span> (se der negativo, escreva 0)</li>
-<li>Caixa mínimo sugerido: item 5 × 3 = R$ <span class="linha" style="width:22mm"></span></li>
+<li>Lucro de mês fraco (do Bloco 3): R$ <span class="linha" style="width:22mm"></span></li>
+<li>Os seus 3 maiores lucros: R$ <span class="linha" style="width:13mm"></span> + R$ <span class="linha" style="width:13mm"></span> + R$ <span class="linha" style="width:13mm"></span> = R$ <span class="linha" style="width:13mm"></span> ÷ 3 = R$ <span class="linha" style="width:22mm"></span> (lucro de mês forte)</li>
+<li>No mês forte, separar: lucro de mês forte − retirada = R$ <span class="linha" style="width:22mm"></span></li>
+<li>Seu menor lucro: R$ <span class="linha" style="width:22mm"></span></li>
+<li>No pior mês, tirar do caixa: retirada − menor lucro = R$ <span class="linha" style="width:22mm"></span> (se der negativo, escreva 0)</li>
+<li>Caixa mínimo sugerido: item 5 × 3 = R$ <span class="linha" style="width:22mm"></span></li>
 <li>Quanto você tem separado hoje: R$ <span class="linha" style="width:22mm"></span></li>
 </ol>
 <h3>Ciclo atual</h3>
 <ol start="8">
-<li>Se nenhum previsto entrar, lucro = recebido − despesas pagas − despesas a pagar = R$ <span class="linha" style="width:22mm"></span>. Falta = retirada − esse lucro = R$ <span class="linha" style="width:22mm"></span>.</li>
-<li>Se todos entrarem, lucro = recebido + previsto − despesas pagas − despesas a pagar = R$ <span class="linha" style="width:22mm"></span>. Falta ou sobra = R$ <span class="linha" style="width:22mm"></span>.</li>
+<li>Se nenhum previsto entrar, lucro = recebido − despesas pagas − despesas a pagar = R$ <span class="linha" style="width:22mm"></span>. Falta = retirada − esse lucro = R$ <span class="linha" style="width:22mm"></span>.</li>
+<li>Se todos entrarem, lucro = recebido + previsto − despesas pagas − despesas a pagar = R$ <span class="linha" style="width:22mm"></span>. Falta ou sobra = R$ <span class="linha" style="width:22mm"></span>.</li>
 </ol>
 <h3>Decisão</h3>
 <ul>
-<li>O caixa cobre o pior caso do ciclo atual? ( ) Sim ( ) Não</li>
-<li>Se não, quanto você vai reduzir na próxima retirada? R$ <span class="linha" style="width:22mm"></span></li>
+<li>O caixa cobre o pior caso do ciclo atual? ( ) Sim ( ) Não</li>
+<li>Se não, quanto você vai reduzir na próxima retirada? R$ <span class="linha" style="width:22mm"></span></li>
 </ul></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">25</span></footer>
 </section>
@@ -2143,9 +2177,9 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tr>
 <th>Ciclo</th>
 <th>Período</th>
-<th>Valor que ficou</th>
-<th>Despesas do trabalho</th>
-<th>Lucro do trabalho</th>
+<th>Valor que ficou</th>
+<th>Despesas do trabalho</th>
+<th>Lucro do trabalho</th>
 </tr>
 </thead>
 <tbody>
@@ -2203,15 +2237,15 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </thead>
 <tbody>
 <tr>
-<td>Lucro de mês fraco (média dos 3 menores)</td>
+<td>Lucro de mês fraco (média dos 3 menores)</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Lucro de mês forte (média dos 3 maiores)</td>
+<td>Lucro de mês forte (média dos 3 maiores)</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Menor lucro do histórico</td>
+<td>Menor lucro do histórico</td>
 <td>R$</td>
 </tr>
 <tr>
@@ -2219,11 +2253,11 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td>R$</td>
 </tr>
 <tr>
-<td>No mês forte, separar para o caixa</td>
+<td>No mês forte, separar para o caixa</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>No pior mês, tirar do caixa</td>
+<td>No pior mês, tirar do caixa</td>
 <td>R$</td>
 </tr>
 <tr>
@@ -2231,7 +2265,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td>R$</td>
 </tr>
 <tr>
-<td>Caixa que tenho hoje</td>
+<td>Caixa que tenho hoje</td>
 <td>R$</td>
 </tr>
 </tbody>
@@ -2241,39 +2275,39 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <thead>
 <tr>
 <th>Cenário</th>
-<th>Lucro do ciclo</th>
-<th>Falta (ou sobra) para a retirada</th>
+<th>Lucro do ciclo</th>
+<th>Falta (ou sobra) para a retirada</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Se nenhum previsto entrar</td>
+<td>Se nenhum previsto entrar</td>
 <td>R$</td>
 <td>R$</td>
 </tr>
 <tr>
-<td>Se todos os previstos entrarem</td>
+<td>Se todos os previstos entrarem</td>
 <td>R$</td>
 <td>R$</td>
 </tr>
 </tbody>
 </table></div>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Como atualizar o histórico:</strong> no fim de cada ciclo, apague a linha mais antiga e escreva o ciclo que acabou de fechar. Refaça os cenários e a retirada.</p></div></div>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Como atualizar o histórico:</strong> no fim de cada ciclo, apague a linha mais antiga e escreva o ciclo que acabou de fechar. Refaça os cenários e a retirada.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">26</span></footer>
 </section>
 <section class="pagina tecnica com-abertura">
   <div class="abertura"><img src="img/planner.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Especificação</span><span class="abertura-nome">Especificação da planilha</span><span class="abertura-frase">Como a planilha funciona</span></div></div>
   <header class="titulo-pag">
-    <span class="etiqueta">Especificação da planilha</span>
+    
     <h2 class="placa-pag">Visão geral das abas</h2>
   </header>
-  <div class="conteudo"><p>A planilha tem 7 abas. Você digita só nas células brancas. As células com fundo cinza têm fórmulas e estão protegidas com aviso.</p>
+  <div class="conteudo"><p>A planilha tem 7 abas. Você digita só nas células brancas. As células com fundo cinza têm fórmulas e estão protegidas com aviso.</p>
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Ordem</th>
 <th>Aba</th>
-<th>Para que serve</th>
+<th>Para que serve</th>
 <th>Bloco</th>
 </tr>
 </thead>
@@ -2281,56 +2315,56 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tr>
 <td>1</td>
 <td>Início</td>
-<td>Seu nome, dia de início do ciclo e caixa do mês fraco</td>
+<td>Seu nome, dia de início do ciclo e caixa do mês fraco</td>
 <td>Configuração</td>
 </tr>
 <tr>
 <td>2</td>
 <td>Resumo</td>
-<td>Tela de abrir e ver na hora: quanto entrou, quanto falta, quanto ainda pode tirar</td>
+<td>Tela de abrir e ver na hora: quanto entrou, quanto falta, quanto ainda pode tirar</td>
 <td>Painel geral</td>
 </tr>
 <tr>
 <td>3</td>
 <td>Recebimentos</td>
-<td>Registro de valores recebidos e previstos</td>
+<td>Registro de valores recebidos e previstos</td>
 <td>1</td>
 </tr>
 <tr>
 <td>4</td>
 <td>Despesas</td>
-<td>Lançamentos e painel por categoria, taxas por forma de pagamento</td>
+<td>Lançamentos e painel por categoria, taxas por forma de pagamento</td>
 <td>2</td>
 </tr>
 <tr>
 <td>5</td>
 <td>Retirada</td>
-<td>Cálculo da retirada e registro das retiradas</td>
+<td>Cálculo da retirada e registro das retiradas</td>
 <td>3</td>
 </tr>
 <tr>
 <td>6</td>
 <td>Calendário</td>
-<td>Visão por semana do ciclo</td>
+<td>Visão por semana do ciclo</td>
 <td>4</td>
 </tr>
 <tr>
 <td>7</td>
 <td>Cenários</td>
-<td>Histórico de 6 ciclos e cenários</td>
+<td>Histórico de 6 ciclos e cenários</td>
 <td>5</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Configurações gerais da planilha</h3>
+<h3>Configurações gerais da planilha</h3>
 <ul>
-<li>Localidade: Brasil (menu Arquivo › Configurações › Localidade: Brasil). Isso faz a planilha usar vírgula nos centavos e ponto e vírgula nas fórmulas.</li>
-<li>Formato das células de dinheiro: Moeda (R$), com 2 casas.</li>
-<li>Formato das datas: dd/mm/aaaa.</li>
-<li>Fórmulas escritas com os nomes de função em português, como aparecem numa planilha com localidade Brasil.</li>
+<li>Localidade: Brasil (menu Arquivo › Configurações › Localidade: Brasil). Isso faz a planilha usar vírgula nos centavos e ponto e vírgula nas fórmulas.</li>
+<li>Formato das células de dinheiro: Moeda (R$), com 2 casas.</li>
+<li>Formato das datas: dd/mm/aaaa.</li>
+<li>Fórmulas escritas com os nomes de função em português, como aparecem numa planilha com localidade Brasil.</li>
 </ul>
-<h3>Proteção das fórmulas</h3>
-<p>Em cada aba, as faixas com fórmula ficam protegidas com a opção <strong>Mostrar um aviso ao editar este intervalo</strong> (menu Dados › Proteger páginas e intervalos). Como a cópia é da cliente, ela continua podendo editar se quiser, mas recebe um aviso antes de apagar um cálculo.</p></div>
+<h3>Proteção das fórmulas</h3>
+<p>Em cada aba, as faixas com fórmula ficam protegidas com a opção <strong>Mostrar um aviso ao editar este intervalo</strong> (menu Dados › Proteger páginas e intervalos). Como a cópia é da cliente, ela continua podendo editar se quiser, mas recebe um aviso antes de apagar um cálculo.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">27</span></footer>
 </section>
 <section class="pagina tecnica">
@@ -2347,48 +2381,48 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <th>Rótulo (coluna A)</th>
 <th>Conteúdo (coluna B)</th>
 <th>Tipo</th>
-<th>Exemplo da Carla</th>
+<th>Exemplo da Carla</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>A1</td>
-<td>Planner Financeiro para Quem Ganha por Serviço</td>
+<td>Planner Financeiro para Quem Ganha por Serviço</td>
 <td>—</td>
 <td>Título</td>
 <td>—</td>
 </tr>
 <tr>
 <td>B3</td>
-<td>Seu nome</td>
+<td>Seu nome</td>
 <td>digitado</td>
 <td>Texto</td>
 <td>Carla</td>
 </tr>
 <tr>
 <td>B4</td>
-<td>Primeiro dia do ciclo</td>
+<td>Primeiro dia do ciclo</td>
 <td>digitado</td>
 <td>Data (validação: data válida)</td>
 <td>10/03/2027</td>
 </tr>
 <tr>
 <td>B5</td>
-<td>Último dia do ciclo</td>
+<td>Último dia do ciclo</td>
 <td><code>=DATAM(B4;1)-1</code></td>
 <td>Fórmula</td>
 <td>09/04/2027</td>
 </tr>
 <tr>
 <td>B6</td>
-<td>Caixa do mês fraco antes deste ciclo</td>
+<td>Caixa do mês fraco antes deste ciclo</td>
 <td>digitado</td>
 <td>Moeda</td>
-<td>R$ 600,00</td>
+<td>R$ 600,00</td>
 </tr>
 </tbody>
 </table></div>
-<p>Instrução na célula C4: "Todo novo ciclo, troque só esta data."</p>
+<p>Instrução na célula C4: "Todo novo ciclo, troque só esta data."</p>
 <h3>Aba Resumo</h3>
 <div class="tab"><table>
 <thead>
@@ -2403,84 +2437,84 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <tr>
 <td>B3</td>
 <td>Ciclo</td>
-<td><code>=TEXTO(Início!B4;"dd/mm")&amp;" a "&amp;TEXTO(Início!B5;"dd/mm")</code></td>
-<td>10/03 a 09/04</td>
+<td><code>=TEXTO(Início!B4;"dd/mm")&amp;" a "&amp;TEXTO(Início!B5;"dd/mm")</code></td>
+<td>10/03 a 09/04</td>
 </tr>
 <tr>
 <td>B4</td>
-<td>Recebido (já sem taxas)</td>
+<td>Recebido (já sem taxas)</td>
 <td><code>=SOMASES(Recebimentos!G:G;Recebimentos!E:E;"Recebido";Recebimentos!H:H;VERDADEIRO)</code></td>
-<td>R$ 1.256,00</td>
+<td>R$ 1.256,00</td>
 </tr>
 <tr>
 <td>B5</td>
-<td>Previsto a receber</td>
+<td>Previsto a receber</td>
 <td><code>=SOMASES(Recebimentos!G:G;Recebimentos!E:E;"Previsto";Recebimentos!H:H;VERDADEIRO)</code></td>
-<td>R$ 514,00</td>
+<td>R$ 514,00</td>
 </tr>
 <tr>
 <td>B6</td>
-<td>Despesas do trabalho pagas</td>
+<td>Despesas do trabalho pagas</td>
 <td><code>=Despesas!L11</code></td>
-<td>R$ 370,00</td>
+<td>R$ 370,00</td>
 </tr>
 <tr>
 <td>B7</td>
-<td>Despesas do trabalho a pagar</td>
+<td>Despesas do trabalho a pagar</td>
 <td><code>=Despesas!L12</code></td>
-<td>R$ 130,00</td>
+<td>R$ 130,00</td>
 </tr>
 <tr>
 <td>B8</td>
 <td>Retiradas feitas</td>
 <td><code>=Retirada!B9</code></td>
-<td>R$ 750,00</td>
+<td>R$ 750,00</td>
 </tr>
 <tr>
 <td>B9</td>
-<td>Dinheiro do trabalho disponível agora</td>
+<td>Dinheiro do trabalho disponível agora</td>
 <td><code>=B4-B6-B8</code></td>
-<td>R$ 136,00</td>
+<td>R$ 136,00</td>
 </tr>
 <tr>
 <td>B10</td>
-<td>Ainda posso tirar para a casa neste ciclo</td>
+<td>Ainda posso tirar para a casa neste ciclo</td>
 <td><code>=MÁXIMO(Retirada!B6-B8;0)</code></td>
-<td>R$ 750,00</td>
+<td>R$ 750,00</td>
 </tr>
 <tr>
 <td>B11</td>
-<td>Lucro previsto do ciclo</td>
+<td>Lucro previsto do ciclo</td>
 <td><code>=B4+B5-B6-B7</code></td>
-<td>R$ 1.270,00</td>
+<td>R$ 1.270,00</td>
 </tr>
 <tr>
 <td>B12</td>
-<td>Falta para a retirada (usar caixa do mês fraco)</td>
+<td>Falta para a retirada (usar caixa do mês fraco)</td>
 <td><code>=MÁXIMO(Retirada!B6-B11;0)</code></td>
-<td>R$ 230,00</td>
+<td>R$ 230,00</td>
 </tr>
 <tr>
 <td>B13</td>
-<td>Sobra para o caixa do mês fraco</td>
+<td>Sobra para o caixa do mês fraco</td>
 <td><code>=MÁXIMO(B11-Retirada!B6;0)</code></td>
-<td>R$ 0,00</td>
+<td>R$ 0,00</td>
 </tr>
 <tr>
 <td>B14</td>
-<td>Caixa do mês fraco depois deste ciclo</td>
+<td>Caixa do mês fraco depois deste ciclo</td>
 <td><code>=Início!B6-B12+B13</code></td>
-<td>R$ 370,00</td>
+<td>R$ 370,00</td>
 </tr>
 <tr>
 <td>B15</td>
 <td>Aviso</td>
-<td><code>=SE(B14&lt;Cenários!B15;"Caixa abaixo do mínimo sugerido";"Caixa dentro do mínimo sugerido")</code></td>
-<td>Caixa abaixo do mínimo sugerido</td>
+<td><code>=SE(B14&lt;Cenários!B15;"Caixa abaixo do mínimo sugerido";"Caixa dentro do mínimo sugerido")</code></td>
+<td>Caixa abaixo do mínimo sugerido</td>
 </tr>
 </tbody>
 </table></div>
-<p>Formatação condicional: B10 em destaque verde; B12 em laranja quando maior que zero; B15 em laranja quando o texto começar com "Caixa abaixo".</p></div>
+<p>Formatação condicional: B10 em destaque verde; B12 em laranja quando maior que zero; B15 em laranja quando o texto começar com "Caixa abaixo".</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">28</span></footer>
 </section>
 <section class="pagina tecnica">
@@ -2489,14 +2523,14 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Aba "Recebimentos"</h2>
   </header>
-  <div class="conteudo"><p>Linha 1 com cabeçalhos. Dados da linha 2 até a linha 300.</p>
+  <div class="conteudo"><p>Linha 1 com cabeçalhos. Dados da linha 2 até a linha 300.</p>
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Coluna</th>
 <th>Cabeçalho</th>
 <th>Conteúdo</th>
-<th>Validação ou fórmula (linha 2; copiar até a 300)</th>
+<th>Validação ou fórmula (linha 2; copiar até a 300)</th>
 </tr>
 </thead>
 <tbody>
@@ -2508,7 +2542,7 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </tr>
 <tr>
 <td>B</td>
-<td>Cliente ou serviço</td>
+<td>Cliente ou serviço</td>
 <td>digitado</td>
 <td>Texto livre</td>
 </tr>
@@ -2516,13 +2550,13 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 <td>C</td>
 <td>Valor cobrado</td>
 <td>digitado</td>
-<td>Validação: número maior que 0</td>
+<td>Validação: número maior que 0</td>
 </tr>
 <tr>
 <td>D</td>
-<td>Forma de pagamento</td>
+<td>Forma de pagamento</td>
 <td>digitado</td>
-<td>Lista: Pix, Dinheiro, Transferência, Cartão débito, Cartão crédito, App ou plataforma</td>
+<td>Lista: Pix, Dinheiro, Transferência, Cartão débito, Cartão crédito, App ou plataforma</td>
 </tr>
 <tr>
 <td>E</td>
@@ -2538,19 +2572,19 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </tr>
 <tr>
 <td>G</td>
-<td>Valor que fica</td>
+<td>Valor que fica</td>
 <td>fórmula</td>
 <td><code>=SE(A2="";"";C2*(1-F2))</code></td>
 </tr>
 <tr>
 <td>H</td>
-<td>No ciclo?</td>
+<td>No ciclo?</td>
 <td>fórmula</td>
 <td><code>=SE(A2="";"";E(A2&gt;=Início!$B$4;A2&lt;=Início!$B$5))</code></td>
 </tr>
 </tbody>
 </table></div>
-<h3>Conferência com o exemplo da Carla (linhas 2 a 15)</h3>
+<h3>Conferência com o exemplo da Carla (linhas 2 a 15)</h3>
 <div class="tab"><table>
 <thead>
 <tr>
@@ -2707,9 +2741,9 @@ Exemplo: R$ 150,00 com taxa de 4% → 150 × 96 ÷ 100 = R$ 144,00.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Soma de G com E = "Recebido": 70 + 144 + 200 + 40 + 98 + 200 + 70 + 144 + 200 + 90 = <strong>1.256,00</strong>.
-Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p>
-<p>Formatação condicional: linha inteira com fundo amarelo claro quando E = "Previsto"; texto cinza quando H = FALSO (lançamento fora do ciclo atual).</p></div>
+<p>Soma de G com E = "Recebido": 70 + 144 + 200 + 40 + 98 + 200 + 70 + 144 + 200 + 90 = <strong>1.256,00</strong>.</p>
+<p>Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p>
+<p>Formatação condicional: linha inteira com fundo amarelo claro quando E = "Previsto"; texto cinza quando H = FALSO (lançamento fora do ciclo atual).</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">29</span></footer>
 </section>
 <section class="pagina tecnica">
@@ -2718,14 +2752,16 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Aba "Despesas"</h2>
   </header>
-  <div class="conteudo"><p><strong>Lançamentos</strong> — linha 1 com cabeçalhos, dados da linha 2 até a linha 300.</p>
+  <div class="conteudo"><h3>Lançamentos</h3>
+<p class="nota">Linha 1 com cabeçalhos, dados da linha 2 até a linha 300.</p>
+
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Coluna</th>
 <th>Cabeçalho</th>
 <th>Conteúdo</th>
-<th>Validação ou fórmula (linha 2)</th>
+<th>Validação ou fórmula (linha 2)</th>
 </tr>
 </thead>
 <tbody>
@@ -2745,29 +2781,31 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <td>C</td>
 <td>Categoria</td>
 <td>digitado</td>
-<td>Lista: Material, Taxas e tarifas, Transporte, DAS e impostos, Equipamento, Divulgação, Outros</td>
+<td>Lista: Material, Taxas e tarifas, Transporte, DAS e impostos, Equipamento, Divulgação, Outros</td>
 </tr>
 <tr>
 <td>D</td>
 <td>Valor</td>
 <td>digitado</td>
-<td>Número maior que 0</td>
+<td>Número maior que 0</td>
 </tr>
 <tr>
 <td>E</td>
 <td>Situação</td>
 <td>digitado</td>
-<td>Lista: Paga, A pagar</td>
+<td>Lista: Paga, A pagar</td>
 </tr>
 <tr>
 <td>F</td>
-<td>No ciclo?</td>
+<td>No ciclo?</td>
 <td>fórmula</td>
 <td><code>=SE(A2="";"";E(A2&gt;=Início!$B$4;A2&lt;=Início!$B$5))</code></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Tabela de taxas por forma de pagamento</strong> (H2:I8; I3:I8 digitados pela cliente)</p>
+<h3>Tabela de taxas por forma de pagamento</h3>
+<p class="nota">H2:I8; I3:I8 digitados pela cliente.</p>
+
 <div class="tab"><table>
 <thead>
 <tr>
@@ -2779,7 +2817,7 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <tbody>
 <tr>
 <td>Linha 2</td>
-<td>Forma de pagamento</td>
+<td>Forma de pagamento</td>
 <td>Taxa (%)</td>
 </tr>
 <tr>
@@ -2809,13 +2847,15 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 </tr>
 <tr>
 <td>Linha 8</td>
-<td>App ou plataforma</td>
+<td>App ou plataforma</td>
 <td>0%</td>
 </tr>
 </tbody>
 </table></div>
-<p>Nota na célula H10: "Confira as taxas na sua maquininha e no seu aplicativo. Os valores mudam."</p>
-<p><strong>Painel por categoria</strong> (K2:L13)</p>
+<p>Nota na célula H10: "Confira as taxas na sua maquininha e no seu aplicativo. Os valores mudam."</p>
+<h3>Painel por categoria</h3>
+<p class="nota">K2:L13.</p>
+
 <div class="tab"><table>
 <thead>
 <tr>
@@ -2829,7 +2869,7 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <tr class="total">
 <td>Linha 2</td>
 <td>Categoria</td>
-<td>Total no ciclo</td>
+<td>Total no ciclo</td>
 <td>—</td>
 </tr>
 <tr>
@@ -2840,67 +2880,67 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 </tr>
 <tr>
 <td>L4</td>
-<td>Taxas e tarifas</td>
-<td>mesma fórmula, trocando K3 por K4</td>
+<td>Taxas e tarifas</td>
+<td>mesma fórmula, trocando K3 por K4</td>
 <td>0,00</td>
 </tr>
 <tr>
 <td>L5</td>
 <td>Transporte</td>
-<td>mesma fórmula com K5</td>
+<td>mesma fórmula com K5</td>
 <td>120,00</td>
 </tr>
 <tr>
 <td>L6</td>
-<td>DAS e impostos</td>
-<td>mesma fórmula com K6</td>
+<td>DAS e impostos</td>
+<td>mesma fórmula com K6</td>
 <td>80,00</td>
 </tr>
 <tr>
 <td>L7</td>
 <td>Equipamento</td>
-<td>mesma fórmula com K7</td>
+<td>mesma fórmula com K7</td>
 <td>0,00</td>
 </tr>
 <tr>
 <td>L8</td>
 <td>Divulgação</td>
-<td>mesma fórmula com K8</td>
+<td>mesma fórmula com K8</td>
 <td>30,00</td>
 </tr>
 <tr>
 <td>L9</td>
 <td>Outros</td>
-<td>mesma fórmula com K9</td>
+<td>mesma fórmula com K9</td>
 <td>0,00</td>
 </tr>
 <tr class="total">
 <td>L10</td>
-<td>Total de despesas</td>
+<td>Total de despesas</td>
 <td><code>=SOMA(L3:L9)</code></td>
 <td>500,00</td>
 </tr>
 <tr>
 <td>L11</td>
-<td>Já pagas</td>
+<td>Já pagas</td>
 <td><code>=SOMASES($D:$D;$E:$E;"Paga";$F:$F;VERDADEIRO)</code></td>
 <td>370,00</td>
 </tr>
 <tr>
 <td>L12</td>
-<td>A pagar</td>
-<td><code>=SOMASES($D:$D;$E:$E;"A pagar";$F:$F;VERDADEIRO)</code></td>
+<td>A pagar</td>
+<td><code>=SOMASES($D:$D;$E:$E;"A pagar";$F:$F;VERDADEIRO)</code></td>
 <td>130,00</td>
 </tr>
 <tr>
 <td>L13</td>
-<td>Taxas por venda (já descontadas)</td>
+<td>Taxas por venda (já descontadas)</td>
 <td><code>=SOMASES(Recebimentos!C:C;Recebimentos!H:H;VERDADEIRO)-SOMASES(Recebimentos!G:G;Recebimentos!H:H;VERDADEIRO)</code></td>
 <td>20,00</td>
 </tr>
 </tbody>
 </table></div>
-<p>Conferência: L3 = 120 + 60 + 90 = 270. L5 = 80 + 40 = 120. L11 = 120 + 60 + 80 + 80 + 30 = 370. L12 = 40 + 90 = 130. L10 = 370 + 130 = 500. L13 = 1.790 − 1.770 = 20.</p></div>
+<p>Conferência: L3 = 120 + 60 + 90 = 270. L5 = 80 + 40 = 120. L11 = 120 + 60 + 80 + 80 + 30 = 370. L12 = 40 + 90 = 130. L10 = 370 + 130 = 500. L13 = 1.790 − 1.770 = 20.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">30</span></footer>
 </section>
 <section class="pagina tecnica">
@@ -2922,13 +2962,13 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <tbody>
 <tr>
 <td>B3</td>
-<td>Lucro de mês fraco</td>
+<td>Lucro de mês fraco</td>
 <td><code>=Cenários!B10</code></td>
 <td>1.516,67</td>
 </tr>
 <tr>
 <td>B4</td>
-<td>Arredondar para baixo em</td>
+<td>Arredondar para baixo em</td>
 <td>digitado</td>
 <td>50</td>
 </tr>
@@ -2940,32 +2980,32 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 </tr>
 <tr>
 <td>B6</td>
-<td>Retirada mensal que eu decidi</td>
+<td>Retirada mensal que eu decidi</td>
 <td>digitado (sugestão: copiar B5)</td>
 <td>1.500,00</td>
 </tr>
 <tr>
 <td>B7</td>
-<td>Retirada por quinzena</td>
+<td>Retirada por quinzena</td>
 <td><code>=B6/2</code></td>
 <td>750,00</td>
 </tr>
 <tr>
 <td>B9</td>
-<td>Retiradas feitas no ciclo</td>
+<td>Retiradas feitas no ciclo</td>
 <td><code>=SOMASES(B12:B200;C12:C200;"Feita";D12:D200;VERDADEIRO)</code></td>
 <td>750,00</td>
 </tr>
 </tbody>
 </table></div>
-<p>Registro de retiradas a partir da linha 11 (cabeçalhos) e 12 (dados):</p>
+<p>Registro de retiradas a partir da linha 11 (cabeçalhos) e 12 (dados):</p>
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Coluna</th>
 <th>Cabeçalho</th>
 <th>Conteúdo</th>
-<th>Validação ou fórmula (linha 12)</th>
+<th>Validação ou fórmula (linha 12)</th>
 </tr>
 </thead>
 <tbody>
@@ -2979,7 +3019,7 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <td>B</td>
 <td>Valor</td>
 <td>digitado</td>
-<td>Número maior que 0</td>
+<td>Número maior que 0</td>
 </tr>
 <tr>
 <td>C</td>
@@ -2989,20 +3029,22 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 </tr>
 <tr>
 <td>D</td>
-<td>No ciclo?</td>
+<td>No ciclo?</td>
 <td>fórmula</td>
 <td><code>=SE(A12="";"";E(A12&gt;=Início!$B$4;A12&lt;=Início!$B$5))</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>Carla: linha 12 = 15/03/2027, 750,00, Feita, VERDADEIRO. Linha 13 = 30/03/2027, 750,00, Prevista, VERDADEIRO.</p>
-<p><strong>Aba Calendário</strong> — cabeçalhos na linha 1, semanas nas linhas 2 a 6, total na linha 7.</p>
+<p>Carla: linha 12 = 15/03/2027, 750,00, Feita, VERDADEIRO. Linha 13 = 30/03/2027, 750,00, Prevista, VERDADEIRO.</p>
+<h3>Aba Calendário</h3>
+<p class="nota">Cabeçalhos na linha 1, semanas nas linhas 2 a 6, total na linha 7.</p>
+
 <div class="tab"><table>
 <thead>
 <tr>
 <th>Coluna</th>
 <th>Cabeçalho</th>
-<th>Fórmula (linha 2; copiar até a 6)</th>
+<th>Fórmula (linha 2; copiar até a 6)</th>
 </tr>
 </thead>
 <tbody>
@@ -3029,7 +3071,7 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <tr class="previsto">
 <td>E</td>
 <td>Previsto</td>
-<td>igual a D, trocando "Recebido" por "Previsto"</td>
+<td>igual a D, trocando "Recebido" por "Previsto"</td>
 </tr>
 <tr>
 <td>F</td>
@@ -3043,14 +3085,14 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 </tr>
 <tr>
 <td>H</td>
-<td>Saldo da semana</td>
+<td>Saldo da semana</td>
 <td><code>=D2+E2-F2-G2</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>Linha 7: <code>=SOMA(D2:D6)</code> e equivalentes nas colunas E a H.</p>
-<p>Conferência da Carla: semana 1 (B2 = 10/03, C2 = 16/03): D = 454, E = 0, F = 180, G = 750, H = −476. Semana 5 (B6 = 07/04, C6 = 09/04): D = 0, E = 100, F = 0, G = 0, H = 100. Total H7 = −476 + 208 − 346 + 284 + 100 = −230, igual a Resumo!B12 com sinal trocado.</p>
-<p>Observação: ciclos de 28 a 31 dias sempre cabem em 5 linhas. Num ciclo de 28 dias, a linha 6 da semana 5 fica vazia (B6 = "").</p></div>
+<p>Linha 7: <code>=SOMA(D2:D6)</code> e equivalentes nas colunas E a H.</p>
+<p>Conferência da Carla: semana 1 (B2 = 10/03, C2 = 16/03): D = 454, E = 0, F = 180, G = 750, H = −476. Semana 5 (B6 = 07/04, C6 = 09/04): D = 0, E = 100, F = 0, G = 0, H = 100. Total H7 = −476 + 208 − 346 + 284 + 100 = −230, igual a Resumo!B12 com sinal trocado.</p>
+<p>Observação: ciclos de 28 a 31 dias sempre cabem em 5 linhas. Num ciclo de 28 dias, a linha 6 da semana 5 fica vazia (B6 = "").</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">31</span></footer>
 </section>
 <section class="pagina tecnica">
@@ -3059,7 +3101,7 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Aba "Cenários"</h2>
   </header>
-  <div class="conteudo"><p>Cabeçalhos na linha 2; histórico nas linhas 3 a 8.</p>
+  <div class="conteudo"><p>Cabeçalhos na linha 2; histórico nas linhas 3 a 8.</p>
 <div class="tab"><table>
 <thead>
 <tr>
@@ -3072,22 +3114,22 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <tr>
 <td>A</td>
 <td>Ciclo</td>
-<td>digitado (ex.: "10/09 a 09/10/2026")</td>
+<td>digitado (ex.: "10/09 a 09/10/2026")</td>
 </tr>
 <tr>
 <td>B</td>
-<td>Valor que ficou (entradas sem taxas)</td>
+<td>Valor que ficou (entradas sem taxas)</td>
 <td>digitado</td>
 </tr>
 <tr>
 <td>C</td>
-<td>Despesas do trabalho</td>
+<td>Despesas do trabalho</td>
 <td>digitado</td>
 </tr>
 <tr>
 <td>D</td>
-<td>Lucro do trabalho</td>
-<td><code>=SE(A3="";"";B3-C3)</code> (copiar até a linha 8)</td>
+<td>Lucro do trabalho</td>
+<td><code>=SE(A3="";"";B3-C3)</code> (copiar até a linha 8)</td>
 </tr>
 </tbody>
 </table></div>
@@ -3103,31 +3145,31 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 <tbody>
 <tr>
 <td>B10</td>
-<td>Lucro de mês fraco</td>
+<td>Lucro de mês fraco</td>
 <td><code>=SEERRO(MÉDIA(MENOR(D3:D8;1);MENOR(D3:D8;2);MENOR(D3:D8;3));MÍNIMO(D3:D8))</code></td>
 <td>1.516,67</td>
 </tr>
 <tr>
 <td>B11</td>
-<td>Lucro de mês forte</td>
+<td>Lucro de mês forte</td>
 <td><code>=SEERRO(MÉDIA(MAIOR(D3:D8;1);MAIOR(D3:D8;2);MAIOR(D3:D8;3));MÁXIMO(D3:D8))</code></td>
 <td>2.383,33</td>
 </tr>
 <tr>
 <td>B12</td>
-<td>Menor lucro do histórico</td>
+<td>Menor lucro do histórico</td>
 <td><code>=MÍNIMO(D3:D8)</code></td>
 <td>1.350,00</td>
 </tr>
 <tr>
 <td>B13</td>
-<td>No mês forte, separar para o caixa</td>
+<td>No mês forte, separar para o caixa</td>
 <td><code>=MÁXIMO(B11-Retirada!B6;0)</code></td>
 <td>883,33</td>
 </tr>
 <tr>
 <td>B14</td>
-<td>No pior mês, tirar do caixa</td>
+<td>No pior mês, tirar do caixa</td>
 <td><code>=MÁXIMO(Retirada!B6-B12;0)</code></td>
 <td>150,00</td>
 </tr>
@@ -3139,34 +3181,34 @@ Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p
 </tr>
 <tr>
 <td>B17</td>
-<td>Se nenhum previsto entrar: lucro do ciclo</td>
+<td>Se nenhum previsto entrar: lucro do ciclo</td>
 <td><code>=Resumo!B4-Resumo!B6-Resumo!B7</code></td>
 <td>756,00</td>
 </tr>
 <tr>
 <td>B18</td>
-<td>Se nenhum previsto entrar: falta para a retirada</td>
+<td>Se nenhum previsto entrar: falta para a retirada</td>
 <td><code>=MÁXIMO(Retirada!B6-B17;0)</code></td>
 <td>744,00</td>
 </tr>
 <tr>
 <td>B19</td>
-<td>Se todos os previstos entrarem: lucro do ciclo</td>
+<td>Se todos os previstos entrarem: lucro do ciclo</td>
 <td><code>=Resumo!B11</code></td>
 <td>1.270,00</td>
 </tr>
 <tr>
 <td>B20</td>
-<td>Se todos os previstos entrarem: falta para a retirada</td>
+<td>Se todos os previstos entrarem: falta para a retirada</td>
 <td><code>=MÁXIMO(Retirada!B6-B19;0)</code></td>
 <td>230,00</td>
 </tr>
 </tbody>
 </table></div>
-<p>Histórico da Carla (linhas 3 a 8): D3 = 1.900, D4 = 2.350, D5 = 2.900, D6 = 1.350, D7 = 1.500, D8 = 1.700.
-Conferência: MENOR 1, 2 e 3 = 1.350, 1.500, 1.700 → média 1.516,67. MAIOR 1, 2 e 3 = 2.900, 2.350, 1.900 → média 2.383,33.</p>
-<p><strong>Referência circular?</strong> Não há. Retirada!B3 lê Cenários!B10, que só lê o histórico (D3:D8). Cenários!B13 a B20 leem Retirada!B6, que é digitado.</p>
-<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Fim de ciclo (instrução na célula F2):</strong> copie o lucro do ciclo que fechou (Resumo!B11 ajustado ao que de fato entrou) para a próxima linha livre do histórico. Se já houver 6 ciclos, apague a linha 3 e suba as outras.</p></div></div>
+<p>Histórico da Carla (linhas 3 a 8): D3 = 1.900, D4 = 2.350, D5 = 2.900, D6 = 1.350, D7 = 1.500, D8 = 1.700.</p>
+<p>Conferência: MENOR 1, 2 e 3 = 1.350, 1.500, 1.700 → média 1.516,67. MAIOR 1, 2 e 3 = 2.900, 2.350, 1.900 → média 2.383,33.</p>
+<p><strong>Referência circular?</strong> Não há. Retirada!B3 lê Cenários!B10, que só lê o histórico (D3:D8). Cenários!B13 a B20 leem Retirada!B6, que é digitado.</p>
+<div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Fim de ciclo (instrução na célula F2):</strong> copie o lucro do ciclo que fechou (Resumo!B11 ajustado ao que de fato entrou) para a próxima linha livre do histórico. Se já houver 6 ciclos, apague a linha 3 e suba as outras.</p></div></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">32</span></footer>
 </section>
 <section class="pagina ficha">
@@ -3175,46 +3217,46 @@ Conferência: MENOR 1, 2 e 3 = 1.350, 1.500, 1.700 → média 1.516,67. MAIOR 1,
     
     <h2 class="placa-pag">Checklist de execução e revisão</h2>
   </header>
-  <div class="conteudo"><h3>No primeiro dia</h3>
+  <div class="conteudo"><h3>No primeiro dia</h3>
 <ul class="checks">
-<li class="check"><span class="quad"></span>Fiz a minha cópia da planilha (Bloco 0).</li>
-<li class="check"><span class="quad"></span>Digitei meu nome e o primeiro dia do meu ciclo na aba Início.</li>
-<li class="check"><span class="quad"></span>Conferi e digitei as taxas da minha maquininha e do meu aplicativo.</li>
-<li class="check"><span class="quad"></span>Digitei quanto tenho hoje separado como caixa do mês fraco (pode ser zero).</li>
+<li class="check"><span class="quad"></span>Fiz a minha cópia da planilha (Bloco 0).</li>
+<li class="check"><span class="quad"></span>Digitei meu nome e o primeiro dia do meu ciclo na aba Início.</li>
+<li class="check"><span class="quad"></span>Conferi e digitei as taxas da minha maquininha e do meu aplicativo.</li>
+<li class="check"><span class="quad"></span>Digitei quanto tenho hoje separado como caixa do mês fraco (pode ser zero).</li>
 </ul>
-<h3>Toda vez que receber</h3>
+<h3>Toda vez que receber</h3>
 <ul class="checks">
-<li class="check"><span class="quad"></span>Lancei o recebimento com data, valor, forma e situação.</li>
-<li class="check"><span class="quad"></span>Troquei de Previsto para Recebido o que entrou.</li>
+<li class="check"><span class="quad"></span>Lancei o recebimento com data, valor, forma e situação.</li>
+<li class="check"><span class="quad"></span>Troquei de Previsto para Recebido o que entrou.</li>
 </ul>
-<h3>Toda vez que gastar para trabalhar</h3>
+<h3>Toda vez que gastar para trabalhar</h3>
 <ul class="checks">
-<li class="check"><span class="quad"></span>Lancei a despesa com a categoria certa.</li>
-<li class="check"><span class="quad"></span>Não lancei de novo a taxa por venda da maquininha.</li>
+<li class="check"><span class="quad"></span>Lancei a despesa com a categoria certa.</li>
+<li class="check"><span class="quad"></span>Não lancei de novo a taxa por venda da maquininha.</li>
 </ul>
-<h3>Uma vez por semana</h3>
+<h3>Uma vez por semana</h3>
 <ul class="checks">
-<li class="check"><span class="quad"></span>Olhei o Calendário e a semana com saldo mais negativo.</li>
-<li class="check"><span class="quad"></span>Apaguei previstos que não vão mais acontecer.</li>
+<li class="check"><span class="quad"></span>Olhei o Calendário e a semana com saldo mais negativo.</li>
+<li class="check"><span class="quad"></span>Apaguei previstos que não vão mais acontecer.</li>
 </ul>
-<h3>No dia da retirada</h3>
+<h3>No dia da retirada</h3>
 <ul class="checks">
-<li class="check"><span class="quad"></span>Conferi no Resumo quanto ainda posso tirar para a casa.</li>
-<li class="check"><span class="quad"></span>Registrei a retirada como Feita.</li>
+<li class="check"><span class="quad"></span>Conferi no Resumo quanto ainda posso tirar para a casa.</li>
+<li class="check"><span class="quad"></span>Registrei a retirada como Feita.</li>
 </ul>
-<h3>No fim do ciclo</h3>
+<h3>No fim do ciclo</h3>
 <ul class="checks">
-<li class="check"><span class="quad"></span>Copiei o lucro do ciclo para o histórico na aba Cenários.</li>
-<li class="check"><span class="quad"></span>Refiz a retirada mensal (Bloco 3).</li>
-<li class="check"><span class="quad"></span>Vi quanto separar ou tirar do caixa (Bloco 5).</li>
-<li class="check"><span class="quad"></span>Atualizei o caixa do mês fraco na aba Início.</li>
-<li class="check"><span class="quad"></span>Troquei o primeiro dia do ciclo para o novo ciclo.</li>
+<li class="check"><span class="quad"></span>Copiei o lucro do ciclo para o histórico na aba Cenários.</li>
+<li class="check"><span class="quad"></span>Refiz a retirada mensal (Bloco 3).</li>
+<li class="check"><span class="quad"></span>Vi quanto separar ou tirar do caixa (Bloco 5).</li>
+<li class="check"><span class="quad"></span>Atualizei o caixa do mês fraco na aba Início.</li>
+<li class="check"><span class="quad"></span>Troquei o primeiro dia do ciclo para o novo ciclo.</li>
 </ul>
-<h3>Revisão rápida dos números</h3>
+<h3>Revisão rápida dos números</h3>
 <ul class="checks">
-<li class="check"><span class="quad"></span>O total Recebido bate com o que entrou do trabalho no extrato?</li>
-<li class="check"><span class="quad"></span>As despesas pagas batem com os comprovantes?</li>
-<li class="check"><span class="quad"></span>O valor do DAS é o da minha guia, e não um valor de exemplo?</li>
+<li class="check"><span class="quad"></span>O total Recebido bate com o que entrou do trabalho no extrato?</li>
+<li class="check"><span class="quad"></span>As despesas pagas batem com os comprovantes?</li>
+<li class="check"><span class="quad"></span>O valor do DAS é o da minha guia, e não um valor de exemplo?</li>
 </ul></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">33</span></footer>
 </section>
@@ -3224,17 +3266,17 @@ Conferência: MENOR 1, 2 e 3 = 1.350, 1.500, 1.700 → média 1.516,67. MAIOR 1,
     
     <h2 class="placa-pag">Próximo passo e cuidados</h2>
   </header>
-  <div class="conteudo"><h3>Seu próximo passo</h3>
-<p>Feche o primeiro ciclo completo usando o planner. Só depois de um ciclo inteiro você tem números seus, e não de exemplo. Depois de 3 ciclos, refaça a retirada com o histórico real.</p>
+  <div class="conteudo"><h3>Seu próximo passo</h3>
+<p>Feche o primeiro ciclo completo usando o planner. Só depois de um ciclo inteiro você tem números seus, e não de exemplo. Depois de 3 ciclos, refaça a retirada com o histórico real.</p>
 <h3>Cuidados específicos</h3>
 <ul>
-<li><strong>Valores de exemplo não são referência.</strong> Os números da Carla são fictícios. Taxas, preços e o valor do DAS mudam e dependem do seu caso.</li>
-<li><strong>DAS, impostos e regras do MEI:</strong> confira na sua guia e no portal oficial do MEI, ou com um contador. Este material não informa valores nem regras fiscais.</li>
-<li><strong>Taxas da maquininha e do aplicativo:</strong> confira no extrato ou no contrato da sua maquininha e do seu aplicativo. Elas mudam com plano, parcelamento e prazo de recebimento.</li>
-<li><strong>Caixa do mês fraco:</strong> é dinheiro separado para manter a retirada. Este material não indica onde aplicar, investir ou guardar.</li>
-<li><strong>Dívidas, empréstimos e crédito:</strong> este material não orienta sobre contratar crédito nem sobre como pagar dívidas. Se você tem dívidas, procure orientação qualificada.</li>
-<li><strong>Sem garantia de resultado:</strong> o planner mostra o que entra, o que sai e quanto é seguro tirar com base no seu histórico. Ele não garante sobra, economia nem fim de dívidas.</li>
-<li><strong>Seus dados:</strong> a planilha fica na sua conta Google. Não compartilhe o link de edição com outras pessoas.</li>
+<li><strong>Valores de exemplo não são referência.</strong> Os números da Carla são fictícios. Taxas, preços e o valor do DAS mudam e dependem do seu caso.</li>
+<li><strong>DAS, impostos e regras do MEI:</strong> confira na sua guia e no portal oficial do MEI, ou com um contador. Este material não informa valores nem regras fiscais.</li>
+<li><strong>Taxas da maquininha e do aplicativo:</strong> confira no extrato ou no contrato da sua maquininha e do seu aplicativo. Elas mudam com plano, parcelamento e prazo de recebimento.</li>
+<li><strong>Caixa do mês fraco:</strong> é dinheiro separado para manter a retirada. Este material não indica onde aplicar, investir ou guardar.</li>
+<li><strong>Dívidas, empréstimos e crédito:</strong> este material não orienta sobre contratar crédito nem sobre como pagar dívidas. Se você tem dívidas, procure orientação qualificada.</li>
+<li><strong>Sem garantia de resultado:</strong> o planner mostra o que entra, o que sai e quanto é seguro tirar com base no seu histórico. Ele não garante sobra, economia nem fim de dívidas.</li>
+<li><strong>Seus dados:</strong> a planilha fica na sua conta Google. Não compartilhe o link de edição com outras pessoas.</li>
 </ul>
 <p><img class="foto-final" src="img/sofa.jpg" alt=""></p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">34</span></footer>

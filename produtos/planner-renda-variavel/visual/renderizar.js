@@ -17,8 +17,8 @@ const fs = require('fs');
       const limite = () => pg.querySelector('footer').getBoundingClientRect().top - 2;
       const fim = () => pg.querySelector('.conteudo').getBoundingClientRect().bottom;
       let escala = parseFloat(getComputedStyle(pg).getPropertyValue('--escala')) || 1;
-      // páginas com sobra: aumenta a letra até preencher (máx. 1,3)
-      while (fim() < limite() - 40 && escala < 1.3) {
+      // páginas com sobra: aumenta um pouco a letra (máx. 1,1) para manter tamanhos parecidos
+      while (fim() < limite() - 40 && escala < 1.1) {
         escala += 0.02;
         pg.style.setProperty('--escala', escala.toFixed(2));
       }
