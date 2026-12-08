@@ -218,26 +218,34 @@ São hipóteses de mensagem escritas a partir das evidências. Precisam de teste
 
 ---
 
-## 11. Próximo passo que ela espera
+## 11. Próximo passo que ela espera depois de ver o vídeo
 
-O que ela quer que aconteça logo depois de decidir resolver o problema.
+O que ela faz e pergunta nos comentários logo depois de assistir. Mostra o que ela esperava que o vídeo já tivesse entregado.
 
-**Evidência**
-- **Começar hoje, com pouco.** "Vou iniciar hoje." / "Comecei hoje com 6 reais." / "Em dezembro volto pra contar." (YT)
-- **Receber na hora.** "Comprei, chegou no e-mail em menos de um minuto." O oposto, "comprei e não chegou", é a maior reclamação.
-- **Abrir e conseguir mexer.** "Não consigo editar", "pede acesso" e "fórmula dá erro" são o ponto em que ela desiste.
-- **Ver como se faz.** "Meu sonho é aprender a fazer esse tipo de planilha." / pedidos de tutorial / "comprei mas não sei usar".
-- **Saber onde cada coisa entra.** "Na parte do cartão coloco a parcela ou o total?" / "Doações entram em qual categoria?"
+**Evidência (comentários das duas pesquisas, na ordem em que costumam aparecer)**
 
-**Leitura: a sequência que ela espera**
-1. Receber o material em minutos, no celular.
-2. Abrir sem pedir permissão a ninguém.
-3. Ver um exemplo de alguém que ganha como ela (marcado como fictício).
-4. Lançar a primeira entrada no mesmo dia.
-5. Saber quanto separar daquela entrada.
-6. No fim da primeira semana, olhar o total e decidir o valor do "salário".
+| O que ela faz | Exemplos | Quantos |
+|---|---|---|
+| Declara que quer | "Eu quero." / "Quero essa planilha." | 51 textos com "quero" direto. A primeira pesquisa contou 131 comentários de intenção no Instagram e no TikTok |
+| Pergunta como comprar e onde está o link | "Me interessei, como faço para adquirir?" / "Eu quero, como faz pra comprar?" | 37 |
+| Pergunta o preço | "Qual o valor? Quero." | 9 |
+| Pergunta se serve para ela | "Consigo usar sem salário fixo?" / "Tem pra celular?" / "É gratuita?" | Ver seção 5 |
+| Pede para ver como funciona | "Como que faz essa planilha?" / "Meu sonho é aprender a fazer esse tipo de planilha." / pedidos de tutorial | Vários, sem contagem exata |
+| Procura o material que o vídeo citou | "Quero a planilha, se alguém puder indicar o vídeo certo." / "Como posso ter acesso ao ficheiro?" (YT) | Vários |
+| Anuncia que vai começar hoje | "Vou começar hoje mesmo." / "Comecei hoje com 6 reais." / "Em dezembro volto pra contar." (YT) | 5 |
 
-Se os passos 1 e 2 falham, ela desiste antes de ver qualquer valor no produto. Se o passo 4 demora, ela volta para o caderno.
+**Leitura: o que ela espera como próximo passo**
+1. **Um caminho curto até o produto.** Quer saber onde clicar sem precisar perguntar. Quando o link não está claro, a dúvida vira comentário, e muitos desses comentários ficam sem resposta.
+2. **O preço dito.** "Qual o valor?" aparece junto com "quero". Ela decide rápido, mas quer saber se cabe.
+3. **A confirmação de que é para ela.** Antes de clicar, quer ouvir que funciona para quem não tem salário fixo e que abre no celular.
+4. **Ver o produto em uso.** Quer olhar a tela, e não só ouvir falar dela.
+5. **Uma ação para fazer hoje.** O vídeo que a mobiliza termina com algo que ela pode começar no mesmo dia, mesmo que pequeno.
+
+**Depois do clique** (detalhado na seção 5): ela espera receber em minutos, abrir sem pedir acesso e lançar a primeira entrada no mesmo dia. É onde ela mais desiste.
+
+**Não verificado**
+- Quantas pessoas clicam sem comentar. A pesquisa só vê quem comenta.
+- Se ela prefere o link na bio, no comentário fixado ou no próprio anúncio.
 
 ---
 
