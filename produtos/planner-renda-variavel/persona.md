@@ -2,7 +2,7 @@
 
 Base: a pesquisa de voz do cliente de 08/12/2026, com cerca de 2.570 comentários, avaliações e reclamações. As fontes foram Instagram da Rafa Planilhas, TikTok, YouTube, Reddit, Google Play e Reclame Aqui. Do total, 104 textos falam de renda variável, trabalho autônomo, clientes, vendas diárias ou recebimento quinzenal. Essa é a fatia que o Planner atende.
 
-Também usa a segunda pesquisa, feita no YouTube só com canais pequenos e ordenada por popularidade: 315 comentários de 7 vídeos. Ela está em `pesquisa-youtube-canais-pequenos.md`, e o que veio dela está marcado com **(YT)**.
+Também usa a segunda pesquisa, feita no YouTube só com canais pequenos e ordenada por popularidade: 315 comentários de 7 vídeos. Ela está em `pesquisa-youtube-canais-pequenos.md`, e o que veio dela está marcado com **(YT)**. As seções 8 a 11 usam só essa pesquisa do YouTube.
 
 Como ler este documento:
 - **Evidência** é o que aparece nos comentários.
@@ -155,97 +155,109 @@ Ela trabalha muito, vê dinheiro passando pela mão quase todo dia e, no fim do 
 
 ---
 
+## 8 a 11. Fonte desta parte: só a pesquisa do YouTube
+
+As seções 8 a 11 usam **apenas** a pesquisa do YouTube em canais pequenos, de 08/12/2026, detalhada em `pesquisa-youtube-canais-pequenos.md`. Nenhum dado de Instagram, TikTok, Reddit, Google Play ou Reclame Aqui entra aqui.
+
+| Base | O que é | Para que serve aqui |
+|---|---|---|
+| 55 vídeos aprovados | Busca "finanças pessoais" por popularidade, canais com até 100 mil inscritos | Títulos (o que ela escuta) e tipos de canal (o que ela consome) |
+| 315 comentários de 7 vídeos | Os 7 de maior engajamento, um por canal, sem as respostas do próprio canal | Reação dela e próximo passo depois do vídeo |
+
+Desses 55 vídeos, alguns ficaram fora da leitura: 3 em inglês e os de canais de Portugal (Bitalk, Catarina Machado). Os de Portugal só valem para o mercado PT.
+
+---
+
 ## 8. Frases que ela mais escuta
 
-São as mensagens repetidas nos títulos dos vídeos coletados e nos comentários que respondem a eles. Servem para entender o que ela já ouviu, e não para repetir.
+São padrões dos títulos dos 55 vídeos de canais pequenos, mais a reação dela nos comentários.
 
-| O que ela escuta | De onde vem | O que ela pensa disso |
+| O que os vídeos dizem | Exemplos de título | A reação nos comentários |
 |---|---|---|
-| "Faça isso sempre que receber seu salário" | Títulos de vídeo da primeira pesquisa | Pressupõe um dia de salário, e ela não tem esse dia |
-| "Divida em 50/30/20" ou "70/30" | Vídeo da regra 70/30 (YT) | "Pra quem ganha esse valor, esse método não bate." (evidência) |
-| "Guarde primeiro, gaste depois" | Vídeo dos 3 celeiros (YT) e comentários | Concorda, mas pergunta "guardar como, se cada dia é um valor?" (leitura) |
-| "Não é sobre o valor, é sobre o hábito" / "comece com pouco" | Desafio de R$ 2 por dia e caixinhas (YT) | É a mensagem que mais a mobiliza: o comentário mais curtido da coleta é de quem começou com 5 reais (evidência) |
-| "Monte sua reserva de emergência" | Vários vídeos (YT) | Pouco objetiva para quem ainda não sabe quanto ganha no mês (leitura) |
-| "Mente milionária", "hábitos dos ricos" | Títulos e livros citados nos comentários (YT) | Parte se inspira, parte responde "só guarda quem tem" (evidência) |
-| "Quanto custa morar sozinha?" | TikTok e YouTube da primeira pesquisa | Ela compara os próprios gastos e se sente atrás (evidência) |
-| Anúncio de empréstimo e de "pix no cartão" no meio de vídeo de finanças | Comentário que ironiza isso (YT) | Desconfia de quem oferece dinheiro fácil (evidência) |
+| **Uma regra com nome e número** | "A Regra dos 90 Dias…", "A Regra dos R$ 50…", "A Regra dos 3 Celeiros de José…", "Receita 70/30", "8 regras minimalistas", "7 passos", "6 truques" | Parte adere ("eu decido hoje construir os 3 celeiros"). Na regra de porcentagem vem a rejeição: "só na alimentação foi mais de 50%", "pra quem ganha esse valor, esse método não bate" |
+| **Riqueza e mentalidade** | "…que te deixará rico", "Construir patrimônio em silêncio", "8 hábitos dos realmente ricos", "Por que a verdadeira riqueza parece entediante", "Disciplina mental" | "Essa mentalidade é para bem poucos." / "Só guarda quem tem." / "Trabalha mas não tem como guardar." |
+| **Começar do zero** | "Por onde começar?", "Como organizar a vida financeira do zero", "Como comecei a organizar meu dinheiro (sem saber nada)" | Ela diz que vai começar hoje (ver seção 11) |
+| **Comece com pouco, o hábito importa** | "Desafio dos R$ 2,00", "Regra dos R$ 50", "O poder dos pequenos hábitos" | É o que mais mobiliza: "comecei com 5 reais… já tenho 3 mil" (402 curtidas, o maior da coleta) / "não é sobre valor, é sobre hábito" |
+| **Ferramenta pronta** | "Planilha… baixe gratuitamente", "Excel gratuito", "Melhor planilha do Google Planilhas", "Melhor app de finanças", "Notion", "Controle no caderno", "Papel e caneta" | Pede o material e esbarra na dificuldade de usar: "como posso ter acesso ao ficheiro?", fórmula que dá "NA" |
+| **Ganhar pouco e estar apertada** | "Como sair das dívidas mesmo ganhando pouco", "Por que você ganha bem e vive apertado", "Funciona com qualquer salário" | "Me apertei em dívidas." / "Estou muito endividado." |
+| **Apelo direto** | "Eu te imploro, organiza teu dinheiro assim!" | — |
+
+**O que ela não escuta:** nenhum dos 55 títulos fala com quem ganha por dia, por cliente ou como autônoma. O mais próximo é "Como separar as finanças do negócio das finanças pessoais", de um canal com 98,5 mil inscritos. Mesmo assim, quem ganha por dia aparece nos comentários sem ser chamada: "sou empreendedor, ganho dinheiro todos os dias e não guardo nada" (103 curtidas) / "sou motorista de app, cada dia é uma renda".
 
 ---
 
 ## 9. Frases que a motivariam
 
-São hipóteses de mensagem escritas a partir das evidências. Precisam de teste antes de virar criativo. Nenhuma promete resultado ou copia um comentário.
+São rascunhos originais, montados só com o que a pesquisa do YouTube mostrou. Nenhum copia comentário ou título, e nenhum promete resultado. Precisam de teste antes de virar criativo.
 
-| Frase (rascunho original) | Por que deve funcionar | Evidência por trás |
-|---|---|---|
-| "Feito para quem recebe por cliente, por dia ou por quinzena." | Responde à pergunta que ela faz antes de tudo | "Consigo usar sem salário fixo?" |
-| "Você não tem um dia de salário. Mas pode ter um salário." | Vira a dor principal em desejo, sem prometer valor | Bloco "O salário que você se paga" e a dor "não sei quanto ganho" |
-| "Separe um pouco a cada entrada, não só no fim do mês." | Usa o hábito que ela já aprova e o adapta à renda diária | "Quem ganha todo dia, separe um valor todo dia" (YT) |
-| "O mês fraco já tem lugar no plano." | Nomeia o medo da autônoma | "Já dá medo, imagine sendo autônoma" |
-| "O que é do trabalho fica de um lado. O que é seu, do outro." | Fala da mistura entre o dinheiro do serviço e o da casa | Gasolina, material, reposição |
-| "Sem regra de porcentagem que não cabe no seu mês." | Diferencia do conteúdo que ela já descartou | Rejeição de 50/30/20 e 70/30 (YT) |
-| "Abre no celular. Pagamento único. Sem assinatura." | Tira as objeções de formato e de app. Só vale se a oferta for mesmo de pagamento único | Celular, "pagaria se fosse compra única" |
-| "Comece pelo que entrou hoje." | Começo pequeno, no tom de "comece com pouco" | Comentário mais curtido da coleta (YT) |
+| Frase (rascunho) | Evidência no YouTube |
+|---|---|
+| "Quem ganha todo dia também pode separar todo dia." | "Ganho dinheiro todos os dias e não guardo nada" (103 curtidas) / "quem ganha todo dia, separe um valor todo dia" |
+| "Comece pelo que entrou hoje, mesmo que seja pouco." | 5 reais que viraram 3 mil (402 curtidas) / moedas de 1 real (34) / "comecei hoje com 6 reais" |
+| "Uma caixinha para cada coisa, inclusive para o material do seu trabalho." | Caixinhas por objetivo (100 curtidas) / "caixinha de reposição, porque trabalho com papelaria" |
+| "Sem regra de porcentagem que não cabe no seu mês." | Rejeição de 70/30 e 50/30/20 por quem ganha pouco ou tem família |
+| "Olhe a semana no sábado e já prepare a próxima." | "Sempre olho aos sábados ou domingos… uma semana antes já faço uma prévia" (60 curtidas) |
+| "Anote como no caderno, com a soma já feita." | Caderno, caneta e envelopes / "montei uma planilha básica com entradas e gastos" |
+| "Aprenda a dividir o que entra, do jeito que entra." | "Dividir" é o verbo mais repetido. Atenção: a repetição vem de um vídeo que pede essa frase, então serve como palavra, e não como contagem |
 
-**Para evitar no tom:**
-- "Pare de ser desorganizada": é julgamento, e ela já se culpa.
-- "Fique rica", "liberdade financeira": promessa, e ela responde "só guarda quem tem".
-- Qualquer número de resultado ("sobre R$ X por mês").
+**Para evitar no tom**
+- "Riqueza", "ficar rica" e "patrimônio": os títulos estão saturados disso, e a resposta dela é "só guarda quem tem".
+- Regras de porcentagem como solução.
+- Números de resultado.
 
 ---
 
 ## 10. Canais e conteúdos que ela consome
 
-**Evidência das duas pesquisas**
+São os tipos de canal entre os 55 vídeos de canais pequenos, com até 100 mil inscritos. O número entre parênteses é a visualização do vídeo mais visto de cada tipo.
 
-| Onde | O que ela vê |
-|---|---|
-| TikTok | Tour de planilha financeira, "quanto custa morar sozinha", "você sobreviveria com esse salário?", fichário e envelopes de dinheiro |
-| Instagram | Reels de quem vende planilha (como a Rafa), com perguntas nos comentários |
-| YouTube, canais pequenos | Desafio de guardar pouco por dia, regras de divisão, podcasts de finanças com planilha grátis, "organização financeira pra quem ganha 1 salário mínimo" |
-| YouTube, conteúdo religioso de finanças | "Regra dos 3 celeiros de José", "dividir o que Deus coloca na minha mão". Um dos vídeos de maior engajamento da coleta (YT) |
-| Apps de banco que ela usa | Caixinhas do Nubank e cofrinho do PicPay, citados como ferramenta de separar dinheiro (YT) |
-| Papel | Caderno de finanças, envelopes, revisão no fim de semana (YT) |
+| Tipo | Canais da amostra | Formato |
+|---|---|---|
+| **Criadora falando direto, com rotina e passo a passo** | Gabi Teixeira (349 mil, "papel e caneta"), Raquel Zucchi Silveira, Ju Oliveira Finanças (caderno), Beatriz Albernaz (dívidas ganhando pouco), Cris Lopes (apps) | Fala direta, caderno, caixinhas, passo a passo |
+| **Regra e riqueza narradas** | Simplesmente Rico (1,1 milhão), Mentalidade que Transforma, Dinheiro Descomplicado, Dinheiro Inteligente, Evoluída Consciência | Voz narrando, regra com nome e número, livros (Napoleon Hill, Primo Pobre) |
+| **Religioso** | Sabedoria Financeira de Jesus (120 mil, segundo maior engajamento da amostra) | História bíblica como regra de dinheiro, pede uma declaração nos comentários |
+| **Planilha e app explicados** | Econo Misa ("planilha para celular"), FINANPRÁTICA, Divirta-se Organizando, Felipe Bernardo, Raphael Santos, Pedro Aleixes (Mobills), Raízes da Riqueza (Pierre), Gabriella Lorrine (Notion) | Tutorial com download grátis |
+| **Podcast e aula** | MaisQFinanças PodCast (maior engajamento da amostra), Fabi Carneiro (Café com Joia), Resultar, Allan Krasa | Episódios em série. Ela "maratona" e procura os episódios anteriores |
+| **Audiobook** | Biblioteca do audiobook ("A psicologia financeira"), FicoRico Audiobooks | Livro completo em áudio |
+
+**Ferramentas que ela cita nos comentários:** caixinhas do Nubank e do Inter, cofrinho do PicPay, caderno, envelopes, Excel e o app Minhas Economias.
 
 **Leitura**
-- Ela consome muito conteúdo de "começar" e pouco de "aprofundar". O formato que a prende é de alguém comum mostrando a própria rotina.
-- O conteúdo religioso é um canal real para parte desse público. Se for usado, que seja com respeito e sem imitar o discurso de um criador específico.
+- Os vídeos mais vistos de canal pequeno são de regra e riqueza narradas.
+- Os de maior engajamento são de rotina real, série de podcast e conteúdo religioso.
+- Para entender a lead, os segundos dizem mais: é onde ela comenta a própria vida.
 
 **Não verificado**
-- Quantas horas por dia ela passa em cada rede.
-- Se ela segue criadores de finanças voltados para autônomas. A pesquisa não encontrou nenhum com público grande.
-- O Reddit, embora tenha entrado na primeira pesquisa, parece um público mais masculino e assalariado. Não deve ser tomado como canal dela.
+- A busca mostra o público geral de "finanças pessoais", e não só autônomas. A presença de quem ganha por dia é deduzida dos comentários (empreendedor, motorista de app, papelaria, bico).
+- Quanto tempo ela passa no YouTube e se assiste pelo celular.
 
 ---
 
 ## 11. Próximo passo que ela espera depois de ver o vídeo
 
-O que ela faz e pergunta nos comentários logo depois de assistir. Mostra o que ela esperava que o vídeo já tivesse entregado.
+É o que ela faz nos comentários logo depois de assistir, nos 315 comentários dos 7 vídeos.
 
-**Evidência (comentários das duas pesquisas, na ordem em que costumam aparecer)**
+| O que ela faz depois do vídeo | Comentários | Em quantos vídeos | Exemplos |
+|---|---|---|---|
+| Repete a frase que o vídeo pediu | 28 | 1 | "Eu decido hoje construir os 3 celeiros." É uma isca do vídeo e não conta como reação espontânea |
+| Pede mais do mesmo criador | 12 | 2 | "Maratonando os episódios" / "Onde encontro os episódios 01 a 05?" / "Traz mais vídeos" |
+| Anuncia que começa hoje | 11 | 5 de 7 | "Vou começar hoje mesmo." / "Comecei hoje com 6 reais." / "A partir de hoje aplicarei essa regra" (empreendedor que ganha todo dia) |
+| Pergunta como funciona a ferramenta mostrada | 10 | 2 | "Como funciona essa caixinha?" / "É feito mensal?" / "Qual essa caixinha que só dá pra pegar depois de 1 ano?" / fórmula do Excel que não funciona |
+| Volta para contar ou cobra o resultado de outra pessoa | 5 | 2 | "Em dezembro vou dar o meu testemunho." / "Dezembro chegou, e aí?" / "1 ano depois, deu certo?" |
+| Pede o material citado | 4 | 2 | "Como posso ter acesso a esse ficheiro?" / "Quero a planilha, se alguém puder indicar o vídeo certo." |
 
-| O que ela faz | Exemplos | Quantos |
-|---|---|---|
-| Declara que quer | "Eu quero." / "Quero essa planilha." | 51 textos com "quero" direto. A primeira pesquisa contou 131 comentários de intenção no Instagram e no TikTok |
-| Pergunta como comprar e onde está o link | "Me interessei, como faço para adquirir?" / "Eu quero, como faz pra comprar?" | 37 |
-| Pergunta o preço | "Qual o valor? Quero." | 9 |
-| Pergunta se serve para ela | "Consigo usar sem salário fixo?" / "Tem pra celular?" / "É gratuita?" | Ver seção 5 |
-| Pede para ver como funciona | "Como que faz essa planilha?" / "Meu sonho é aprender a fazer esse tipo de planilha." / pedidos de tutorial | Vários, sem contagem exata |
-| Procura o material que o vídeo citou | "Quero a planilha, se alguém puder indicar o vídeo certo." / "Como posso ter acesso ao ficheiro?" (YT) | Vários |
-| Anuncia que vai começar hoje | "Vou começar hoje mesmo." / "Comecei hoje com 6 reais." / "Em dezembro volto pra contar." (YT) | 5 |
+Nenhum comentário pergunta preço. Os vídeos da amostra dão o material de graça ou não vendem nada no próprio vídeo.
 
-**Leitura: o que ela espera como próximo passo**
-1. **Um caminho curto até o produto.** Quer saber onde clicar sem precisar perguntar. Quando o link não está claro, a dúvida vira comentário, e muitos desses comentários ficam sem resposta.
-2. **O preço dito.** "Qual o valor?" aparece junto com "quero". Ela decide rápido, mas quer saber se cabe.
-3. **A confirmação de que é para ela.** Antes de clicar, quer ouvir que funciona para quem não tem salário fixo e que abre no celular.
-4. **Ver o produto em uso.** Quer olhar a tela, e não só ouvir falar dela.
-5. **Uma ação para fazer hoje.** O vídeo que a mobiliza termina com algo que ela pode começar no mesmo dia, mesmo que pequeno.
-
-**Depois do clique** (detalhado na seção 5): ela espera receber em minutos, abrir sem pedir acesso e lançar a primeira entrada no mesmo dia. É onde ela mais desiste.
+**Leitura: o próximo passo que ela espera**
+1. **Uma ação pequena para fazer no mesmo dia.** "Começar hoje" aparece em 5 dos 7 vídeos. O vídeo que funciona termina com algo que ela consegue fazer hoje, com pouco dinheiro.
+2. **Entender a ferramenta que viu.** Quando o vídeo cita caixinha ou planilha sem mostrar como funciona, a dúvida vai para os comentários.
+3. **Pegar o material sem esforço.** Ela procura o link ou o arquivo, e se perde quando ele está em outro vídeo ou atrás de cadastro.
+4. **Continuar com o mesmo criador.** Ela quer o próximo episódio. Conteúdo em série prende.
+5. **Ver se deu certo para alguém.** Ela cobra o resultado de quem prometeu começar ("dezembro chegou, e aí?"). Prova vinda de pessoa comum pesa.
 
 **Não verificado**
-- Quantas pessoas clicam sem comentar. A pesquisa só vê quem comenta.
-- Se ela prefere o link na bio, no comentário fixado ou no próprio anúncio.
+- Quantos clicam ou se inscrevem sem comentar.
+- Se o mesmo comportamento se repete em anúncio pago, já que a amostra é de vídeo orgânico.
 
 ---
 
