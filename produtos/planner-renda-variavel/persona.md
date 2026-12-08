@@ -2,6 +2,8 @@
 
 Base: a pesquisa de voz do cliente de 08/12/2026, com cerca de 2.570 comentários, avaliações e reclamações. As fontes foram Instagram da Rafa Planilhas, TikTok, YouTube, Reddit, Google Play e Reclame Aqui. Do total, 104 textos falam de renda variável, trabalho autônomo, clientes, vendas diárias ou recebimento quinzenal. Essa é a fatia que o Planner atende.
 
+Também usa a segunda pesquisa, feita no YouTube só com canais pequenos e ordenada por popularidade: 315 comentários de 7 vídeos. Ela está em `pesquisa-youtube-canais-pequenos.md`, e o que veio dela está marcado com **(YT)**.
+
 Como ler este documento:
 - **Evidência** é o que aparece nos comentários.
 - **Leitura** é uma inferência minha a partir deles.
@@ -55,6 +57,9 @@ Ela trabalha muito, vê dinheiro passando pela mão quase todo dia e, no fim do 
 - **Aperto real:** "Ganho 1.200 e não consigo ter dinheiro pra nada… nem pra comprar um shampoo."
 - **Mês que não fecha:** "Esse mês não vai me sobrar nada pra gastar com minhas coisinhas."
 - **Sem proteção:** um comentário sobre plano de saúde via MEI lembra que, para a autônoma, a saúde é um custo que ela mesma paga.
+- **Ganha todo dia e não guarda (YT):** "Sou empreendedor, ganho dinheiro todos os dias e não guardo nada." (103 curtidas) / "Renda instável, sou motorista de app, então cada dia é uma renda."
+- **Regra pronta que não cabe (YT):** "Só na alimentação foi mais de 50%." / "Pra quem ganha esse valor, esse método não bate." / "Só guarda quem tem."
+- **Ansiedade (YT):** "Transtorno de ansiedade generalizada por conta das finanças." / "Olho o extrato pelo menos 2 vezes ao dia."
 
 **Leitura**
 - A dor principal não é a falta de dinheiro. É não saber, porque o valor muda todo mês e nenhuma ferramenta parte desse fato.
@@ -70,6 +75,9 @@ Ela trabalha muito, vê dinheiro passando pela mão quase todo dia e, no fim do 
 - **Ver o total do mês:** "saber o valor total que vendi mês após mês… a soma no final de cada mês."
 - **Saber se consegue morar sozinha** com o que ganha.
 - **Guardar um pouco e gastar sem culpa:** "Guardo todo mês um pouquinho." / lazer "com peso na consciência."
+- **Separar por objetivo, em "caixinhas" (YT):** "Uso as caixinhas: reserva de emergência, viagem e IPVA." (100 curtidas) / "Caixinha de reposição, porque trabalho com papelaria personalizada."
+- **Separar um pouco a cada entrada (YT):** "Você que ganha dinheiro todos os dias, é bom sempre separar um valor todos os dias." / "Comecei com 5 reais… já tenho 3 mil." (402 curtidas)
+- **Revisar por semana, no papel (YT):** "Sempre olho aos sábados ou domingos… uma semana antes do mês novo já faço uma prévia." (60 curtidas)
 
 **Leitura**
 - O que ela quer comprar é previsibilidade: um valor de "salário" que ela mesma se paga, e uma regra para os meses fracos e fortes.
@@ -89,10 +97,11 @@ Ela trabalha muito, vê dinheiro passando pela mão quase todo dia e, no fim do 
 | "Tem de graça por aí" | Criadores do YouTube dão planilha grátis, e há quem use o modelo padrão do Google Planilhas | Evidência |
 | "Não quero assinatura" | "Eu até pagaria se fosse uma compra única." / "Não quero ficar pagando aplicativo para sempre." | Evidência |
 | "Serve para o pessoal e para o negócio?" | "Consigo usar pra pessoal e pro meu negócio?" | Evidência |
-| "Prefiro o caderno" | "Não consigo sair do caderno, tenho necessidade de escrever." | Evidência |
+| "Prefiro o caderno" | "Não consigo sair do caderno, tenho necessidade de escrever." / revisão semanal no caderno (YT) | Evidência |
+| "Isso não é para a minha realidade" | Ela descarta logo qualquer método de porcentagem fixa (70/30, 50/30/20) (YT) | Evidência |
 
 ### Depois de comprar (o que derruba a confiança)
-- **Acesso:** a reclamação mais repetida entre compradoras da Rafa, com cerca de 20 comentários. "Comprei e não chegou", "não consigo editar", "fiz a cópia mas ainda pede acesso", "comprei mas não sei usar".
+- **Acesso:** a reclamação mais repetida entre compradoras da Rafa, com cerca de 20 comentários. Na pesquisa do YouTube, o mesmo aparece com planilha gratuita: fórmula que dá erro, link 404, "como tenho acesso ao ficheiro?". Isso foi no canal de Portugal (YT). "Comprei e não chegou", "não consigo editar", "fiz a cópia mas ainda pede acesso", "comprei mas não sei usar".
 - **Sinal positivo de entrega rápida:** "Comprei, chegou no e-mail em menos de um minuto."
 
 ### Por que largou os apps
@@ -132,8 +141,12 @@ Ela trabalha muito, vê dinheiro passando pela mão quase todo dia e, no fim do 
 - celular
 - "sem salário fixo"
 - autônoma
+- caixinha (YT)
+- separar (YT)
+- dividir (YT)
 
 **Evitar:**
+- Regra de porcentagem fixa como solução (50/30/20, 70/30). Quem ganha pouco descarta logo (YT).
 - "fluxo de caixa", "pró-labore", "DRE" e "receita bruta". Se aparecerem, explique na hora.
 - Promessa de resultado ("vai sobrar dinheiro", "saia das dívidas").
 - Números inventados de alunas ou de economia.
