@@ -155,7 +155,93 @@ Ela trabalha muito, vê dinheiro passando pela mão quase todo dia e, no fim do 
 
 ---
 
-## 8. Como o Planner conversa com cada ponto
+## 8. Frases que ela mais escuta
+
+São as mensagens repetidas nos títulos dos vídeos coletados e nos comentários que respondem a eles. Servem para entender o que ela já ouviu, e não para repetir.
+
+| O que ela escuta | De onde vem | O que ela pensa disso |
+|---|---|---|
+| "Faça isso sempre que receber seu salário" | Títulos de vídeo da primeira pesquisa | Pressupõe um dia de salário, e ela não tem esse dia |
+| "Divida em 50/30/20" ou "70/30" | Vídeo da regra 70/30 (YT) | "Pra quem ganha esse valor, esse método não bate." (evidência) |
+| "Guarde primeiro, gaste depois" | Vídeo dos 3 celeiros (YT) e comentários | Concorda, mas pergunta "guardar como, se cada dia é um valor?" (leitura) |
+| "Não é sobre o valor, é sobre o hábito" / "comece com pouco" | Desafio de R$ 2 por dia e caixinhas (YT) | É a mensagem que mais a mobiliza: o comentário mais curtido da coleta é de quem começou com 5 reais (evidência) |
+| "Monte sua reserva de emergência" | Vários vídeos (YT) | Pouco objetiva para quem ainda não sabe quanto ganha no mês (leitura) |
+| "Mente milionária", "hábitos dos ricos" | Títulos e livros citados nos comentários (YT) | Parte se inspira, parte responde "só guarda quem tem" (evidência) |
+| "Quanto custa morar sozinha?" | TikTok e YouTube da primeira pesquisa | Ela compara os próprios gastos e se sente atrás (evidência) |
+| Anúncio de empréstimo e de "pix no cartão" no meio de vídeo de finanças | Comentário que ironiza isso (YT) | Desconfia de quem oferece dinheiro fácil (evidência) |
+
+---
+
+## 9. Frases que a motivariam
+
+São hipóteses de mensagem escritas a partir das evidências. Precisam de teste antes de virar criativo. Nenhuma promete resultado ou copia um comentário.
+
+| Frase (rascunho original) | Por que deve funcionar | Evidência por trás |
+|---|---|---|
+| "Feito para quem recebe por cliente, por dia ou por quinzena." | Responde à pergunta que ela faz antes de tudo | "Consigo usar sem salário fixo?" |
+| "Você não tem um dia de salário. Mas pode ter um salário." | Vira a dor principal em desejo, sem prometer valor | Bloco "O salário que você se paga" e a dor "não sei quanto ganho" |
+| "Separe um pouco a cada entrada, não só no fim do mês." | Usa o hábito que ela já aprova e o adapta à renda diária | "Quem ganha todo dia, separe um valor todo dia" (YT) |
+| "O mês fraco já tem lugar no plano." | Nomeia o medo da autônoma | "Já dá medo, imagine sendo autônoma" |
+| "O que é do trabalho fica de um lado. O que é seu, do outro." | Fala da mistura entre o dinheiro do serviço e o da casa | Gasolina, material, reposição |
+| "Sem regra de porcentagem que não cabe no seu mês." | Diferencia do conteúdo que ela já descartou | Rejeição de 50/30/20 e 70/30 (YT) |
+| "Abre no celular. Pagamento único. Sem assinatura." | Tira as objeções de formato e de app. Só vale se a oferta for mesmo de pagamento único | Celular, "pagaria se fosse compra única" |
+| "Comece pelo que entrou hoje." | Começo pequeno, no tom de "comece com pouco" | Comentário mais curtido da coleta (YT) |
+
+**Para evitar no tom:**
+- "Pare de ser desorganizada": é julgamento, e ela já se culpa.
+- "Fique rica", "liberdade financeira": promessa, e ela responde "só guarda quem tem".
+- Qualquer número de resultado ("sobre R$ X por mês").
+
+---
+
+## 10. Canais e conteúdos que ela consome
+
+**Evidência das duas pesquisas**
+
+| Onde | O que ela vê |
+|---|---|
+| TikTok | Tour de planilha financeira, "quanto custa morar sozinha", "você sobreviveria com esse salário?", fichário e envelopes de dinheiro |
+| Instagram | Reels de quem vende planilha (como a Rafa), com perguntas nos comentários |
+| YouTube, canais pequenos | Desafio de guardar pouco por dia, regras de divisão, podcasts de finanças com planilha grátis, "organização financeira pra quem ganha 1 salário mínimo" |
+| YouTube, conteúdo religioso de finanças | "Regra dos 3 celeiros de José", "dividir o que Deus coloca na minha mão". Um dos vídeos de maior engajamento da coleta (YT) |
+| Apps de banco que ela usa | Caixinhas do Nubank e cofrinho do PicPay, citados como ferramenta de separar dinheiro (YT) |
+| Papel | Caderno de finanças, envelopes, revisão no fim de semana (YT) |
+
+**Leitura**
+- Ela consome muito conteúdo de "começar" e pouco de "aprofundar". O formato que a prende é de alguém comum mostrando a própria rotina.
+- O conteúdo religioso é um canal real para parte desse público. Se for usado, que seja com respeito e sem imitar o discurso de um criador específico.
+
+**Não verificado**
+- Quantas horas por dia ela passa em cada rede.
+- Se ela segue criadores de finanças voltados para autônomas. A pesquisa não encontrou nenhum com público grande.
+- O Reddit, embora tenha entrado na primeira pesquisa, parece um público mais masculino e assalariado. Não deve ser tomado como canal dela.
+
+---
+
+## 11. Próximo passo que ela espera
+
+O que ela quer que aconteça logo depois de decidir resolver o problema.
+
+**Evidência**
+- **Começar hoje, com pouco.** "Vou iniciar hoje." / "Comecei hoje com 6 reais." / "Em dezembro volto pra contar." (YT)
+- **Receber na hora.** "Comprei, chegou no e-mail em menos de um minuto." O oposto, "comprei e não chegou", é a maior reclamação.
+- **Abrir e conseguir mexer.** "Não consigo editar", "pede acesso" e "fórmula dá erro" são o ponto em que ela desiste.
+- **Ver como se faz.** "Meu sonho é aprender a fazer esse tipo de planilha." / pedidos de tutorial / "comprei mas não sei usar".
+- **Saber onde cada coisa entra.** "Na parte do cartão coloco a parcela ou o total?" / "Doações entram em qual categoria?"
+
+**Leitura: a sequência que ela espera**
+1. Receber o material em minutos, no celular.
+2. Abrir sem pedir permissão a ninguém.
+3. Ver um exemplo de alguém que ganha como ela (marcado como fictício).
+4. Lançar a primeira entrada no mesmo dia.
+5. Saber quanto separar daquela entrada.
+6. No fim da primeira semana, olhar o total e decidir o valor do "salário".
+
+Se os passos 1 e 2 falham, ela desiste antes de ver qualquer valor no produto. Se o passo 4 demora, ela volta para o caderno.
+
+---
+
+## 12. Como o Planner conversa com cada ponto
 
 | Ponto da persona | Parte do Planner |
 |---|---|
@@ -172,6 +258,6 @@ Ela trabalha muito, vê dinheiro passando pela mão quase todo dia e, no fim do 
 
 ---
 
-## 9. Frase-resumo (para orientar, não para anúncio)
+## 13. Frase-resumo (para orientar, não para anúncio)
 
 Carla (personagem fictícia) ganha por serviço, recebe todo dia e não sabe quanto ganha no mês. Ela quer um jeito simples, no celular e sem assinatura, de separar o que é do trabalho, se pagar um valor fixo e atravessar o mês fraco. Antes de comprar, a dúvida dela é se aquilo serve para quem não tem salário. Depois de comprar, o medo é não conseguir abrir.
