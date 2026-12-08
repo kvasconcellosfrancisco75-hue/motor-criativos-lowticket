@@ -262,40 +262,10 @@ footer .num:empty { display: none; }
 .cartao .cartao-t { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 12pt; color: var(--verde-esc); margin-bottom: 1mm; }
 .tecnica .conteudo h3 { margin-top: 2.5mm; margin-bottom: 1.5mm; font-size: 10.5pt; }
 .tecnica .tab { margin-bottom: 2.5mm; }
-
-/* ---------- figuras (adesivos) ---------- */
-.pagina > .adesivo, .pagina > .adesivo-fundo, .abertura .adesivo {
-  position: absolute; z-index: 5; height: auto; pointer-events: none;
-  filter: drop-shadow(0 .8mm 1.2mm rgba(0,0,0,.18));
-}
-.pagina > .adesivo.dir { top: 6mm; right: 9mm; }
-.pagina > .adesivo.esq { top: 7mm; left: 11mm; }
-.abertura { position: relative; overflow: visible; }
-.abertura img:not(.adesivo) { border-radius: 5mm 0 0 5mm; }
-.abertura-txt { border-radius: 0 5mm 5mm 0; padding-right: 26mm; }
-.abertura .adesivo.faixa { right: -3mm; top: -5mm; }
-.pagina > .adesivo-fundo { display: none; right: 16mm; bottom: 20mm; }
-.pagina > .adesivo-fundo.mostrar { display: block; }
-/* capa */
-.capa .capa-saco { top: 4mm; right: 2mm; width: 34mm; transform: rotate(10deg); }
-.capa .capa-calc { top: 92mm; left: 3mm; width: 22mm; transform: rotate(-12deg); }
-.capa .capa-moedas { top: 222mm; left: 2mm; width: 40mm; transform: rotate(-6deg); }
-.capa .capa-porco { top: 222mm; right: 4mm; width: 40mm; transform: rotate(6deg); }
-.capa .capa-est1 { top: 74mm; right: 14mm; width: 11mm; transform: rotate(14deg); }
-.capa .capa-est2 { top: 46mm; left: 8mm; width: 10mm; transform: rotate(-10deg); }
-
-.trabalho-casa { display: flex; align-items: flex-end; justify-content: center; gap: 4mm; margin-top: 8mm; }
-.trabalho-casa figure { margin: 0; text-align: center; }
-.trabalho-casa img { height: 44mm; width: auto; filter: drop-shadow(0 1mm 1.5mm rgba(0,0,0,.18)); }
-.trabalho-casa figcaption { font-family: "Caveat Brush", cursive; font-size: 15pt; color: var(--madeira); margin-top: 1mm; }
-.trabalho-casa .seta { width: 46mm; text-align: center; margin-bottom: 18mm; }
-.trabalho-casa .seta span { font-family: "Caveat Brush", cursive; font-size: 14pt; color: var(--verde-esc); }
-.trabalho-casa .seta svg { width: 100%; fill: none; stroke: var(--verde); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 </style></head>
 <body>
 <section class="pagina complemento">
   
-  <img class="adesivo dir" src="img/adesivos/maco-notas.png" alt="" style="width:28mm;transform:rotate(8deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Complemento opcional 1</span>
     <h2 class="placa-pag">Controle de Serviços a Receber</h2>
@@ -308,12 +278,10 @@ footer .num:empty { display: none; }
 <li>Modelo de mensagem educada de lembrete de pagamento, em três versões (no vencimento, 7 dias depois, 15 dias depois).</li>
 <li>Instrução de como levar o valor para o Registro de recebimentos quando o pagamento entrar.</li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/moedas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num"></span></footer>
 </section>
 <section class="pagina complemento">
   
-  <img class="adesivo dir" src="img/adesivos/nota.png" alt="" style="width:26mm;transform:rotate(-6deg)"><img class="adesivo esq" src="img/adesivos/calculadora.png" alt="" style="width:20mm;transform:rotate(-8deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Complemento opcional 2</span>
     <h2 class="placa-pag">Cartão e Parcelas sem Susto</h2>
@@ -326,12 +294,10 @@ footer .num:empty { display: none; }
 <li>Instrução para separar compras do trabalho e compras da casa no mesmo cartão.</li>
 <li>Aviso: o material não orienta sobre crédito, parcelamento de fatura ou quitação de dívidas.</li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/coracao.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num"></span></footer>
 </section>
 <section class="pagina ficha complemento">
   
-  <img class="adesivo dir" src="img/adesivos/saco.png" alt="" style="width:24mm;transform:rotate(8deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Complemento opcional 3</span>
     <h2 class="placa-pag">Checklist de Custos Invisíveis do Autônomo</h2>
@@ -343,6 +309,5 @@ footer .num:empty { display: none; }
 <li>Campo para estimar o valor por mês de cada custo marcado.</li>
 <li>Instrução para levar os custos encontrados para o Painel de despesas profissionais.</li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/calculadora.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num"></span></footer>
 </section></body></html>

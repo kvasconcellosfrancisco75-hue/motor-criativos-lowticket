@@ -262,35 +262,6 @@ footer .num:empty { display: none; }
 .cartao .cartao-t { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 12pt; color: var(--verde-esc); margin-bottom: 1mm; }
 .tecnica .conteudo h3 { margin-top: 2.5mm; margin-bottom: 1.5mm; font-size: 10.5pt; }
 .tecnica .tab { margin-bottom: 2.5mm; }
-
-/* ---------- figuras (adesivos) ---------- */
-.pagina > .adesivo, .pagina > .adesivo-fundo, .abertura .adesivo {
-  position: absolute; z-index: 5; height: auto; pointer-events: none;
-  filter: drop-shadow(0 .8mm 1.2mm rgba(0,0,0,.18));
-}
-.pagina > .adesivo.dir { top: 6mm; right: 9mm; }
-.pagina > .adesivo.esq { top: 7mm; left: 11mm; }
-.abertura { position: relative; overflow: visible; }
-.abertura img:not(.adesivo) { border-radius: 5mm 0 0 5mm; }
-.abertura-txt { border-radius: 0 5mm 5mm 0; padding-right: 26mm; }
-.abertura .adesivo.faixa { right: -3mm; top: -5mm; }
-.pagina > .adesivo-fundo { display: none; right: 16mm; bottom: 20mm; }
-.pagina > .adesivo-fundo.mostrar { display: block; }
-/* capa */
-.capa .capa-saco { top: 4mm; right: 2mm; width: 34mm; transform: rotate(10deg); }
-.capa .capa-calc { top: 92mm; left: 3mm; width: 22mm; transform: rotate(-12deg); }
-.capa .capa-moedas { top: 222mm; left: 2mm; width: 40mm; transform: rotate(-6deg); }
-.capa .capa-porco { top: 222mm; right: 4mm; width: 40mm; transform: rotate(6deg); }
-.capa .capa-est1 { top: 74mm; right: 14mm; width: 11mm; transform: rotate(14deg); }
-.capa .capa-est2 { top: 46mm; left: 8mm; width: 10mm; transform: rotate(-10deg); }
-
-.trabalho-casa { display: flex; align-items: flex-end; justify-content: center; gap: 4mm; margin-top: 8mm; }
-.trabalho-casa figure { margin: 0; text-align: center; }
-.trabalho-casa img { height: 44mm; width: auto; filter: drop-shadow(0 1mm 1.5mm rgba(0,0,0,.18)); }
-.trabalho-casa figcaption { font-family: "Caveat Brush", cursive; font-size: 15pt; color: var(--madeira); margin-top: 1mm; }
-.trabalho-casa .seta { width: 46mm; text-align: center; margin-bottom: 18mm; }
-.trabalho-casa .seta span { font-family: "Caveat Brush", cursive; font-size: 14pt; color: var(--verde-esc); }
-.trabalho-casa .seta svg { width: 100%; fill: none; stroke: var(--verde); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 </style></head>
 <body>
 <section class="pagina capa">
@@ -311,12 +282,6 @@ footer .num:empty { display: none; }
     </div>
   </div>
   <div class="selo">Planner digital<br><b>+ planilha</b></div>
-  <img class="adesivo capa-saco" src="img/adesivos/saco.png" alt="">
-  <img class="adesivo capa-moedas" src="img/adesivos/pilha-moedas.png" alt="">
-  <img class="adesivo capa-porco" src="img/adesivos/porquinho.png" alt="">
-  <img class="adesivo capa-est1" src="img/adesivos/estrela.png" alt="">
-  <img class="adesivo capa-est2" src="img/adesivos/estrela2.png" alt="">
-  <img class="adesivo capa-calc" src="img/adesivos/calculadora.png" alt="">
   <div class="faixa-beneficios">
     <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="8" height="10" rx="1.5"/><rect x="14" y="8" width="8" height="10" rx="1.5"/><path d="M10 13h4M12 11l2 2-2 2"/></svg></span>Separe trabalho<br>e casa</div>
     <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="15" r="2.5"/></svg></span>Defina sua<br>retirada</div>
@@ -327,7 +292,6 @@ footer .num:empty { display: none; }
 
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/notas-voando.png" alt="" style="width:24mm;transform:rotate(8deg)">
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Como usar este material</h2>
@@ -356,11 +320,9 @@ footer .num:empty { display: none; }
 <li>Não garante que vai sobrar dinheiro. Ele mostra o que entra, o que sai e quanto é seguro tirar para a casa.</li>
 <li>Não substitui contador. Valores de DAS, impostos e taxas mudam: confira sempre na sua guia, no seu banco e na sua maquininha.</li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/saco.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">2</span></footer>
 </section>
 <section class="pagina">
-  
   
   <header class="titulo-pag">
     
@@ -375,18 +337,11 @@ footer .num:empty { display: none; }
 <div class="cartao"><span class="cartao-n">3</span><div><p class="cartao-t">Começa o mês no dia que você escolher.</p><p>Se o seu dinheiro começa a entrar no dia 10, o seu mês começa no dia 10. Cada recebimento é uma linha: diária, cliente, quinzena ou repasse de aplicativo.</p></div></div>
 
 <h3>O arquivo é seu.</h3>
-<p>A planilha fica na sua conta Google. Não tem assinatura, não tem mensalidade e não depende de aplicativo. Se você parar de usar por um tempo, os dados continuam lá.</p>
-<div class="trabalho-casa">
-  <figure><img src="img/adesivos/maleta.png" alt=""><figcaption>Dinheiro do trabalho</figcaption></figure>
-  <div class="seta"><span>retirada fixa</span><svg viewBox="0 0 120 30"><path d="M4 18 C40 2, 80 2, 112 16"/><path d="M100 6 L113 16 L99 24"/></svg></div>
-  <figure><img src="img/adesivos/casa.png" alt=""><figcaption>Dinheiro da casa</figcaption></figure>
-</div></div>
-  
+<p>A planilha fica na sua conta Google. Não tem assinatura, não tem mensalidade e não depende de aplicativo. Se você parar de usar por um tempo, os dados continuam lá.</p></div>
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">3</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo esq" src="img/adesivos/estrela.png" alt="" style="width:13mm;transform:rotate(-10deg)"><img class="adesivo dir" src="img/adesivos/estrela2.png" alt="" style="width:11mm;transform:rotate(12deg)">
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Sumário (ordem de uso)</h2>
@@ -464,12 +419,10 @@ footer .num:empty { display: none; }
 <li>Uma vez por semana: olhar o Bloco 4.</li>
 <li>No fim do ciclo: Blocos 3 e 5.</li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/moedas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">4</span></footer>
 </section>
 <section class="pagina com-abertura">
-  <div class="abertura"><img class="adesivo faixa" src="img/adesivos/caneta.png" alt="" style="width:30mm;transform:rotate(9deg)"><img src="img/celular.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 0</span><span class="abertura-nome">Primeiro acesso</span><span class="abertura-frase">Comece pelo acesso</span></div></div>
-  
+  <div class="abertura"><img src="img/celular.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 0</span><span class="abertura-nome">Primeiro acesso</span><span class="abertura-frase">Comece pelo acesso</span></div></div>
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Primeiro acesso pelo celular</h2>
@@ -486,12 +439,10 @@ footer .num:empty { display: none; }
 <li>Teste: toque na aba <strong>Início</strong>, toque na célula do seu nome e digite. Se o texto aparecer, está tudo certo.</li>
 </ol>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Dica:</strong> renomeie o arquivo para "Meu planner" para achar fácil. No aplicativo, toque nos três pontinhos e depois em <strong>Renomear</strong>.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/grafico.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">5</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/estrela.png" alt="" style="width:12mm;transform:rotate(10deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 0</span>
     <h2 class="placa-pag">Primeiro acesso pelo computador</h2>
@@ -507,12 +458,10 @@ footer .num:empty { display: none; }
 </ol>
 <h3>Onde a planilha fica guardada?</h3>
 <p>No seu Google Drive (drive.google.com), na pasta <strong>Meu Drive</strong>. Ela aparece também no aplicativo Planilhas Google do celular, porque é a mesma conta.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/coracao.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">6</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/moeda-grande.png" alt="" style="width:20mm;transform:rotate(10deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 0</span>
     <h2 class="placa-pag">Se aparecer "Solicitar acesso" ou algo não funcionar</h2>
@@ -567,12 +516,10 @@ footer .num:empty { display: none; }
 <li class="check"><span class="quad"></span>Abri a planilha no celular e no computador (ou só no que eu vou usar).</li>
 <li class="check"><span class="quad"></span>Renomeei o arquivo para um nome fácil de achar.</li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/pilha-notas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">7</span></footer>
 </section>
 <section class="pagina com-abertura">
-  <div class="abertura"><img class="adesivo faixa" src="img/adesivos/pilha-notas.png" alt="" style="width:30mm;transform:rotate(9deg)"><img src="img/maquininha.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 1</span><span class="abertura-nome">Registro de valores recebidos e previstos</span><span class="abertura-frase">Tudo que entra</span></div></div>
-  
+  <div class="abertura"><img src="img/maquininha.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 1</span><span class="abertura-nome">Registro de valores recebidos e previstos</span><span class="abertura-frase">Tudo que entra</span></div></div>
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Como registrar o que entra</h2>
@@ -592,12 +539,10 @@ footer .num:empty { display: none; }
 <p>A planilha calcula sozinha a taxa da forma de pagamento e o <strong>valor que fica</strong> com você.</p>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Regra de ouro:</strong> previsto só é previsto se tem data e valor combinados. "Talvez a cliente volte" não entra.</p></div>
 <p><strong>Quando o previsto entrar</strong>, troque a situação de Previsto para Recebido e ajuste a data, se mudou. Se não entrar, apague a linha.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/moeda-grande.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">8</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/moeda.png" alt="" style="width:19mm;transform:rotate(10deg)"><img class="adesivo esq" src="img/adesivos/estrela.png" alt="" style="width:11mm;transform:rotate(-10deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 1</span>
     <h2 class="placa-pag">Exemplo preenchido: recebimentos da Carla</h2>
@@ -791,12 +736,10 @@ footer .num:empty { display: none; }
 </tr>
 </tbody>
 </table></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/calculadora.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">9</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/caneta.png" alt="" style="width:22mm;transform:rotate(18deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 1</span>
     <h2 class="placa-pag">Exercício do Bloco 1</h2>
@@ -817,12 +760,10 @@ footer .num:empty { display: none; }
 <li>Quanto você perdeu em taxas neste ciclo? R$ <span class="linha" style="width:22mm"></span></li>
 <li>Quantos recebimentos ficaram como Previsto? <span class="linha" style="width:13mm"></span></li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/notas-voando.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">10</span></footer>
 </section>
 <section class="pagina ficha">
   
-  <img class="adesivo dir" src="img/adesivos/caneta-azul.png" alt="" style="width:13mm;transform:rotate(22deg)"><img class="adesivo esq" src="img/adesivos/estrela2.png" alt="" style="width:10mm;transform:rotate(-8deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 1</span>
     <h2 class="placa-pag">Ficha reutilizável: Registro de recebimentos</h2>
@@ -1076,12 +1017,10 @@ footer .num:empty { display: none; }
 </tr>
 </tbody>
 </table></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/porquinho.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">11</span></footer>
 </section>
 <section class="pagina com-abertura">
-  <div class="abertura"><img class="adesivo faixa" src="img/adesivos/maleta.png" alt="" style="width:30mm;transform:rotate(9deg)"><img src="img/unha.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 2</span><span class="abertura-nome">Painel de despesas profissionais</span><span class="abertura-frase">O que custa trabalhar</span></div></div>
-  
+  <div class="abertura"><img src="img/unha.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 2</span><span class="abertura-nome">Painel de despesas profissionais</span><span class="abertura-frase">O que custa trabalhar</span></div></div>
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Como registrar o que você gasta para trabalhar</h2>
@@ -1137,12 +1076,10 @@ footer .num:empty { display: none; }
 <li><strong>Valor</strong>.</li>
 <li><strong>Situação:</strong> <strong>Paga</strong> ou <strong>A pagar</strong>.</li>
 </ol></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/pilha-moedas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">12</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/moeda.png" alt="" style="width:19mm;transform:rotate(10deg)"><img class="adesivo esq" src="img/adesivos/estrela.png" alt="" style="width:11mm;transform:rotate(-10deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 2</span>
     <h2 class="placa-pag">Exemplo preenchido: despesas da Carla</h2>
@@ -1274,12 +1211,10 @@ footer .num:empty { display: none; }
 </tbody>
 </table></div>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>O que a Carla aprendeu olhando o painel:</strong> material é mais da metade das despesas (R$ 270,00 de R$ 500,00). É o primeiro lugar onde ela vai olhar preço no próximo ciclo.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/saco.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">13</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/caneta.png" alt="" style="width:22mm;transform:rotate(18deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 2</span>
     <h2 class="placa-pag">Exercício do Bloco 2</h2>
@@ -1302,12 +1237,10 @@ footer .num:empty { display: none; }
 </li>
 </ol>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Para pensar:</strong> se o total de despesas do trabalho está alto, não corte no escuro. Primeiro veja qual categoria pesa mais. Esta ficha mostra onde olhar. A decisão é sua.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/maco-notas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">14</span></footer>
 </section>
 <section class="pagina ficha">
   
-  <img class="adesivo dir" src="img/adesivos/caneta-azul.png" alt="" style="width:13mm;transform:rotate(22deg)"><img class="adesivo esq" src="img/adesivos/estrela2.png" alt="" style="width:10mm;transform:rotate(-8deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 2</span>
     <h2 class="placa-pag">Ficha reutilizável: Painel de despesas profissionais</h2>
@@ -1526,12 +1459,10 @@ footer .num:empty { display: none; }
 </tr>
 </tbody>
 </table></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/moedas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">15</span></footer>
 </section>
 <section class="pagina com-abertura">
-  <div class="abertura"><img class="adesivo faixa" src="img/adesivos/casa.png" alt="" style="width:30mm;transform:rotate(9deg)"><img src="img/notas.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 3</span><span class="abertura-nome">Quadro de retirada pessoal</span><span class="abertura-frase">O salário que você se paga</span></div></div>
-  
+  <div class="abertura"><img src="img/notas.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 3</span><span class="abertura-nome">Quadro de retirada pessoal</span><span class="abertura-frase">O salário que você se paga</span></div></div>
   <header class="titulo-pag">
     
     <h2 class="placa-pag">O que é a retirada e por que ela é fixa</h2>
@@ -1554,12 +1485,10 @@ footer .num:empty { display: none; }
 <li>Se você paga as contas da casa em duas vezes, divida por 2: é a sua <strong>retirada por quinzena</strong>.</li>
 </ol>
 <p><strong>Onde guardar o caixa do mês fraco?</strong> Num lugar separado do dinheiro do dia a dia, que você não use para gastos comuns (por exemplo, uma conta ou um envelope à parte). Este material não indica onde aplicar dinheiro.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/grafico.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">16</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/moeda.png" alt="" style="width:19mm;transform:rotate(10deg)"><img class="adesivo esq" src="img/adesivos/estrela.png" alt="" style="width:11mm;transform:rotate(-10deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 3</span>
     <h2 class="placa-pag">Exemplo preenchido: a retirada da Carla</h2>
@@ -1694,12 +1623,10 @@ footer .num:empty { display: none; }
 </tbody>
 </table></div>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Leitura:</strong> este ciclo está mais fraco que a média. O lucro previsto (R$ 1.270,00) não chega à retirada (R$ 1.500,00). A Carla completa os R$ 230,00 com o caixa do mês fraco, e a casa recebe o mesmo valor de sempre.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/coracao.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">17</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/caneta.png" alt="" style="width:22mm;transform:rotate(18deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 3</span>
     <h2 class="placa-pag">Exercício do Bloco 3</h2>
@@ -1757,12 +1684,10 @@ footer .num:empty { display: none; }
 </ul>
 <p>Se a retirada não cobre as contas fixas da casa, isso é uma informação, não um fracasso. Mostra que, com a renda dos meses fracos, a conta não fecha. Com esse número, você decide o próximo passo: buscar mais clientes, rever preço ou rever gastos da casa. Este material não decide por você.</p>
 <p><strong>Não tem histórico?</strong> Comece com o menor valor que você lembra de ter tirado num mês ruim. Depois de 3 ciclos usando este planner, refaça o cálculo com números reais.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/pilha-notas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">18</span></footer>
 </section>
 <section class="pagina ficha">
   
-  <img class="adesivo dir" src="img/adesivos/caneta-azul.png" alt="" style="width:13mm;transform:rotate(22deg)"><img class="adesivo esq" src="img/adesivos/estrela2.png" alt="" style="width:10mm;transform:rotate(-8deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 3</span>
     <h2 class="placa-pag">Ficha reutilizável: Quadro de retirada pessoal</h2>
@@ -1895,12 +1820,10 @@ footer .num:empty { display: none; }
 </tr>
 </tbody>
 </table></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/moeda-grande.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">19</span></footer>
 </section>
 <section class="pagina com-abertura">
-  <div class="abertura"><img class="adesivo faixa" src="img/adesivos/grafico.png" alt="" style="width:30mm;transform:rotate(9deg)"><img src="img/calendario.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 4</span><span class="abertura-nome">Calendário de recebimentos</span><span class="abertura-frase">Semana a semana</span></div></div>
-  
+  <div class="abertura"><img src="img/calendario.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 4</span><span class="abertura-nome">Calendário de recebimentos</span><span class="abertura-frase">Semana a semana</span></div></div>
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Como ler o seu ciclo semana a semana</h2>
@@ -1916,12 +1839,10 @@ footer .num:empty { display: none; }
 </ul>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Para que serve:</strong> ver com antecedência a semana em que sai mais do que entra. Nessa semana, você já sabe que vai usar dinheiro que entrou antes ou que precisa de mais atendimentos.</p></div>
 <p><strong>Na planilha</strong>, o calendário se monta sozinho a partir dos Blocos 1, 2 e 3. <strong>No papel</strong>, some as linhas de cada semana.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/calculadora.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">20</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/moeda.png" alt="" style="width:19mm;transform:rotate(10deg)"><img class="adesivo esq" src="img/adesivos/estrela.png" alt="" style="width:11mm;transform:rotate(-10deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 4</span>
     <h2 class="placa-pag">Exemplo preenchido: o calendário da Carla</h2>
@@ -2008,12 +1929,10 @@ footer .num:empty { display: none; }
 <li>Semana 5, previsto: Kel R$ 100,00.</li>
 </ul>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Leitura:</strong> as semanas 1 e 3 ficam negativas por causa das retiradas da quinzena. O total do ciclo fecha em − R$ 230,00, o mesmo valor que falta para a retirada no Bloco 3. A Carla já sabe, desde o dia 10, que vai precisar do caixa do mês fraco.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/notas-voando.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">21</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/caneta.png" alt="" style="width:22mm;transform:rotate(18deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 4</span>
     <h2 class="placa-pag">Exercício e ficha reutilizável do Bloco 4</h2>
@@ -2105,12 +2024,10 @@ footer .num:empty { display: none; }
 </tbody>
 </table></div>
 <p>Saldo da semana = recebido + previsto − despesas − retiradas.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/porquinho.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">22</span></footer>
 </section>
 <section class="pagina com-abertura">
-  <div class="abertura"><img class="adesivo faixa" src="img/adesivos/porquinho.png" alt="" style="width:30mm;transform:rotate(9deg)"><img src="img/moedas.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 5</span><span class="abertura-nome">Cenários de mês baixo e alto</span><span class="abertura-frase">Mês fraco, mês forte</span></div></div>
-  
+  <div class="abertura"><img src="img/moedas.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Bloco 5</span><span class="abertura-nome">Cenários de mês baixo e alto</span><span class="abertura-frase">Mês fraco, mês forte</span></div></div>
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Como preparar o mês fraco no mês bom</h2>
@@ -2130,12 +2047,10 @@ footer .num:empty { display: none; }
 <li><strong>Se todos os previstos entrarem</strong>, quanto falta ou sobra?</li>
 </ol>
 <div class="caixa alerta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><p><strong>Se o caixa não cobre o pior caso:</strong> reduza a retirada deste ciclo até o valor que o caixa e o lucro cobrem. É melhor a casa receber um pouco menos agora do que faltar tudo no próximo mês fraco.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/pilha-moedas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">23</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/moeda.png" alt="" style="width:19mm;transform:rotate(10deg)"><img class="adesivo esq" src="img/adesivos/estrela.png" alt="" style="width:11mm;transform:rotate(-10deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 5</span>
     <h2 class="placa-pag">Exemplo preenchido: os cenários da Carla</h2>
@@ -2219,12 +2134,10 @@ footer .num:empty { display: none; }
 <li>Se nenhum previsto entrar, faltam R$ 744,00, e o caixa tem R$ 600,00. Não cobre. Nesse caso, a Carla reduz a segunda retirada da quinzena: em vez de R$ 750,00, tira R$ 606,00 (o caixa de R$ 600,00 cobre o resto da falta). Ela decide isso no dia 30/03, olhando quais previstos já entraram.</li>
 </ul>
 <p>Conferência do último número: falta de R$ 744,00 − caixa de R$ 600,00 = R$ 144,00 a menos na retirada. R$ 750,00 − R$ 144,00 = R$ 606,00.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/saco.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">24</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/caneta.png" alt="" style="width:22mm;transform:rotate(18deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 5</span>
     <h2 class="placa-pag">Exercício do Bloco 5</h2>
@@ -2250,12 +2163,10 @@ footer .num:empty { display: none; }
 <li>O caixa cobre o pior caso do ciclo atual? ( ) Sim ( ) Não</li>
 <li>Se não, quanto você vai reduzir na próxima retirada? R$ <span class="linha" style="width:22mm"></span></li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/maco-notas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">25</span></footer>
 </section>
 <section class="pagina ficha">
   
-  <img class="adesivo dir" src="img/adesivos/caneta-azul.png" alt="" style="width:13mm;transform:rotate(22deg)"><img class="adesivo esq" src="img/adesivos/estrela2.png" alt="" style="width:10mm;transform:rotate(-8deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Bloco 5</span>
     <h2 class="placa-pag">Ficha reutilizável: Cenários de mês baixo e alto</h2>
@@ -2382,12 +2293,10 @@ footer .num:empty { display: none; }
 </tbody>
 </table></div>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Como atualizar o histórico:</strong> no fim de cada ciclo, apague a linha mais antiga e escreva o ciclo que acabou de fechar. Refaça os cenários e a retirada.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/moedas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">26</span></footer>
 </section>
 <section class="pagina tecnica com-abertura">
-  <div class="abertura"><img class="adesivo faixa" src="img/adesivos/calculadora.png" alt="" style="width:30mm;transform:rotate(9deg)"><img src="img/planner.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Especificação</span><span class="abertura-nome">Especificação da planilha</span><span class="abertura-frase">Como a planilha funciona</span></div></div>
-  
+  <div class="abertura"><img src="img/planner.jpg" alt=""><div class="abertura-txt"><span class="abertura-num">Especificação</span><span class="abertura-nome">Especificação da planilha</span><span class="abertura-frase">Como a planilha funciona</span></div></div>
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Visão geral das abas</h2>
@@ -2456,12 +2365,10 @@ footer .num:empty { display: none; }
 </ul>
 <h3>Proteção das fórmulas</h3>
 <p>Em cada aba, as faixas com fórmula ficam protegidas com a opção <strong>Mostrar um aviso ao editar este intervalo</strong> (menu Dados › Proteger páginas e intervalos). Como a cópia é da cliente, ela continua podendo editar se quiser, mas recebe um aviso antes de apagar um cálculo.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/grafico.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">27</span></footer>
 </section>
 <section class="pagina tecnica">
   
-  <img class="adesivo dir" src="img/adesivos/pincel.png" alt="" style="width:9mm;transform:rotate(25deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Abas "Início" e "Resumo"</h2>
@@ -2608,12 +2515,10 @@ footer .num:empty { display: none; }
 </tbody>
 </table></div>
 <p>Formatação condicional: B10 em destaque verde; B12 em laranja quando maior que zero; B15 em laranja quando o texto começar com "Caixa abaixo".</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/coracao.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">28</span></footer>
 </section>
 <section class="pagina tecnica">
   
-  <img class="adesivo dir" src="img/adesivos/pincel.png" alt="" style="width:9mm;transform:rotate(25deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Aba "Recebimentos"</h2>
@@ -2839,12 +2744,10 @@ footer .num:empty { display: none; }
 <p>Soma de G com E = "Recebido": 70 + 144 + 200 + 40 + 98 + 200 + 70 + 144 + 200 + 90 = <strong>1.256,00</strong>.</p>
 <p>Soma de G com E = "Previsto": 70 + 200 + 144 + 100 = <strong>514,00</strong>.</p>
 <p>Formatação condicional: linha inteira com fundo amarelo claro quando E = "Previsto"; texto cinza quando H = FALSO (lançamento fora do ciclo atual).</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/pilha-notas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">29</span></footer>
 </section>
 <section class="pagina tecnica">
   
-  <img class="adesivo dir" src="img/adesivos/pincel.png" alt="" style="width:9mm;transform:rotate(25deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Aba "Despesas"</h2>
@@ -3038,12 +2941,10 @@ footer .num:empty { display: none; }
 </tbody>
 </table></div>
 <p>Conferência: L3 = 120 + 60 + 90 = 270. L5 = 80 + 40 = 120. L11 = 120 + 60 + 80 + 80 + 30 = 370. L12 = 40 + 90 = 130. L10 = 370 + 130 = 500. L13 = 1.790 − 1.770 = 20.</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/moeda-grande.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">30</span></footer>
 </section>
 <section class="pagina tecnica">
   
-  <img class="adesivo dir" src="img/adesivos/pincel.png" alt="" style="width:9mm;transform:rotate(25deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Abas "Retirada" e "Calendário"</h2>
@@ -3192,12 +3093,10 @@ footer .num:empty { display: none; }
 <p>Linha 7: <code>=SOMA(D2:D6)</code> e equivalentes nas colunas E a H.</p>
 <p>Conferência da Carla: semana 1 (B2 = 10/03, C2 = 16/03): D = 454, E = 0, F = 180, G = 750, H = −476. Semana 5 (B6 = 07/04, C6 = 09/04): D = 0, E = 100, F = 0, G = 0, H = 100. Total H7 = −476 + 208 − 346 + 284 + 100 = −230, igual a Resumo!B12 com sinal trocado.</p>
 <p>Observação: ciclos de 28 a 31 dias sempre cabem em 5 linhas. Num ciclo de 28 dias, a linha 6 da semana 5 fica vazia (B6 = "").</p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/calculadora.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">31</span></footer>
 </section>
 <section class="pagina tecnica">
   
-  <img class="adesivo dir" src="img/adesivos/pincel.png" alt="" style="width:9mm;transform:rotate(25deg)">
   <header class="titulo-pag">
     <span class="etiqueta">Especificação da planilha</span>
     <h2 class="placa-pag">Aba "Cenários"</h2>
@@ -3310,12 +3209,10 @@ footer .num:empty { display: none; }
 <p>Conferência: MENOR 1, 2 e 3 = 1.350, 1.500, 1.700 → média 1.516,67. MAIOR 1, 2 e 3 = 2.900, 2.350, 1.900 → média 2.383,33.</p>
 <p><strong>Referência circular?</strong> Não há. Retirada!B3 lê Cenários!B10, que só lê o histórico (D3:D8). Cenários!B13 a B20 leem Retirada!B6, que é digitado.</p>
 <div class="caixa dica"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><p><strong>Fim de ciclo (instrução na célula F2):</strong> copie o lucro do ciclo que fechou (Resumo!B11 ajustado ao que de fato entrou) para a próxima linha livre do histórico. Se já houver 6 ciclos, apague a linha 3 e suba as outras.</p></div></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/notas-voando.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">32</span></footer>
 </section>
 <section class="pagina ficha">
   
-  <img class="adesivo esq" src="img/adesivos/estrela.png" alt="" style="width:13mm;transform:rotate(-12deg)"><img class="adesivo dir" src="img/adesivos/coracao.png" alt="" style="width:16mm;transform:rotate(10deg)">
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Checklist de execução e revisão</h2>
@@ -3361,12 +3258,10 @@ footer .num:empty { display: none; }
 <li class="check"><span class="quad"></span>As despesas pagas batem com os comprovantes?</li>
 <li class="check"><span class="quad"></span>O valor do DAS é o da minha guia, e não um valor de exemplo?</li>
 </ul></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/porquinho.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">33</span></footer>
 </section>
 <section class="pagina">
   
-  <img class="adesivo dir" src="img/adesivos/coracao.png" alt="" style="width:17mm;transform:rotate(8deg)"><img class="adesivo esq" src="img/adesivos/estrela2.png" alt="" style="width:12mm;transform:rotate(-8deg)">
   <header class="titulo-pag">
     
     <h2 class="placa-pag">Próximo passo e cuidados</h2>
@@ -3384,6 +3279,5 @@ footer .num:empty { display: none; }
 <li><strong>Seus dados:</strong> a planilha fica na sua conta Google. Não compartilhe o link de edição com outras pessoas.</li>
 </ul>
 <p><img class="foto-final" src="img/sofa.jpg" alt=""></p></div>
-  <img class="adesivo-fundo fundo" src="img/adesivos/pilha-moedas.png" alt="" style="width:40mm;transform:rotate(-6deg)">
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">34</span></footer>
 </section></body></html>

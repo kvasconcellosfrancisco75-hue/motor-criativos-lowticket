@@ -11,8 +11,3 @@
 | planner.jpg | https://unsplash.com/photos/aQfhbxailCs | Estée Janssens |
 | calendario.jpg | https://unsplash.com/photos/FoKO4DpXamQ | Eric Rothermel |
 | maquininha.jpg | https://unsplash.com/photos/3YSDTzqnVtQ | Nathana Rebouças |
-
-# Figuras (pasta adesivos/)
-
-Recortadas da imagem de adesivos enviada pelo usuário em 08/12/2026 (origem e licença a confirmar antes da venda).
-O visor da calculadora foi limpo (tinha um texto sem sentido). A figura do documento com "2020" não foi usada.

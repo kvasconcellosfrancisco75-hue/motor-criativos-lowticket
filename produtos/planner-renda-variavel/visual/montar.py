@@ -19,66 +19,6 @@ FOTO_DO_BLOCO = {
     "E": ("planner.jpg", "Como a planilha funciona"),
 }
 
-# figuras (adesivos): uma por bloco na faixa de abertura, uma no canto do título
-# conforme o tipo de página e uma no pé da página quando sobra espaço
-ADESIVO_ABERTURA = {"0": "caneta", "1": "pilha-notas", "2": "maleta", "3": "casa",
-                    "4": "grafico", "5": "porquinho", "E": "calculadora"}
-FUNDOS = ["porquinho", "pilha-moedas", "saco", "maco-notas", "moedas", "grafico", "coracao",
-          "pilha-notas", "moeda-grande", "calculadora", "notas-voando"]
-
-
-def adesivo_fundo(p, usados):
-    n = int(p["num"] or 0) + 3 * int(p["comp"] or 0)
-    for k in range(len(FUNDOS)):
-        nome = FUNDOS[(n + k) % len(FUNDOS)]
-        if nome not in usados:
-            return nome
-    return "coracao"
-
-
-# página 3: trabalho e casa separados, ilustrando o primeiro diferencial
-TRABALHO_CASA = """
-<div class="trabalho-casa">
-  <figure><img src="img/adesivos/maleta.png" alt=""><figcaption>Dinheiro do trabalho</figcaption></figure>
-  <div class="seta"><span>retirada fixa</span><svg viewBox="0 0 120 30"><path d="M4 18 C40 2, 80 2, 112 16"/><path d="M100 6 L113 16 L99 24"/></svg></div>
-  <figure><img src="img/adesivos/casa.png" alt=""><figcaption>Dinheiro da casa</figcaption></figure>
-</div>"""
-ADESIVO_PAGINA = {
-    "2": [("notas-voando", "dir", 24, 8)],
-    "4": [("estrela", "esq", 13, -10), ("estrela2", "dir", 11, 12)],
-    "6": [("estrela", "dir", 12, 10)],
-    "7": [("moeda-grande", "dir", 20, 10)],
-    "33": [("estrela", "esq", 13, -12), ("coracao", "dir", 16, 10)],
-    "34": [("coracao", "dir", 17, 8), ("estrela2", "esq", 12, -8)],
-    "C1": [("maco-notas", "dir", 28, 8)],
-    "C2": [("nota", "dir", 26, -6), ("calculadora", "esq", 20, -8)],
-    "C3": [("saco", "dir", 24, 8)],
-}
-
-
-def adesivos_do_canto(p):
-    chave = f"C{p['comp']}" if p["comp"] else p["num"]
-    if chave in ADESIVO_PAGINA:
-        return ADESIVO_PAGINA[chave]
-    t = p["titulo"]
-    if p["abertura"]:
-        return []
-    if t.startswith("Exemplo preenchido"):
-        return [("moeda", "dir", 19, 10), ("estrela", "esq", 11, -10)]
-    if t.startswith("Exercício"):
-        return [("caneta", "dir", 22, 18)]
-    if t.startswith("Ficha reutilizável"):
-        return [("caneta-azul", "dir", 13, 22), ("estrela2", "esq", 10, -8)]
-    if p["bloco"] == "E":
-        return [("pincel", "dir", 9, 25)]
-    return []
-
-
-def img_adesivo(nome, lado, largura, giro, classe="adesivo"):
-    return (f'<img class="{classe} {lado}" src="img/adesivos/{nome}.png" alt="" '
-            f'style="width:{largura}mm;transform:rotate({giro}deg)">')
-
-
 ALERTA = re.compile(r"^(Atenção|Sobre o DAS|Se o caixa|Se nada disso)", re.I)
 
 ICONES = {
@@ -278,12 +218,6 @@ CAPA = """
     </div>
   </div>
   <div class="selo">Planner digital<br><b>+ planilha</b></div>
-  <img class="adesivo capa-saco" src="img/adesivos/saco.png" alt="">
-  <img class="adesivo capa-moedas" src="img/adesivos/pilha-moedas.png" alt="">
-  <img class="adesivo capa-porco" src="img/adesivos/porquinho.png" alt="">
-  <img class="adesivo capa-est1" src="img/adesivos/estrela.png" alt="">
-  <img class="adesivo capa-est2" src="img/adesivos/estrela2.png" alt="">
-  <img class="adesivo capa-calc" src="img/adesivos/calculadora.png" alt="">
   <div class="faixa-beneficios">
     <div><span class="ic">ICAIXAS</span>Separe trabalho<br>e casa</div>
     <div><span class="ic">IRETIRADA</span>Defina sua<br>retirada</div>
@@ -313,16 +247,6 @@ def pagina(p):
                 f'<span class="abertura-nome">{nome}</span>'
                 f'<span class="abertura-frase">{frase}</span></div></div>')
         classes.append("com-abertura")
-        topo = topo.replace('<div class="abertura">', '<div class="abertura">' +
-                            img_adesivo(ADESIVO_ABERTURA[b], "faixa", 30, 9, "adesivo"), 1)
-    cantos = "".join(img_adesivo(n, l, w, g) for n, l, w, g in adesivos_do_canto(p))
-    usados = {n for n, *_ in adesivos_do_canto(p)}
-    if p["abertura"]:
-        usados.add(ADESIVO_ABERTURA[p["abertura"][0]])
-    fundo = img_adesivo(adesivo_fundo(p, usados), "fundo", 40, -6, "adesivo-fundo")
-    if p["num"] == "3":
-        html += TRABALHO_CASA
-        fundo = ""
     etiqueta = "" if p["abertura"] else nome_bloco(p["bloco"])
     if p["comp"]:
         etiqueta = f"Complemento opcional {p['comp']}"
@@ -331,13 +255,11 @@ def pagina(p):
     return f"""
 <section class="{' '.join(classes)}">
   {topo}
-  {cantos}
   <header class="titulo-pag">
     {f'<span class="etiqueta">{etiqueta}</span>' if etiqueta else ''}
     <h2 class="placa-pag">{titulo}</h2>
   </header>
   <div class="conteudo">{html}</div>
-  {fundo}
   <footer><span>Planner Financeiro para Quem Ganha por Serviço</span><span class="num">{rodape_num}</span></footer>
 </section>"""
 
