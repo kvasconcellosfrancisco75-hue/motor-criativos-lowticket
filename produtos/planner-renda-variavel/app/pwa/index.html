@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quem Ganha Todo Dia</title>
+<meta name="description" content="Lança cada dinheiro que entra e cada gasto do trabalho e vê quanto ficou pra ti no mês.">
+<meta name="theme-color" content="#1F4D3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Todo Dia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, money tool for one person on a phone
+   IDEA the caderninho de caixa a manicure keeps in the bag, turned into an app
+   PICTURE the big "Ficou pra ti" card with the week bars under it
+   COLOUR creme ground, verde-escuro ink and card, terracota for actions, pêssego for inputs
+   TYPE Manrope 800 for figures + Manrope
+   LAYOUT one column, max 520px, fixed action bar at the bottom; same on laptop, centered */
+:root{color-scheme:light dark;--bg:light-dark(#FBF7F0,#13201a);--card:light-dark(#ffffff,#1b2c24);--ink:light-dark(#1d2a24,#eef1ec);--soft:light-dark(#6b6358,#a9b3ab);--verde:light-dark(#1F4D3A,#2f6e54);--terra:light-dark(#C9734A,#e08a5f);--pes:light-dark(#F6E3D8,#3a2a22);--line:light-dark(#e8dfd2,#2c3d35);--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:env(safe-area-inset-top,0px)}
+header h1{font-size:20px;margin:8px 0;letter-spacing:-.02em}
+.icon{background:none;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}
+.demo{background:var(--pes);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.demo button{background:none;border:0;text-decoration:underline;font-weight:700;font-size:14px;white-space:nowrap;min-height:36px}
+.mes{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.mes b{font-size:17px}
+.mes button{border:0;background:var(--card);border-radius:50%;width:44px;height:44px;font-size:20px;box-shadow:0 0 0 1px var(--line)}
+.hero{background:#1F4D3A;color:#fff;border-radius:22px;padding:20px}
+.hero small{opacity:.8;font-size:14px}
+.big{font-size:clamp(40px,12vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 14px;white-space:nowrap;transition:transform .25s}
+.big.pulse{transform:scale(1.06)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+.trio span{display:block;font-size:12px;opacity:.85}
+.trio b{font-size:15px;white-space:nowrap}
+.casa{margin-top:10px;font-size:14px;display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
+h2{font-size:17px;margin:22px 0 8px;letter-spacing:-.01em}
+.card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 0 0 1px var(--line)}
+.sem{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.bar{height:14px;border-radius:7px;background:var(--pes);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--verde);border-radius:7px}
+.sem b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{font-weight:600}
+.row .s{font-size:13px;color:var(--soft)}
+.row .v{font-weight:800;white-space:nowrap}
+.pos{color:var(--verde)}.neg{color:var(--terra)}
+:root[data-theme=dark] .pos{color:#7fd1a8}
+.day{font-size:13px;font-weight:700;color:var(--soft);margin:16px 0 4px}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600}
+.late{color:var(--red);font-weight:700}
+.cx .meta{font-size:13px;color:var(--soft)}
+.cx .bar{height:12px;margin:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sal{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.03em;color:var(--verde);white-space:nowrap}
+:root[data-theme=dark] .sal{color:#7fd1a8}
+.note{font-size:13px;color:var(--soft)}
+.fab{position:fixed;left:0;right:0;bottom:56px;display:flex;gap:10px;justify-content:center;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+.fab button{pointer-events:auto;flex:1;max-width:244px;min-height:54px;border:0;border-radius:16px;font-weight:800;font-size:17px;color:#fff;background:var(--verde);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.fab button.g{background:var(--terra)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;background:none;min-height:56px;font-size:12px;font-weight:600;color:var(--soft)}
+nav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--terra)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet form,.sheet .box{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.sheet h3{margin:0 0 12px;font-size:19px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--pes);color:var(--ink)}
+input.valor{font-size:30px;font-weight:800;padding:10px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+.go{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--verde);color:#fff;font-weight:800;font-size:17px;margin-top:18px}
+.ghost{width:100%;min-height:48px;border:0;background:none;font-weight:600;margin-top:6px}
+.danger{background:var(--red)!important}
+.welcome h2{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:24px 0 8px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:16px 0}
+.step b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toggle input{width:52px;height:30px;accent-color:#1F4D3A}
+@media (prefers-reduced-motion:reduce){.big{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<div class="fab" id="fab"><button id="bEntrou">+ Entrou</button><button class="g" id="bGastei">+ Gastei</button></div>
+<nav id="nav"></nav>
+<div id="modal"></div>
+
+<script>
+{
+const KEY='qgtd-v1';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const hoje=()=>iso(new Date());
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const segunda=s=>{const d=parse(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
+const mesDe=s=>s.slice(0,7);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const nomeMes=m=>cap(parse(m+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
+const ddmm=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const FORMAS=['Pix','Dinheiro','Débito','Crédito','Outro'];
+
+function exemplo(){
+  const t=hoje(),E=[],G=[];let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const clientes=['Ana','Bia','Dona Cida','Fernanda','Lu','Marta','Rose','Paula'];
+  const serv=['pé e mão','mão','pé','esmaltação em gel','spa dos pés'];
+  for(let i=34;i>=0;i--){const d=addD(t,-i);if(parse(d).getDay()===0)continue;
+    const n=1+Math.floor(rnd()*3);for(let k=0;k<n;k++)E.push({id:uid(),data:d,valor:[35,45,60,80][Math.floor(rnd()*4)],cliente:clientes[Math.floor(rnd()*8)]+', '+serv[Math.floor(rnd()*5)],forma:FORMAS[Math.floor(rnd()*4)],ex:1});
+    if(rnd()<.35)G.push({id:uid(),data:d,valor:[15,25,40][Math.floor(rnd()*3)],cat:['Gasolina','Material','Maquininha'][Math.floor(rnd()*3)],desc:'',ex:1});}
+  return{visto:false,usarCasa:false,cats:['Material','Gasolina','Maquininha','Aplicativo','Reposição'],contas:['Aluguel','Luz','Água','Mercado','Internet'],
+    entradas:E,gastos:G,
+    receber:[{id:uid(),data:addD(t,11),cliente:'Noiva Júlia',total:400,sinal:100,vence:addD(t,11),pago:false,ex:1},{id:uid(),data:addD(t,-6),cliente:'Marta',total:80,sinal:0,vence:addD(t,-2),pago:false,ex:1}],
+    caixinhas:[{id:'c1',nome:'Reserva',meta:500,ex:1},{id:'c2',nome:'Material do mês que vem',meta:200,ex:1}],
+    movs:[{id:uid(),cx:'c1',valor:120,data:addD(t,-9),ex:1},{id:uid(),cx:'c2',valor:60,data:addD(t,-3),ex:1}],casa:[]};
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.entradas)S=exemplo();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view='mes',mesSel=mesDe(hoje()),pulse=false;
+const temEx=()=>['entradas','gastos','receber','caixinhas','movs'].some(k=>S[k].some(x=>x.ex));
+const soma=(a,f)=>a.filter(f).reduce((s,x)=>s+Number(x.valor),0);
+const $=id=>document.getElementById(id);
+
+function aReceber(){return S.receber.filter(r=>!r.pago).reduce((s,r)=>s+(r.total-r.sinal),0)}
+function demo(){return temEx()?`<div class="demo"><span>Dados de exemplo, fictícios.</span><button data-a="limparEx">Apagar exemplos</button></div>`:''}
+
+function vMes(){
+  const ent=soma(S.entradas,x=>mesDe(x.data)===mesSel),gas=soma(S.gastos,x=>mesDe(x.data)===mesSel),fic=ent-gas;
+  const casa=soma(S.casa,x=>mesDe(x.data)===mesSel);
+  const semanas=[];let w=segunda(mesSel+'-01');while(mesDe(w)<=mesSel&&w.slice(0,7)<=mesSel){semanas.push(w);w=addD(w,7);if(semanas.length>5)break}
+  const vals=semanas.map(s=>{const e=addD(s,6),f=x=>x.data>=s&&x.data<=e&&mesDe(x.data)===mesSel;return soma(S.entradas,f)-soma(S.gastos,f)});
+  const mx=Math.max(1,...vals);
+  return demo()+`<div class="mes"><button data-a="mesAnt" aria-label="Mês anterior">‹</button><b>${nomeMes(mesSel)}</b><button data-a="mesProx" aria-label="Próximo mês">›</button></div>
+  <div class="hero"><small>Ficou pra ti</small><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>
+  <div class="trio"><div><span>Entrou</span><b>${brl(ent)}</b></div><div><span>Foi pro trabalho</span><b>${brl(gas)}</b></div><div><span>A receber</span><b>${brl(aReceber())}</b></div></div>
+  ${S.usarCasa?`<div class="casa"><span>Contas da casa ${brl(casa)}</span><b>Sobra ${brl(fic-casa)}</b></div>`:''}</div>
+  <h2>Semana a semana</h2><div class="card">${semanas.map((s,i)=>`<div class="sem"><span>${ddmm(s)}</span><div class="bar"><i style="width:${Math.max(0,vals[i])/mx*100}%"></i></div><b class="${vals[i]<0?'neg':''}">${brl(vals[i])}</b></div>`).join('')}</div>
+  ${S.usarCasa?`<h2>Contas da casa</h2><div class="card">${S.casa.filter(x=>mesDe(x.data)===mesSel).map(x=>`<div class="row"><div><div class="t">${esc(x.conta)}</div><div class="s">${ddmm(x.data)}</div></div><span class="v">${brl(x.valor)}</span><button class="mini" data-a="delCasa" data-id="${x.id}">Apagar</button></div>`).join('')||'<p class="note">Nenhuma conta lançada neste mês.</p>'}<button class="mini" data-a="novaCasa">+ Conta da casa</button></div>`:''}`;
+}
+function vHist(){
+  const it=[...S.entradas.map(x=>({...x,tipo:'e'})),...S.gastos.map(x=>({...x,tipo:'g'}))].filter(x=>mesDe(x.data)===mesSel).sort((a,b)=>b.data.localeCompare(a.data));
+  if(!it.length)return `<h2>Histórico de ${nomeMes(mesSel)}</h2><p class="note">Nada lançado neste mês ainda. Toca em + Entrou quando o primeiro dinheiro cair.</p>`;
+  let out=demo()+`<h2>Histórico de ${nomeMes(mesSel)}</h2>`,dia='';
+  for(const x of it){if(x.data!==dia){if(dia)out+='</div>';dia=x.data;out+=`<div class="day">${cap(parse(dia).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div><div class="card">`}
+    out+=`<div class="row" data-a="editar" data-tipo="${x.tipo}" data-id="${x.id}"><div><div class="t">${esc(x.tipo==='e'?(x.cliente||'Entrada'):x.cat)}</div><div class="s">${esc(x.tipo==='e'?x.forma:(x.desc||'Gasto do trabalho'))}</div></div><span class="v ${x.tipo==='e'?'pos':'neg'}">${x.tipo==='e'?'+':'−'} ${brl(Number(x.valor))}</span></div>`}
+  return out+'</div><p class="note">Toca num lançamento pra editar ou apagar.</p>';
+}
+function vRec(){
+  const ab=S.receber.filter(r=>!r.pago).sort((a,b)=>a.vence.localeCompare(b.vence)),t=hoje();
+  return demo()+`<h2>Quem me deve · ${brl(aReceber())}</h2><div class="card">${ab.map(r=>`<div class="row"><div><div class="t">${esc(r.cliente)}</div><div class="s ${r.vence<t?'late':''}">${r.vence<t?'Atrasado desde '+ddmm(r.vence):'Vence '+ddmm(r.vence)}${r.sinal?' · sinal '+brl(r.sinal):''}</div></div><div style="text-align:right"><div class="v">${brl(r.total-r.sinal)}</div><button class="mini" data-a="recebi" data-id="${r.id}">Recebi o resto</button></div></div>`).join('')||'<p class="note">Ninguém te devendo agora.</p>'}</div>
+  <button class="go" data-a="novoRec">+ Sinal ou fiado</button><p class="note">Ao tocar em Recebi o resto, o valor entra sozinho no teu mês.</p>`;
+}
+function vCx(){
+  return demo()+`<h2>Minhas caixinhas</h2>${S.caixinhas.map(c=>{const tem=soma(S.movs,m=>m.cx===c.id),p=c.meta?Math.min(100,Math.max(0,tem/c.meta*100)):0;
+  return `<div class="card cx" style="margin-bottom:10px"><div class="row" style="padding:0;border:0"><b>${esc(c.nome)}</b><span class="v">${brl(tem)}</span></div><div class="bar"><i style="width:${p}%"></i></div><div class="row" style="padding:0;border:0"><span class="meta">Meta ${brl(c.meta)} · ${Math.round(p)}%</span><div class="acts"><button class="mini" data-a="mov" data-s="1" data-id="${c.id}">Separar</button><button class="mini" data-a="mov" data-s="-1" data-id="${c.id}">Tirar</button></div></div></div>`}).join('')}
+  <button class="go" data-a="novaCx">+ Nova caixinha</button>`;
+}
+function vSal(){
+  const atual=segunda(hoje()),ws=[1,2,3,4].map(k=>addD(atual,-7*k));
+  const linhas=ws.map(s=>{const e=addD(s,6),f=x=>x.data>=s&&x.data<=e;return{s,v:soma(S.entradas,f)-soma(S.gastos,f),tem:S.entradas.some(f)}});
+  const ok=linhas.every(l=>l.tem),min=Math.max(0,Math.min(...linhas.map(l=>l.v))),med=linhas.reduce((a,l)=>a+l.v,0)/4;
+  return demo()+`<h2>Meu salário da semana</h2><div class="card">${ok?`<div class="note">Dá pra tirar pra ti toda semana</div><div class="sal">${brl(min)}</div><div class="note">Média das 4 semanas, só pra comparar: ${brl(med)}</div>`:`<p><b>Lança pelo menos 4 semanas pra ver tua sugestão.</b></p>`}</div>
+  <h2>Últimas 4 semanas completas</h2><div class="card">${linhas.map(l=>`<div class="row"><span>Semana de ${ddmm(l.s)}</span><span class="v">${l.tem?brl(l.v):'sem lançamento'}</span></div>`).join('')}</div>
+  <p class="note">A sugestão usa a tua semana mais fraca das últimas 4. É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
+}
+function vAjustes(){
+  return `<h2>Ajustes</h2><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
+  <h2>Minhas categorias de gasto</h2><div class="card"><textarea id="cats" rows="5">${esc(S.cats.join('\n'))}</textarea><p class="note">Uma por linha. Muda, apaga ou acrescenta.</p>
+  ${S.usarCasa?`<label for="contas">Minhas contas da casa</label><textarea id="contas" rows="5">${esc(S.contas.join('\n'))}</textarea>`:''}<button class="go" data-a="salvarAj">Salvar</button></div>
+  <h2>Cópia de segurança</h2><div class="card"><p class="note">Teus dados ficam só neste celular. Faz uma cópia de vez em quando e manda pra ti mesma no WhatsApp ou no e-mail. Se trocar de celular, é com ela que tu recupera tudo.</p><button class="go" data-a="baixar">Baixar cópia (arquivo)</button><label for="arq">Restaurar de um arquivo de cópia</label><input type="file" id="arq" accept=".json,application/json"><span class="note" id="arqMsg"></span><p class="note" style="margin-top:16px">Ou, se preferir, copia o texto:</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="mini" data-a="copiar" style="margin-top:8px">Copiar</button> <span class="note" id="copMsg"></span>
+  <label for="rest">Restaurar: cola o texto aqui</label><textarea id="rest" rows="3"></textarea><button class="mini" data-a="restaurar" style="margin-top:8px">Restaurar</button> <span class="note" id="restMsg"></span></div>
+  <h2>Apagar tudo</h2><div class="card"><button class="go danger" data-a="apagarTudo">Apagar todos os meus dados</button></div>`;
+}
+function welcome(){
+  return `<div class="welcome"><h2>Lança cada dinheiro. O mês soma sozinho.</h2><p class="note">Feito pra quem ganha por serviço, sem salário fixo.</p>
+  <div class="step"><b>1</b><div>Caiu dinheiro? Toca em <b>+ Entrou</b>, digita o valor e pronto. Cliente e forma são opcionais.</div></div>
+  <div class="step"><b>2</b><div>Gastou pra trabalhar (gasolina, material, maquininha)? Toca em <b>+ Gastei</b>.</div></div>
+  <div class="step"><b>3</b><div>Abre <b>Meu mês</b> e vê quanto ficou pra ti, sem fazer conta.</div></div>
+  <div class="card"><b>Colocar na tela do celular</b><p class="note">No iPhone: Safari, botão Compartilhar, Adicionar à Tela de Início. No Android: Chrome, menu de três pontinhos, Adicionar à tela inicial.</p></div>
+  <button class="go" data-a="comecar">Começar</button><p class="note">Vem com dados de exemplo fictícios pra tu ver funcionando. Apaga quando quiser.</p></div>`;
+}
+const VIEWS={mes:['Meu mês',vMes],hist:['Histórico',vHist],rec:['A receber',vRec],cx:['Caixinhas',vCx],sal:['Salário',vSal]};
+function render(){
+  const w=!S.visto;
+  $('fab').hidden=w||view==='aj';$('nav').hidden=w;
+  $('app').innerHTML=`<header><h1>Quem Ganha Todo Dia</h1>${w?'':`<button class="icon" data-a="${view==='aj'?'voltar':'ajustes'}">${view==='aj'?'Voltar':'Ajustes'}</button>`}</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
+  $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
+  if(pulse){pulse=false;requestAnimationFrame(()=>setTimeout(()=>{const b=$('big');b&&b.classList.remove('pulse')},250))}
+}
+function chips(name,opts,sel){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" aria-pressed="${o===sel}">${esc(o)}</button>`).join('')}</div>`}
+function abrir(html,onSubmit){
+  $('modal').innerHTML=`<div class="sheet" id="sh">${html}</div>`;
+  const sh=$('sh'),f=sh.querySelector('form');
+  sh.addEventListener('click',e=>{if(e.target===sh||e.target.dataset.close!=null)fechar();const c=e.target.closest('[data-chips] button');if(c){c.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===c));}});
+  if(f)f.addEventListener('submit',e=>{e.preventDefault();const g=n=>{const c=f.querySelector(`[data-chips=${n}] [aria-pressed=true]`);return c?c.textContent:''};onSubmit(f,g)});
+  const v=sh.querySelector('input.valor');v&&setTimeout(()=>v.focus(),50);
+}
+const fechar=()=>{$('modal').innerHTML=''};
+const num=v=>Number(String(v).replace(/\./g,'').replace(',','.'))||0;
+const valIn=v=>`<label for="fValor">Valor</label><input class="valor" id="fValor" inputmode="decimal" placeholder="0,00" value="${v?String(v).replace('.',','):''}" required>`;
+function formEntrou(x){
+  abrir(`<form><h3>${x?'Editar entrada':'Entrou dinheiro'}</h3>${valIn(x&&x.valor)}<label for="fCli">Cliente ou serviço (opcional)</label><input id="fCli" value="${esc(x?x.cliente:'')}"><label>Forma</label>${chips('forma',FORMAS,x?x.forma:'Pix')}<label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
+  <button class="go">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
+    const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cliente:f.fCli.value.trim(),forma:g('forma')||'Outro',data:f.fData.value||hoje()};
+    if(x)Object.assign(x,o,{ex:0});else S.entradas.push(o);mesSel=mesDe(o.data);fim()});
+  delBtn(x,'entradas');
+}
+function formGastei(x){
+  abrir(`<form><h3>${x?'Editar gasto':'Gastei pra trabalhar'}</h3>${valIn(x&&x.valor)}<label>Categoria</label>${chips('cat',S.cats,x?x.cat:S.cats[0])}<label for="fDesc">Descrição (opcional)</label><input id="fDesc" value="${esc(x?x.desc:'')}"><label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
+  <button class="go" style="background:var(--terra)">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
+    const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cat:g('cat')||'Outro',desc:f.fDesc.value.trim(),data:f.fData.value||hoje()};
+    if(x)Object.assign(x,o,{ex:0});else S.gastos.push(o);mesSel=mesDe(o.data);fim()});
+  delBtn(x,'gastos');
+}
+function delBtn(x,k){if(!x)return;const b=document.querySelector('[data-del]');b.onclick=()=>{if(b.dataset.ok){S[k]=S[k].filter(y=>y.id!==x.id);fim()}else{b.dataset.ok=1;b.textContent='Toca de novo pra apagar';b.classList.add('late')}}}
+function fim(){fechar();pulse=view==='mes';save();render()}
+const A={
+  comecar(){S.visto=true;save();render()},ajustes(){view='aj';render()},voltar(){view='mes';render()},
+  limparEx(){for(const k of['entradas','gastos','receber','caixinhas','movs'])S[k]=S[k].filter(x=>!x.ex);save();render()},
+  mesAnt(){const d=parse(mesSel+'-01');d.setMonth(d.getMonth()-1);mesSel=mesDe(iso(d));render()},
+  mesProx(){const d=parse(mesSel+'-01');d.setMonth(d.getMonth()+1);mesSel=mesDe(iso(d));render()},
+  editar(el){const x=(el.dataset.tipo==='e'?S.entradas:S.gastos).find(y=>y.id===el.dataset.id);el.dataset.tipo==='e'?formEntrou(x):formGastei(x)},
+  recebi(el){const r=S.receber.find(y=>y.id===el.dataset.id);r.pago=true;S.entradas.push({id:uid(),data:hoje(),valor:r.total-r.sinal,cliente:r.cliente+' (resto)',forma:'Pix'});save();render()},
+  novoRec(){abrir(`<form><h3>Sinal ou fiado</h3><label for="rCli">Cliente</label><input id="rCli" required><label for="rTot">Valor total do serviço</label><input id="rTot" inputmode="decimal" required><label for="rSin">Sinal que já recebi</label><input id="rSin" inputmode="decimal" placeholder="0,00"><label for="rVen">Vence em</label><input type="date" id="rVen" value="${addD(hoje(),7)}"><label class="note" style="font-weight:400">Se recebeu sinal, ele já entra no teu mês agora.</label><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{
+    const tot=num(f.rTot.value),sin=num(f.rSin.value);if(tot<=0)return;S.receber.push({id:uid(),data:hoje(),cliente:f.rCli.value.trim(),total:tot,sinal:sin,vence:f.rVen.value||hoje(),pago:false});
+    if(sin>0)S.entradas.push({id:uid(),data:hoje(),valor:sin,cliente:f.rCli.value.trim()+' (sinal)',forma:'Pix'});fim()})},
+  novaCx(){abrir(`<form><h3>Nova caixinha</h3><label for="cN">Nome</label><input id="cN" required placeholder="Ex.: Férias de janeiro"><label for="cM">Meta</label><input id="cM" inputmode="decimal" required><button class="go">Criar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{S.caixinhas.push({id:uid(),nome:f.cN.value.trim(),meta:num(f.cM.value)});fim()})},
+  mov(el){const c=S.caixinhas.find(y=>y.id===el.dataset.id),s=Number(el.dataset.s);abrir(`<form><h3>${s>0?'Separar pra':'Tirar de'} ${esc(c.nome)}</h3>${valIn()}<button class="go">${s>0?'Separar':'Tirar'}</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{const v=num(f.fValor.value);if(v<=0)return;S.movs.push({id:uid(),cx:c.id,valor:v*s,data:hoje()});fim()})},
+  novaCasa(){abrir(`<form><h3>Conta da casa</h3>${valIn()}<label>Conta</label>${chips('conta',S.contas,S.contas[0])}<label for="fData">Data</label><input type="date" id="fData" value="${hoje()}"><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{const v=num(f.fValor.value);if(v<=0)return;S.casa.push({id:uid(),valor:v,conta:g('conta'),data:f.fData.value||hoje()});fim()})},
+  delCasa(el){S.casa=S.casa.filter(x=>x.id!==el.dataset.id);save();render()},
+  salvarAj(){S.usarCasa=$('tCasa').checked;const l=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);const c=l($('cats').value);if(c.length)S.cats=c;if($('contas')){const k=l($('contas').value);if(k.length)S.contas=k}save();render()},
+  copiar(){const t=$('bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('copMsg').textContent='Copiado.').catch(()=>$('copMsg').textContent='Seleciona o texto e copia segurando o dedo.')},
+  baixar(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='copia-quem-ganha-todo-dia-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+  restaurar(){try{const d=JSON.parse($('rest').value);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}catch(e){$('restMsg').textContent='Esse texto não é uma cópia válida.'}},
+  apagarTudo(el){if(el.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=exemplo();S.visto=true;for(const k of['entradas','gastos','receber','caixinhas','movs','casa'])S[k]=[];save();view='mes';render()}else{el.dataset.ok=1;el.textContent='Tem certeza? Toca de novo pra apagar tudo'}}
+};
+document.addEventListener('click',e=>{if(e.target.closest('#modal'))return;const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;render();scrollTo(0,0);return}const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a)});
+document.addEventListener('change',e=>{if(e.target.id==='arq'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}).catch(()=>{$('arqMsg').textContent='Esse arquivo não é uma cópia válida.'});return}if(e.target.id==='tCasa'){S.usarCasa=e.target.checked;save();render()}});
+$('bEntrou').onclick=()=>formEntrou();$('bGastei').onclick=()=>formGastei();
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
