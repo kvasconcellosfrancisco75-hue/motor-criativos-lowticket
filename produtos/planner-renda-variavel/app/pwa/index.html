@@ -114,18 +114,7 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .toggle input{width:52px;height:28px;accent-color:#9BCB3B}
 @media (prefers-reduced-motion:reduce){.big{transition:none}}
-.intro{position:fixed;inset:0;z-index:5;overflow-y:auto;background:#B4E33D;color:#111;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:calc(24px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));color-scheme:light}
-.intro>*{width:100%;max-width:520px;margin-inline:auto}
-.intro>.logo{width:132px;margin-left:max(0px,calc((100% - 520px)/2))}
-.intro .card{background:#fff;color:#111;box-shadow:0 18px 40px rgba(40,70,0,.18)}
-.intro .card input{background:#F1F1F1;border-color:#E2E2E2;color:#111}
-.intro .card .go{background:#111;color:#fff}
-.intro .sub{color:#2c3d0c!important}
-.intro .logo i:nth-child(1){background:rgba(255,255,255,.55)!important}
-.intro .logo i:nth-child(2){background:#fff!important}
-.intro .logo i:nth-child(3){background:repeating-linear-gradient(135deg,#111 0 6px,#2b2b2b 6px 9px)!important}
-.intro .logo b{background:#fff!important;color:#111!important}
-.intro .tit span:nth-child(3) em{font-style:normal;background:#111;color:#B4E33D;border-radius:14px;padding:0 .18em .04em}
+.intro{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;gap:22px;padding-bottom:40px}
 .logo{display:flex;align-items:flex-end;gap:8px;height:96px;position:relative;width:132px}
 .logo i{flex:1;border-radius:10px;height:0;animation:sobe .7s cubic-bezier(.2,.9,.3,1.2) forwards}
 .logo i:nth-child(1){--h:42%;background:#C9E58F;animation-delay:.15s}
@@ -134,7 +123,7 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 .logo b{position:absolute;right:-14px;top:-14px;width:40px;height:40px;border-radius:50%;background:var(--btn);color:var(--btnT);display:grid;place-items:center;font-size:20px;transform:scale(0);animation:pop .45s cubic-bezier(.2,.9,.3,1.4) 1.05s forwards}
 .intro .tit{font-size:clamp(34px,10vw,46px);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0}
 .intro .tit span{display:block;opacity:0;transform:translateY(14px);animation:entra .6s ease forwards}
-.intro .tit span:nth-child(1){animation-delay:1.2s}.intro .tit span:nth-child(2){animation-delay:1.35s}.intro .tit span:nth-child(3){animation-delay:1.5s;margin-top:6px}
+.intro .tit span:nth-child(1){animation-delay:1.2s}.intro .tit span:nth-child(2){animation-delay:1.35s}.intro .tit span:nth-child(3){animation-delay:1.5s;color:var(--limeT)}
 .intro .card,.intro .sub{opacity:0;transform:translateY(14px);animation:entra .6s ease 1.9s forwards}
 .intro .sub{animation-delay:1.7s;margin:-8px 0 0}
 @keyframes sobe{to{height:var(--h)}}
@@ -272,7 +261,7 @@ function vAjustes(){
 }
 function intro(){
   return `<div class="intro"><div class="logo" aria-hidden="true"><i></i><i></i><i class="hatch"></i><b>✓</b></div>
-  <h2 class="tit"><span>Lança o dia.</span><span>O mês soma</span><span><em>sozinho.</em></span></h2>
+  <h2 class="tit"><span>Lança o dia.</span><span>O mês soma</span><span>sozinho.</span></h2>
   <p class="sub note" style="font-size:15px">Boas-vindas ao Quem Ganha Todo Dia.</p>
   <form class="card" id="formNome"><label for="nNome" style="margin-top:0;color:var(--ink);font-size:16px;font-weight:700">Como quer que a gente te chame?</label><input id="nNome" autocomplete="given-name" maxlength="30" placeholder="Teu nome" required><button class="go">Continuar</button></form></div>`;
 }
@@ -289,7 +278,6 @@ const VIEWS={mes:['Meu mês',vMes],hist:['Histórico',vHist],rec:['A receber',vR
 function render(){
   const semNome=!S.nome,w=!S.visto||semNome;
   $('fab').hidden=w||view==='aj';$('nav').hidden=w;
-  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=semNome?'#B4E33D':'#EEEEEE';
   if(semNome){$('app').innerHTML=intro();return}
   $('app').innerHTML=`<header><h1><i></i>Quem Ganha Todo Dia</h1>${w?'':`<button class="icon" data-a="${view==='aj'?'voltar':'ajustes'}">${view==='aj'?'Voltar':'Ajustes'}</button>`}</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
