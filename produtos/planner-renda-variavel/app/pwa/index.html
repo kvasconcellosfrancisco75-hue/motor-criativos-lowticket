@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quem Ganha Todo Dia</title>
 <meta name="description" content="Lança cada dinheiro que entra e cada gasto do trabalho e vê quanto ficou pra ti no mês.">
-<meta name="theme-color" content="#1F4D3A">
+<meta name="theme-color" content="#EEEEEE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Todo Dia">
@@ -14,83 +14,104 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, money tool for one person on a phone
-   IDEA the caderninho de caixa a manicure keeps in the bag, turned into an app
-   PICTURE the big "Ficou pra ti" card with the week bars under it
-   COLOUR creme ground, verde-escuro ink and card, terracota for actions, pêssego for inputs
-   TYPE Manrope 800 for figures + Manrope
-   LAYOUT one column, max 520px, fixed action bar at the bottom; same on laptop, centered */
-:root{color-scheme:light dark;--bg:light-dark(#FBF7F0,#13201a);--card:light-dark(#ffffff,#1b2c24);--ink:light-dark(#1d2a24,#eef1ec);--soft:light-dark(#6b6358,#a9b3ab);--verde:light-dark(#1F4D3A,#2f6e54);--terra:light-dark(#C9734A,#e08a5f);--pes:light-dark(#F6E3D8,#3a2a22);--line:light-dark(#e8dfd2,#2c3d35);--red:light-dark(#b3261e,#ff8a80)}
+/* VOICE everyday money tool, calm and clean like a modern banking dashboard
+   IDEA a pocket finance dashboard: white cards on soft grey, big black figures, hatched lime marks
+   PICTURE the "Ficou pra ti" card with week columns, plus the half-moon gauge of how much stayed
+   COLOUR grey ground, white cards, black ink, lime #9BCB3B leading, yellow and orange supporting
+   TYPE Plus Jakarta Sans 800 for figures + Plus Jakarta Sans
+   LAYOUT one column up to 560px on phone; on wide screens cards keep the same column, centered */
+:root{color-scheme:light dark;--bg:light-dark(#EEEEEE,#0f0f0f);--card:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#8a8a8a,#9a9a9a);--line:light-dark(#ececec,#2a2a2a);--ghost:light-dark(#f1f1f1,#242424);--lime:#9BCB3B;--lime2:#86B52C;--limeT:light-dark(#5e8a14,#b6e05a);--yel:#EDE65A;--org:#F4A35C;--orgT:light-dark(#c9651a,#ffb27a);--btn:light-dark(#111111,#f2f2f2);--btnT:light-dark(#ffffff,#111111);--red:light-dark(#d23c2a,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-.wrap{max-width:520px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:env(safe-area-inset-top,0px)}
-header h1{font-size:20px;margin:8px 0;letter-spacing:-.02em}
-.icon{background:none;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}
-.demo{background:var(--pes);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 12px}
-.demo button{background:none;border:0;text-decoration:underline;font-weight:700;font-size:14px;white-space:nowrap;min-height:36px}
-.mes{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
-.mes b{font-size:17px}
-.mes button{border:0;background:var(--card);border-radius:50%;width:44px;height:44px;font-size:20px;box-shadow:0 0 0 1px var(--line)}
-.hero{background:#1F4D3A;color:#fff;border-radius:22px;padding:20px}
-.hero small{opacity:.8;font-size:14px}
-.big{font-size:clamp(40px,12vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 14px;white-space:nowrap;transition:transform .25s}
-.big.pulse{transform:scale(1.06)}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.trio div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
-.trio span{display:block;font-size:12px;opacity:.85}
-.trio b{font-size:15px;white-space:nowrap}
-.casa{margin-top:10px;font-size:14px;display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
-h2{font-size:17px;margin:22px 0 8px;letter-spacing:-.01em}
-.card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 0 0 1px var(--line)}
-.sem{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
-.bar{height:14px;border-radius:7px;background:var(--pes);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--verde);border-radius:7px}
-.sem b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.row .t{font-weight:600}
-.row .s{font-size:13px;color:var(--soft)}
-.row .v{font-weight:800;white-space:nowrap}
-.pos{color:var(--verde)}.neg{color:var(--terra)}
-:root[data-theme=dark] .pos{color:#7fd1a8}
-.day{font-size:13px;font-weight:700;color:var(--soft);margin:16px 0 4px}
-.mini{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600}
-.late{color:var(--red);font-weight:700}
-.cx .meta{font-size:13px;color:var(--soft)}
-.cx .bar{height:12px;margin:8px 0}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.sal{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.03em;color:var(--verde);white-space:nowrap}
-:root[data-theme=dark] .sal{color:#7fd1a8}
-.note{font-size:13px;color:var(--soft)}
-.fab{position:fixed;left:0;right:0;bottom:56px;display:flex;gap:10px;justify-content:center;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));pointer-events:none}
-.fab button{pointer-events:auto;flex:1;max-width:244px;min-height:54px;border:0;border-radius:16px;font-weight:800;font-size:17px;color:#fff;background:var(--verde);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.fab button.g{background:var(--terra)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{border:0;background:none;min-height:56px;font-size:12px;font-weight:600;color:var(--soft)}
-nav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--terra)}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9}
-.sheet form,.sheet .box{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
-.sheet h3{margin:0 0 12px;font-size:19px}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--pes);color:var(--ink)}
-input.valor{font-size:30px;font-weight:800;padding:10px 12px}
+.wrap{max-width:560px;margin:0 auto;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(160px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:env(safe-area-inset-top,0px);margin-bottom:6px}
+header h1{font-size:17px;font-weight:800;margin:8px 0;letter-spacing:-.02em}
+header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--lime);margin-right:8px}
+.icon{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.demo{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;color:var(--soft)}
+.demo button{background:var(--ghost);border:0;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap;min-height:34px;padding:0 12px;color:var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:10px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ct{font-weight:700;font-size:15px}
+.cs{font-size:12px;color:var(--soft)}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mes{display:flex;align-items:center;gap:6px}
+.mes button{border:1px solid var(--line);background:var(--card);border-radius:10px;width:36px;height:36px;font-size:16px}
+.mes b{font-size:13px;font-weight:700;min-width:7.5em;text-align:center}
+.big{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:2px 0 2px;white-space:nowrap;transition:transform .25s;transform-origin:left}
+.big.pulse{transform:scale(1.05)}
+.delta{font-size:12px;color:var(--soft);white-space:nowrap}
+.up{color:var(--limeT);font-weight:700}.dn{color:var(--orgT);font-weight:700}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--soft);margin:14px 0 4px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--c)}
+.hatch{background:repeating-linear-gradient(135deg,var(--lime) 0 5px,var(--lime2) 5px 7px)}
+.hatchO{background:repeating-linear-gradient(135deg,var(--org) 0 5px,#e8914a 5px 7px)}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;height:170px;align-items:end;margin-top:10px;position:relative}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;position:relative}
+.col .tk{flex:1;width:100%;max-width:44px;background:var(--ghost);border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;position:relative}
+.col .tk i{display:block;width:100%;border-radius:10px 10px 0 0}
+.col .tk i.o{border-radius:0}
+.col small{font-size:11px;color:var(--soft);white-space:nowrap}
+.col.on small{color:var(--ink);font-weight:700}
+.tip{position:absolute;top:0;left:50%;transform:translate(-50%,-4px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:1}
+.stats .s1{padding:14px 0;border-bottom:1px solid var(--line)}
+.stats .s1:first-child{padding-top:0}.stats .s1:last-child{border-bottom:0;padding-bottom:0}
+.stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.gauge{position:relative;max-width:300px;margin:6px auto 0}
+.gauge svg{display:block;width:100%;height:auto}
+.gauge .gv{position:absolute;left:0;right:0;bottom:4px;text-align:center}
+.gauge .gv b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.seg{display:flex;gap:3px;height:22px;margin:12px 0 14px}
+.seg i{border-radius:6px;min-width:6px}
+.lst{display:grid;gap:8px;font-size:13px}
+.lst div{display:flex;justify-content:space-between;gap:10px}
+.lst span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c);vertical-align:-1px}
+.lst b{font-variant-numeric:tabular-nums}
+.prog{height:16px;background:var(--ghost);border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.prog i{display:block;height:100%;border-radius:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
+.av{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#111}
+.row .mid{flex:1}
+.row .t{font-weight:600;font-size:14px;line-height:1.3}
+.row .s{font-size:12px;color:var(--soft)}
+.row .v{font-weight:700;white-space:nowrap;text-align:right;font-size:14px}
+.row .st{display:block;font-size:11px;font-weight:600}
+.day{font-size:12px;font-weight:700;color:var(--soft);margin:4px 0 0}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:34px;padding:0 10px;font-size:12px;font-weight:700}
+.late{color:var(--red)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sal{font-size:clamp(36px,11vw,46px);font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.note{font-size:12.5px;color:var(--soft)}
+h2{font-size:15px;margin:16px 4px 8px}
+.fab{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;padding:8px max(14px,env(safe-area-inset-left,0px)) 8px max(14px,env(safe-area-inset-right,0px));pointer-events:none}
+.fab button{pointer-events:auto;flex:1;max-width:266px;min-height:52px;border:0;border-radius:14px;font-weight:700;font-size:16px;background:var(--btn);color:var(--btnT);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.fab button.g{background:var(--lime);color:#111}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;background:none;min-height:50px;font-size:11.5px;font-weight:600;color:var(--soft);border-radius:12px}
+nav button[aria-current=true]{color:var(--ink);background:var(--ghost);font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet form,.sheet .box{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:var(--soft)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02em}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
-.chips button[aria-pressed=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
-.go{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--verde);color:#fff;font-weight:800;font-size:17px;margin-top:18px}
-.ghost{width:100%;min-height:48px;border:0;background:none;font-weight:600;margin-top:6px}
-.danger{background:var(--red)!important}
-.welcome h2{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:24px 0 8px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#111}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--btn);color:var(--btnT);font-weight:700;font-size:16px;margin-top:16px}
+.ghost{width:100%;min-height:46px;border:0;background:none;font-weight:600;margin-top:4px}
+.danger{background:var(--red)!important;color:#fff!important}
+.welcome .card{padding:22px}
+.welcome h2{font-size:28px;line-height:1.1;letter-spacing:-.03em;margin:4px 0 8px}
 .step{display:flex;gap:12px;align-items:flex-start;margin:16px 0}
-.step b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center}
+.step b{flex:none;width:34px;height:34px;border-radius:10px;background:var(--lime);color:#111;display:grid;place-items:center}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.toggle input{width:52px;height:30px;accent-color:#1F4D3A}
+.toggle input{width:52px;height:28px;accent-color:#9BCB3B}
 @media (prefers-reduced-motion:reduce){.big{transition:none}}
 </style>
 </head>
@@ -143,44 +164,74 @@ const $=id=>document.getElementById(id);
 function aReceber(){return S.receber.filter(r=>!r.pago).reduce((s,r)=>s+(r.total-r.sinal),0)}
 function demo(){return temEx()?`<div class="demo"><span>Dados de exemplo, fictícios.</span><button data-a="limparEx">Apagar exemplos</button></div>`:''}
 
+const CORES=['#9BCB3B','#EDE65A','#F4A35C','#C9E58F','#6E9E22','#F7CFA6','#BDBDBD'];
+const tom=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%997;return CORES[h%5]};
+const ini=s=>(String(s).trim()[0]||'?').toUpperCase();
+const pct=(a,b)=>b?Math.round((a-b)/Math.abs(b)*1000)/10:null;
+const mesAntDe=m=>{const d=parse(m+'-01');d.setMonth(d.getMonth()-1);return mesDe(iso(d))};
+function delta(a,b,inv){const p=pct(a,b);if(p===null)return '<span class="delta">sem mês anterior pra comparar</span>';const bom=inv?p<=0:p>=0;
+  return `<span class="delta"><span class="${bom?'up':'dn'}">${p>=0?'↗':'↘'} ${Math.abs(p).toLocaleString('pt-BR')}%</span> vs ${mesSel===mesDe(hoje())?'mesmo período de ':''}${parse(mesAntDe(mesSel)+'-01').toLocaleDateString('pt-BR',{month:'long'})}</span>`}
+function seletorMes(){return `<div class="mes"><button data-a="mesAnt" aria-label="Mês anterior">‹</button><b>${nomeMes(mesSel)}</b><button data-a="mesProx" aria-label="Próximo mês">›</button></div>`}
+function gauge(p){const v=Math.max(0,Math.min(100,p));
+  return `<div class="gauge"><svg viewBox="0 0 300 165" aria-hidden="true"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#9BCB3B"/><rect width="2" height="8" fill="#86B52C"/></pattern></defs>
+  <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="var(--ghost)" stroke-width="34" stroke-linecap="round" pathLength="100"/>
+  ${v>0?`<path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="url(#hz)" stroke-width="34" stroke-linecap="round" pathLength="100" stroke-dasharray="${v} 100"/>`:''}</svg>
+  <div class="gv"><b>${Math.round(p)}%</b><span class="cs">do que entrou ficou pra ti</span></div></div>`}
+
 function vMes(){
-  const ent=soma(S.entradas,x=>mesDe(x.data)===mesSel),gas=soma(S.gastos,x=>mesDe(x.data)===mesSel),fic=ent-gas;
-  const casa=soma(S.casa,x=>mesDe(x.data)===mesSel);
-  const semanas=[];let w=segunda(mesSel+'-01');while(mesDe(w)<=mesSel&&w.slice(0,7)<=mesSel){semanas.push(w);w=addD(w,7);if(semanas.length>5)break}
-  const vals=semanas.map(s=>{const e=addD(s,6),f=x=>x.data>=s&&x.data<=e&&mesDe(x.data)===mesSel;return soma(S.entradas,f)-soma(S.gastos,f)});
-  const mx=Math.max(1,...vals);
-  return demo()+`<div class="mes"><button data-a="mesAnt" aria-label="Mês anterior">‹</button><b>${nomeMes(mesSel)}</b><button data-a="mesProx" aria-label="Próximo mês">›</button></div>
-  <div class="hero"><small>Ficou pra ti</small><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>
-  <div class="trio"><div><span>Entrou</span><b>${brl(ent)}</b></div><div><span>Foi pro trabalho</span><b>${brl(gas)}</b></div><div><span>A receber</span><b>${brl(aReceber())}</b></div></div>
-  ${S.usarCasa?`<div class="casa"><span>Contas da casa ${brl(casa)}</span><b>Sobra ${brl(fic-casa)}</b></div>`:''}</div>
-  <h2>Semana a semana</h2><div class="card">${semanas.map((s,i)=>`<div class="sem"><span>${ddmm(s)}</span><div class="bar"><i style="width:${Math.max(0,vals[i])/mx*100}%"></i></div><b class="${vals[i]<0?'neg':''}">${brl(vals[i])}</b></div>`).join('')}</div>
-  ${S.usarCasa?`<h2>Contas da casa</h2><div class="card">${S.casa.filter(x=>mesDe(x.data)===mesSel).map(x=>`<div class="row"><div><div class="t">${esc(x.conta)}</div><div class="s">${ddmm(x.data)}</div></div><span class="v">${brl(x.valor)}</span><button class="mini" data-a="delCasa" data-id="${x.id}">Apagar</button></div>`).join('')||'<p class="note">Nenhuma conta lançada neste mês.</p>'}<button class="mini" data-a="novaCasa">+ Conta da casa</button></div>`:''}`;
+  const noMes=m=>x=>mesDe(x.data)===m,ant=mesAntDe(mesSel);
+  const ent=soma(S.entradas,noMes(mesSel)),gas=soma(S.gastos,noMes(mesSel)),fic=ent-gas;
+  const corte=mesSel===mesDe(hoje())?hoje().slice(8):'31',noAnt=x=>mesDe(x.data)===ant&&x.data.slice(8)<=corte;
+  const entA=soma(S.entradas,noAnt),gasA=soma(S.gastos,noAnt),ficA=entA-gasA;
+  const casa=soma(S.casa,noMes(mesSel));
+  const semanas=[];let w=segunda(mesSel+'-01');while(w.slice(0,7)<=mesSel&&semanas.length<6){semanas.push(w);w=addD(w,7)}
+  const dados=semanas.map(s=>{const e=addD(s,6),f=x=>x.data>=s&&x.data<=e&&mesDe(x.data)===mesSel;return{s,e:soma(S.entradas,f),g:soma(S.gastos,f)}});
+  const mx=Math.max(1,...dados.map(d=>d.e)),atual=segunda(hoje());
+  const cats={};S.gastos.filter(noMes(mesSel)).forEach(x=>{cats[x.cat]=(cats[x.cat]||0)+Number(x.valor)});
+  const lc=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  return demo()+`<div class="ch" style="align-items:center;margin:4px 4px 10px"><h2 style="margin:0;font-size:20px">Meu mês</h2>${seletorMes()}</div><div class="card"><div class="cs">Ficou pra ti</div><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>${delta(fic,ficA)}
+  <div class="legend"><span style="--c:#9BCB3B">Ficou pra ti</span><span style="--c:#F4A35C">Foi pro trabalho</span></div>
+  <div class="cols">${dados.map(d=>{const on=d.s===atual;const hE=Math.max(0,d.e-d.g)/mx*100,hG=Math.min(d.g,d.e||d.g)/mx*100;
+    return `<div class="col${on?' on':''}">${on&&d.e?`<span class="tip">${brl(d.e-d.g)}</span>`:''}<div class="tk"><i class="hatch" style="height:${hE}%"></i><i class="hatchO o" style="height:${hG}%"></i></div><small>${ddmm(d.s)}</small></div>`}).join('')}</div>
+  <p class="cs" style="margin:10px 0 0">Cada coluna é uma semana, começando na segunda.</p></div>
+  <div class="card stats"><div class="s1"><div class="cs">Entrou</div><b>${brl(ent)}</b>${delta(ent,entA)}</div><div class="s1"><div class="cs">Foi pro trabalho</div><b>${brl(gas)}</b>${delta(gas,gasA,true)}</div><div class="s1"><div class="cs">Ainda tenho pra receber</div><b>${brl(aReceber())}</b><span class="delta">${S.receber.filter(r=>!r.pago).length} pendente(s)</span></div>
+  ${S.usarCasa?`<div class="s1"><div class="cs">Sobra depois da casa</div><b>${brl(fic-casa)}</b><span class="delta">Contas da casa: ${brl(casa)}</span></div>`:''}</div>
+  <div class="card"><div class="ch"><div><div class="ct">Saúde do mês</div><div class="cs">Quanto do que entrou ficou contigo</div></div></div>${ent?gauge(fic/ent*100):'<p class="note">Lança uma entrada pra ver.</p>'}</div>
+  <div class="card"><div class="ct">Para onde foi o gasto</div><div class="cs">Gastos do trabalho no mês</div>
+  ${lc.length?`<div class="big" style="font-size:30px;margin-top:8px">${brl(gas)}</div><div class="seg">${lc.map(([c,v],i)=>`<i style="flex:${v};background:${CORES[i%CORES.length]}"></i>`).join('')}</div>
+  <div class="lst">${lc.map(([c,v],i)=>`<div><span style="--c:${CORES[i%CORES.length]}">${esc(c)}</span><b>${Math.round(v/gas*100)}%</b></div>`).join('')}</div>`:'<p class="note">Nenhum gasto lançado neste mês.</p>'}</div>
+  ${S.usarCasa?`<div class="card"><div class="ch"><div><div class="ct">Contas da casa</div><div class="cs">${brl(casa)} no mês</div></div><button class="pill" data-a="novaCasa">+ Conta</button></div>${S.casa.filter(noMes(mesSel)).map(x=>`<div class="row"><div class="av" style="background:${tom(x.conta)}">${esc(ini(x.conta))}</div><div class="mid"><div class="t">${esc(x.conta)}</div><div class="s">${ddmm(x.data)}</div></div><span class="v">${brl(x.valor)}</span><button class="mini" data-a="delCasa" data-id="${x.id}">Apagar</button></div>`).join('')||'<p class="note">Nenhuma conta lançada neste mês.</p>'}</div>`:''}`;
 }
 function vHist(){
   const it=[...S.entradas.map(x=>({...x,tipo:'e'})),...S.gastos.map(x=>({...x,tipo:'g'}))].filter(x=>mesDe(x.data)===mesSel).sort((a,b)=>b.data.localeCompare(a.data));
-  if(!it.length)return `<h2>Histórico de ${nomeMes(mesSel)}</h2><p class="note">Nada lançado neste mês ainda. Toca em + Entrou quando o primeiro dinheiro cair.</p>`;
-  let out=demo()+`<h2>Histórico de ${nomeMes(mesSel)}</h2>`,dia='';
-  for(const x of it){if(x.data!==dia){if(dia)out+='</div>';dia=x.data;out+=`<div class="day">${cap(parse(dia).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div><div class="card">`}
-    out+=`<div class="row" data-a="editar" data-tipo="${x.tipo}" data-id="${x.id}"><div><div class="t">${esc(x.tipo==='e'?(x.cliente||'Entrada'):x.cat)}</div><div class="s">${esc(x.tipo==='e'?x.forma:(x.desc||'Gasto do trabalho'))}</div></div><span class="v ${x.tipo==='e'?'pos':'neg'}">${x.tipo==='e'?'+':'−'} ${brl(Number(x.valor))}</span></div>`}
-  return out+'</div><p class="note">Toca num lançamento pra editar ou apagar.</p>';
+  const topo=`<div class="card"><div class="ch"><div><div class="ct">Histórico</div><div class="cs">${it.length} lançamento(s)</div></div>${seletorMes()}</div></div>`;
+  if(!it.length)return topo+`<p class="note">Nada lançado neste mês ainda. Toca em + Entrou quando o primeiro dinheiro cair.</p>`;
+  let out=demo()+topo,dia='';
+  for(const x of it){if(x.data!==dia){if(dia)out+='</div>';dia=x.data;out+=`<div class="card" style="padding-block:12px"><div class="day">${cap(parse(dia).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div>`}
+    const nome=x.tipo==='e'?(x.cliente||'Entrada'):x.cat;
+    out+=`<div class="row" data-a="editar" data-tipo="${x.tipo}" data-id="${x.id}"><div class="av" style="background:${x.tipo==='e'?tom(nome):'#F7CFA6'}">${esc(ini(nome))}</div><div class="mid"><div class="t">${esc(nome)}</div><div class="s">${esc(x.tipo==='e'?x.forma:(x.desc||'Gasto do trabalho'))}</div></div><span class="v">${x.tipo==='e'?'+':'−'} ${brl(Number(x.valor))}<span class="st ${x.tipo==='e'?'up':'dn'}">${x.tipo==='e'?'Entrou':'Gastei'}</span></span></div>`}
+  return out+'</div><p class="note" style="margin-left:4px">Toca num lançamento pra editar ou apagar.</p>';
 }
 function vRec(){
   const ab=S.receber.filter(r=>!r.pago).sort((a,b)=>a.vence.localeCompare(b.vence)),t=hoje();
-  return demo()+`<h2>Quem me deve · ${brl(aReceber())}</h2><div class="card">${ab.map(r=>`<div class="row"><div><div class="t">${esc(r.cliente)}</div><div class="s ${r.vence<t?'late':''}">${r.vence<t?'Atrasado desde '+ddmm(r.vence):'Vence '+ddmm(r.vence)}${r.sinal?' · sinal '+brl(r.sinal):''}</div></div><div style="text-align:right"><div class="v">${brl(r.total-r.sinal)}</div><button class="mini" data-a="recebi" data-id="${r.id}">Recebi o resto</button></div></div>`).join('')||'<p class="note">Ninguém te devendo agora.</p>'}</div>
-  <button class="go" data-a="novoRec">+ Sinal ou fiado</button><p class="note">Ao tocar em Recebi o resto, o valor entra sozinho no teu mês.</p>`;
+  return demo()+`<div class="card"><div class="cs">Quem me deve</div><div class="big">${brl(aReceber())}</div><span class="delta">${ab.length} pendente(s)</span></div>
+  <div class="card">${ab.map(r=>`<div class="row"><div class="av" style="background:${tom(r.cliente)}">${esc(ini(r.cliente))}</div><div class="mid"><div class="t">${esc(r.cliente)}</div><div class="s">${r.sinal?'Sinal '+brl(r.sinal)+' · ':''}vence ${ddmm(r.vence)}</div></div><div class="v">${brl(r.total-r.sinal)}<span class="st ${r.vence<t?'late':'dn'}">${r.vence<t?'Atrasado':'A receber'}</span><button class="mini" data-a="recebi" data-id="${r.id}" style="margin-top:6px">Recebi o resto</button></div></div>`).join('')||'<p class="note">Ninguém te devendo agora.</p>'}</div>
+  <button class="go" data-a="novoRec">+ Sinal ou fiado</button><p class="note" style="margin:8px 4px">Ao tocar em Recebi o resto, o valor entra sozinho no teu mês.</p>`;
 }
 function vCx(){
-  return demo()+`<h2>Minhas caixinhas</h2>${S.caixinhas.map(c=>{const tem=soma(S.movs,m=>m.cx===c.id),p=c.meta?Math.min(100,Math.max(0,tem/c.meta*100)):0;
-  return `<div class="card cx" style="margin-bottom:10px"><div class="row" style="padding:0;border:0"><b>${esc(c.nome)}</b><span class="v">${brl(tem)}</span></div><div class="bar"><i style="width:${p}%"></i></div><div class="row" style="padding:0;border:0"><span class="meta">Meta ${brl(c.meta)} · ${Math.round(p)}%</span><div class="acts"><button class="mini" data-a="mov" data-s="1" data-id="${c.id}">Separar</button><button class="mini" data-a="mov" data-s="-1" data-id="${c.id}">Tirar</button></div></div></div>`}).join('')}
-  <button class="go" data-a="novaCx">+ Nova caixinha</button>`;
+  const tot=S.caixinhas.reduce((a,c)=>a+soma(S.movs,m=>m.cx===c.id),0);
+  return demo()+`<div class="card"><div class="ch"><div><div class="cs">Guardado nas caixinhas</div><div class="big">${brl(tot)}</div></div><button class="pill" data-a="novaCx">+ Caixinha</button></div></div>
+  <div class="card">${S.caixinhas.map(c=>{const tem=soma(S.movs,m=>m.cx===c.id),p=c.meta?Math.min(100,Math.max(0,tem/c.meta*100)):0;
+  return `<div style="padding:10px 0"><div class="ch"><div class="ct">${esc(c.nome)}</div><div class="cs" style="white-space:nowrap"><b style="color:var(--ink)">${brl(tem)}</b> / ${brl(c.meta)}</div></div><div class="prog"><i class="hatch" style="width:${p}%"></i></div><div class="ch"><span class="cs">${Math.round(p)}% da meta</span><div class="acts"><button class="mini" data-a="mov" data-s="1" data-id="${c.id}">Separar</button><button class="mini" data-a="mov" data-s="-1" data-id="${c.id}">Tirar</button></div></div></div>`}).join('')||'<p class="note">Nenhuma caixinha ainda.</p>'}</div>`;
 }
 function vSal(){
-  const atual=segunda(hoje()),ws=[1,2,3,4].map(k=>addD(atual,-7*k));
+  const atual=segunda(hoje()),ws=[4,3,2,1].map(k=>addD(atual,-7*k));
   const linhas=ws.map(s=>{const e=addD(s,6),f=x=>x.data>=s&&x.data<=e;return{s,v:soma(S.entradas,f)-soma(S.gastos,f),tem:S.entradas.some(f)}});
-  const ok=linhas.every(l=>l.tem),min=Math.max(0,Math.min(...linhas.map(l=>l.v))),med=linhas.reduce((a,l)=>a+l.v,0)/4;
-  return demo()+`<h2>Meu salário da semana</h2><div class="card">${ok?`<div class="note">Dá pra tirar pra ti toda semana</div><div class="sal">${brl(min)}</div><div class="note">Média das 4 semanas, só pra comparar: ${brl(med)}</div>`:`<p><b>Lança pelo menos 4 semanas pra ver tua sugestão.</b></p>`}</div>
-  <h2>Últimas 4 semanas completas</h2><div class="card">${linhas.map(l=>`<div class="row"><span>Semana de ${ddmm(l.s)}</span><span class="v">${l.tem?brl(l.v):'sem lançamento'}</span></div>`).join('')}</div>
-  <p class="note">A sugestão usa a tua semana mais fraca das últimas 4. É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
+  const ok=linhas.every(l=>l.tem),min=Math.max(0,Math.min(...linhas.map(l=>l.v))),med=linhas.reduce((a,l)=>a+l.v,0)/4,mx=Math.max(1,...linhas.map(l=>l.v));
+  return demo()+`<div class="card"><div class="cs">Meu salário da semana</div>${ok?`<div class="sal">${brl(min)}</div><span class="delta">Média das 4 semanas, só pra comparar: <b style="color:var(--ink)">${brl(med)}</b></span>`:`<p><b>Lança pelo menos 4 semanas pra ver tua sugestão.</b></p>`}</div>
+  <div class="card"><div class="ct">Últimas 4 semanas completas</div><div class="cs">Ficou pra ti em cada semana</div>
+  <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...linhas.map(x=>x.v));return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:''}<div class="tk"><i class="${fraca?'hatch':''}" style="height:${Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div></div>
+  <p class="note" style="margin:8px 4px">A sugestão usa a tua semana mais fraca das últimas 4 (a listrada). É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
 }
 function vAjustes(){
   return `<h2>Ajustes</h2><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
@@ -191,18 +242,18 @@ function vAjustes(){
   <h2>Apagar tudo</h2><div class="card"><button class="go danger" data-a="apagarTudo">Apagar todos os meus dados</button></div>`;
 }
 function welcome(){
-  return `<div class="welcome"><h2>Lança cada dinheiro. O mês soma sozinho.</h2><p class="note">Feito pra quem ganha por serviço, sem salário fixo.</p>
+  return `<div class="welcome"><div class="card"><h2>Lança cada dinheiro. O mês soma sozinho.</h2><p class="note">Feito pra quem ganha por serviço, sem salário fixo.</p>
   <div class="step"><b>1</b><div>Caiu dinheiro? Toca em <b>+ Entrou</b>, digita o valor e pronto. Cliente e forma são opcionais.</div></div>
   <div class="step"><b>2</b><div>Gastou pra trabalhar (gasolina, material, maquininha)? Toca em <b>+ Gastei</b>.</div></div>
   <div class="step"><b>3</b><div>Abre <b>Meu mês</b> e vê quanto ficou pra ti, sem fazer conta.</div></div>
-  <div class="card"><b>Colocar na tela do celular</b><p class="note">No iPhone: Safari, botão Compartilhar, Adicionar à Tela de Início. No Android: Chrome, menu de três pontinhos, Adicionar à tela inicial.</p></div>
+  </div><div class="card"><b>Colocar na tela do celular</b><p class="note">No iPhone: Safari, botão Compartilhar, Adicionar à Tela de Início. No Android: Chrome, menu de três pontinhos, Adicionar à tela inicial.</p></div>
   <button class="go" data-a="comecar">Começar</button><p class="note">Vem com dados de exemplo fictícios pra tu ver funcionando. Apaga quando quiser.</p></div>`;
 }
 const VIEWS={mes:['Meu mês',vMes],hist:['Histórico',vHist],rec:['A receber',vRec],cx:['Caixinhas',vCx],sal:['Salário',vSal]};
 function render(){
   const w=!S.visto;
   $('fab').hidden=w||view==='aj';$('nav').hidden=w;
-  $('app').innerHTML=`<header><h1>Quem Ganha Todo Dia</h1>${w?'':`<button class="icon" data-a="${view==='aj'?'voltar':'ajustes'}">${view==='aj'?'Voltar':'Ajustes'}</button>`}</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
+  $('app').innerHTML=`<header><h1><i></i>Quem Ganha Todo Dia</h1>${w?'':`<button class="icon" data-a="${view==='aj'?'voltar':'ajustes'}">${view==='aj'?'Voltar':'Ajustes'}</button>`}</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
   if(pulse){pulse=false;requestAnimationFrame(()=>setTimeout(()=>{const b=$('big');b&&b.classList.remove('pulse')},250))}
 }
@@ -226,7 +277,7 @@ function formEntrou(x){
 }
 function formGastei(x){
   abrir(`<form><h3>${x?'Editar gasto':'Gastei pra trabalhar'}</h3>${valIn(x&&x.valor)}<label>Categoria</label>${chips('cat',S.cats,x?x.cat:S.cats[0])}<label for="fDesc">Descrição (opcional)</label><input id="fDesc" value="${esc(x?x.desc:'')}"><label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
-  <button class="go" style="background:var(--terra)">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
+  <button class="go">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
     const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cat:g('cat')||'Outro',desc:f.fDesc.value.trim(),data:f.fData.value||hoje()};
     if(x)Object.assign(x,o,{ex:0});else S.gastos.push(o);mesSel=mesDe(o.data);fim()});
   delBtn(x,'gastos');
