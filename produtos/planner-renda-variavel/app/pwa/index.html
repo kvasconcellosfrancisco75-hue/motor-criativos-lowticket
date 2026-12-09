@@ -176,6 +176,7 @@ function exemplo(){
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entradas)S=exemplo();
+if(/[?&]boasvindas\b/.test(location.search)){S.nome='';S.visto=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view='mes',mesSel=mesDe(hoje()),pulse=false;
 const temEx=()=>['entradas','gastos','receber','caixinhas','movs'].some(k=>S[k].some(x=>x.ex));
