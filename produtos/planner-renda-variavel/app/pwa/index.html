@@ -242,8 +242,8 @@ const tom=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%997;retu
 const ini=s=>(String(s).trim()[0]||'?').toUpperCase();
 const pct=(a,b)=>b?Math.round((a-b)/Math.abs(b)*1000)/10:null;
 const mesAntDe=m=>{const d=parse(m+'-01');d.setMonth(d.getMonth()-1);return mesDe(iso(d))};
-function delta(a,b,inv){const p=pct(a,b);if(p===null)return '';const bom=inv?p<=0:p>=0;
-  return `<span class="delta"><span class="${bom?'up':'dn'}">${p>=0?'↗':'↘'} ${Math.abs(p).toLocaleString('pt-BR')}%</span> vs ${mesSel===mesDe(hoje())?'mesmo período de ':''}${parse(mesAntDe(mesSel)+'-01').toLocaleDateString('pt-BR',{month:'long'})}</span>`}
+function delta(a,b,inv,curto){const p=pct(a,b);if(p===null)return '';const bom=inv?p<=0:p>=0;const seta=`<span class="${bom?'up':'dn'}">${p>=0?'↗':'↘'} ${Math.abs(p).toLocaleString('pt-BR')}%</span>`;
+  return curto?`<span class="delta">${seta}</span>`:`<span class="delta">${seta} vs ${mesSel===mesDe(hoje())?'mesmo período de ':''}${parse(mesAntDe(mesSel)+'-01').toLocaleDateString('pt-BR',{month:'long'})}</span>`}
 function seletorMes(){return `<div class="mes"><button data-a="mesAnt" aria-label="Mês anterior">‹</button><b>${nomeMes(mesSel)}</b><button data-a="mesProx" aria-label="Próximo mês">›</button></div>`}
 function gauge(p){const v=Math.max(0,Math.min(100,p));
   return `<div class="gauge"><svg viewBox="0 0 300 165" aria-hidden="true"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#9BCB3B"/><rect width="2" height="8" fill="#86B52C"/></pattern></defs>
@@ -275,7 +275,7 @@ function vMes(){
   const topo=`<div class="ch" style="align-items:center;margin:0 4px 10px"><p class="oi" style="margin:0">${saudacao()}</p>${seletorMes()}</div>`;
   if(vazio)return avisos()+topo+`<div class="card vazio"><div class="cs">Lucro</div><div class="big">${brl(0)}</div><p style="margin:12px 0 4px;font-weight:700;font-size:16px">Seu mês começa aqui.</p><p class="note" style="margin:0">Toque em <b>+ Entrou</b> e lance o último dinheiro que caiu. Leva uns 10 segundos. Depois é só repetir a cada serviço.</p></div>`;
   return demo()+avisos()+topo+`<div class="card"><div class="cs">Lucro</div><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>${delta(fic,ficA)}</div>
-  <div class="card stats"><div class="s1"><div class="cs">Entrou</div><b>${brl(ent)}</b>${delta(ent,entA)}</div><div class="s1"><div class="cs">Foi pro trabalho</div><b>${brl(gas)}</b>${delta(gas,gasA,true)}</div><div class="s1"><div class="cs">A receber</div><b>${brl(aReceber())}</b>${S.receber.some(r=>!r.pago)?`<span class="delta">${S.receber.filter(r=>!r.pago).length} pendente(s)</span>`:''}</div>
+  <div class="card stats"><div class="s1"><div class="cs">Entrou</div><b>${brl(ent)}</b>${delta(ent,entA,false,true)}</div><div class="s1"><div class="cs">Foi pro trabalho</div><b>${brl(gas)}</b>${delta(gas,gasA,true,true)}</div><div class="s1"><div class="cs">A receber</div><b>${brl(aReceber())}</b>${S.receber.some(r=>!r.pago)?`<span class="delta">${S.receber.filter(r=>!r.pago).length} pendente(s)</span>`:''}</div>
   ${S.usarCasa?`<div class="s1"><div class="cs">Sobra depois da casa</div><b>${brl(fic-casa)}</b><span class="delta">Contas da casa: ${brl(casa)}</span></div>`:''}</div>
   <div class="card"><div class="ct">Semana a semana</div><div class="legend"><span style="--c:#9BCB3B">Lucro</span><span style="--c:#F4A35C">Foi pro trabalho</span></div>
   <div class="cols">${dados.map(d=>{const on=d.s===atual;const hE=Math.max(0,d.e-d.g)/mx*100,hG=Math.min(d.g,d.e||d.g)/mx*100;
