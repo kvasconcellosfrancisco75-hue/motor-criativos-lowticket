@@ -71,6 +71,14 @@ h1 em{font-style:normal;color:var(--destaque)}
 .alerta b{font-weight:800}
 .puxa{margin:34px auto 0;max-width:620px;text-align:center;font-size:clamp(19px,5vw,25px);line-height:1.35;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .puxa em{font-style:normal;color:var(--destaque)}
+.d3{background:radial-gradient(ellipse 90% 50% at 50% 0%,rgba(155,203,59,.10),rgba(155,203,59,0) 70%),var(--escuro);padding:68px 16px 76px}
+.d3 h2{margin:0 auto;max-width:640px;text-align:center;font-size:clamp(28px,7.4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.d3 h2 em{font-style:normal;color:var(--destaque)}
+.lista{list-style:none;margin:36px auto 0;padding:0;max-width:680px;display:grid;gap:12px}
+.lista li{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 16px 16px 14px;font-size:16px;line-height:1.5;color:var(--suave);text-wrap:pretty}
+.lista li b{color:var(--texto);font-weight:700}
+.ck{flex:none;width:28px;height:28px;border-radius:50%;background:var(--botao);display:grid;place-items:center;margin-top:-1px}
+@media (min-width:760px){.lista{gap:14px}.lista li{font-size:17px;padding:20px 22px 20px 18px}}
 .revela{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .revela.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.revela{opacity:1;transform:none;transition:none}}
@@ -118,6 +126,19 @@ h1 em{font-style:normal;color:var(--destaque)}
     </div>
     <p class="puxa revela">E se, a cada cliente atendido, você já soubesse na hora <em>quanto sobra pra você?</em></p>
   </div>
+</section>
+
+<!-- DOBRA 3 · É PRA MIM -->
+<section class="d3" aria-labelledby="t3">
+  <h2 id="t3" class="revela">Este aplicativo é <em>para você?</em></h2>
+  <ul class="lista">
+    <li class="revela"><span class="ck" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Você ganha por cliente, por dia ou por serviço</b> e nunca sabe quanto vai entrar no mês que vem.</span></li>
+    <li class="revela"><span class="ck" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Você já baixou planilha</b> e travou logo na primeira célula, que pedia um salário que você não tem.</span></li>
+    <li class="revela"><span class="ck" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Você paga material, gasolina ou aplicativo do próprio bolso</b> e não sabe quanto disso come o que você ganhou.</span></li>
+    <li class="revela"><span class="ck" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Você recebe sinal, Pix e dinheiro vivo</b> e às vezes nem lembra quem ainda está te devendo.</span></li>
+    <li class="revela"><span class="ck" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Você anota tudo no caderno,</b> mas cansou de fazer a conta na mão no fim do mês.</span></li>
+    <li class="revela"><span class="ck" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Você não quer pagar assinatura todo mês</b> por mais um aplicativo que vive mudando de preço.</span></li>
+  </ul>
 </section>
 
 <script>
