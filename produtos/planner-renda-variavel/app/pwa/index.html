@@ -48,6 +48,9 @@ header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;backgr
 .sug:empty{display:none}
 .sug button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;padding:0 12px;font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aviso{border:1px solid var(--lime)}
+.dots{display:flex;gap:8px}
+.dots i{flex:1;height:10px;border-radius:5px;background:var(--ghost)}
+.dots i.on{background:var(--lime)}
 .gear{width:44px;height:44px;padding:0!important;justify-content:center}
 .icon{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .demo{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;color:var(--soft)}
@@ -295,11 +298,13 @@ function vCx(){
 function vSal(){
   const atual=segunda(hoje()),ws=[4,3,2,1].map(k=>addD(atual,-7*k));
   const linhas=ws.map(s=>{const e=addD(s,6),f=x=>x.data>=s&&x.data<=e;return{s,v:soma(S.entradas,f)-soma(S.gastos,f),tem:S.entradas.some(f)}});
-  const ok=linhas.every(l=>l.tem),min=Math.max(0,Math.min(...linhas.map(l=>l.v))),med=linhas.reduce((a,l)=>a+l.v,0)/4,mx=Math.max(1,...linhas.map(l=>l.v));
-  return demo()+`<div class="card"><div class="cs">Meu salário da semana</div>${ok?`<div class="sal">${brl(min)}</div><span class="delta">Média das 4 semanas, só pra comparar: <b style="color:var(--ink)">${brl(med)}</b></span>`:`<p><b>Lança pelo menos 4 semanas pra ver tua sugestão.</b></p>`}</div>
-  <div class="card"><div class="ct">Últimas 4 semanas completas</div><div class="cs">Lucro de cada semana</div>
-  <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...linhas.map(x=>x.v));return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:''}<div class="tk"><i class="${fraca?'hatch':''}" style="height:${Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div></div>
-  <p class="note" style="margin:8px 4px">A sugestão usa a tua semana mais fraca das últimas 4 (a listrada). É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
+  const n=linhas.filter(l=>l.tem).length,ok=n===4,vs=linhas.map(l=>l.v),min=Math.max(0,Math.min(...vs)),med=vs.reduce((a,b)=>a+b,0)/4,mx=Math.max(1,...vs);
+  const topo=ok?`<div class="cs">Podes tirar pra ti, por semana</div><div class="sal">${brl(min)}</div><p class="note" style="margin:6px 0 0;font-size:14px">É o lucro da tua semana mais fraca das últimas 4. Nas outras, tu ganhou o mesmo ou mais.</p><p class="note" style="margin:8px 0 0">Média das 4 semanas, só pra comparar: <b style="color:var(--ink)">${brl(med)}</b></p>`
+   :`<div class="cs">Salário da semana</div><div class="ct" style="font-size:20px;line-height:1.25;margin:6px 0 10px">Tu lançou ${n} de 4 semanas</div><div class="dots">${linhas.map(l=>`<i class="${l.tem?'on':''}"></i>`).join('')}</div><p class="note" style="margin:12px 0 0;font-size:14px">Quando as 4 últimas semanas tiverem entradas lançadas, o app mostra aqui quanto tu pode tirar pra ti por semana.</p><p class="note" style="margin:8px 0 0">A semana atual só conta depois que terminar (domingo).</p>`;
+  return demo()+`<div class="card">${topo}</div>
+  <div class="card"><div class="ct">Lucro das últimas 4 semanas</div><div class="cs">Semanas de segunda a domingo</div>
+  <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...vs);return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:`<span class="cs" style="font-size:11px">sem entradas</span>`}<div class="tk"><i class="${fraca?'hatch':''}" style="height:${Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div>${ok?'<p class="cs" style="margin:10px 0 0">Listrada: a semana mais fraca.</p>':''}</div>
+  <p class="note" style="margin:8px 4px">É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
 }
 function lista(k,ph){return `${S[k].length?'':`<p class="note" style="margin:0">Nada por aqui. Acrescenta no + quando quiser.</p>`}<div class="tags">${S[k].map((c,i)=>`<span class="tag">${esc(c)}<button data-a="delItem" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(c)}">×</button></span>`).join('')}</div>
   <form class="addrow" data-add="${k}"><input placeholder="${ph}" maxlength="30" aria-label="${ph}"><button aria-label="Adicionar">${PLUS}</button></form>`}
