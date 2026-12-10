@@ -348,7 +348,7 @@ function nomes(){const m=new Map();const add=(n,d)=>{n=String(n||'').trim();if(!
   S.entradas.forEach(x=>add(x.cliente,x.data));S.gastos.forEach(x=>add(x.desc,x.data));S.receber.forEach(x=>add(x.cliente,x.data));return [...m.values()]}
 function sugerir(inp){const box=document.querySelector(`.sug[data-for=${inp.id}]`);if(!box)return;const q=norm(inp.value);
   let l=nomes().filter(o=>norm(o.n)!==q&&(!q||norm(o.n).split(/[\s,]+/).some(w=>w.startsWith(q))||norm(o.n).startsWith(q)));
-  l.sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);l=l.slice(0,4);
+  l.sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);l=l.slice(0,q?6:4);
   box.innerHTML=l.map(o=>`<button type="button" data-sug="${esc(o.n)}">${esc(o.n)}</button>`).join('')}
 function chips(name,opts,sel,novo){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" aria-pressed="${o===sel}">${esc(o)}</button>`).join('')}${novo?`<button type="button" class="maisc" data-novo aria-pressed="${!opts.length}" aria-label="${novo}">${PLUS}</button>`:''}</div>${novo?`<input id="novo-${name}" ${opts.length?'hidden':''} maxlength="30" placeholder="${novo}" style="margin-top:8px">`:''}`}
 function abrir(html,onSubmit){
