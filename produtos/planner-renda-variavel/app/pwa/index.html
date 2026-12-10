@@ -81,9 +81,12 @@ header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;backgr
 .col small{font-size:11px;color:var(--soft);white-space:nowrap}
 .col.on small{color:var(--ink);font-weight:700}
 .tip{position:absolute;top:0;left:50%;transform:translate(-50%,-4px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:1}
-.stats .s1{padding:14px 0;border-bottom:1px solid var(--line)}
-.stats .s1:first-child{padding-top:0}.stats .s1:last-child{border-bottom:0;padding-bottom:0}
-.stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.card.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding:16px 14px}
+.stats .s1{min-width:0}
+.stats .s1:nth-child(n+4){grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.stats .cs{font-size:12px;line-height:1.25;min-height:30px}
+.stats .delta{font-size:11px;line-height:1.3;display:block;white-space:normal;margin-top:2px}
+.stats b{display:block;font-size:17px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .gauge{position:relative;max-width:300px;margin:6px auto 0}
 .gauge svg{display:block;width:100%;height:auto}
 .gauge .gv{position:absolute;left:0;right:0;bottom:4px;text-align:center}
