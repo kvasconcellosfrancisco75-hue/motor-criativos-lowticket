@@ -59,10 +59,11 @@ h1 em{font-style:normal;color:var(--destaque)}
 .foto{aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#1a1a1a}
 .foto img{width:100%;height:100%;object-fit:cover}
 .vaga{width:100%;height:100%;display:grid;place-items:center;border:2px dashed var(--destaque);border-radius:22px;color:var(--destaque);font-weight:600;font-size:14px}
-.balao{position:relative;background:#fff;color:#111;font-size:14.5px;line-height:1.4;font-weight:600;border-radius:18px;padding:12px 15px;box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:290px;margin:10px 0 0}
-.balao::after{content:"";position:absolute;bottom:-7px;width:16px;height:16px;background:#fff;transform:rotate(45deg);border-radius:3px}
-.balao.l::after{left:24px}.balao.r::after{right:24px}
-.balao.r{margin-left:auto}
+.balao{position:absolute;z-index:2;background:#fff;color:#111;font-size:13.5px;line-height:1.38;font-weight:600;border-radius:16px;padding:10px 13px;box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:230px;margin:0}
+.balao::after{content:"";position:absolute;bottom:-6px;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.balao.l::after{left:22px}.balao.r::after{right:22px}
+.cena2{padding:54px 0 64px}
+.b1{left:-6px;top:0}.b2{right:-6px;top:38%}.b3{left:-6px;bottom:4px}
 .alerta{position:relative;background:var(--claro);color:#111;border-radius:22px;padding:30px 22px 24px;margin:40px auto 0;max-width:680px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.35)}
 .alerta::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--destaque)}
 .alerta .ic{width:46px;height:46px;border-radius:50%;background:#111;display:grid;place-items:center;margin-bottom:14px}
@@ -74,9 +75,10 @@ h1 em{font-style:normal;color:var(--destaque)}
 .revela.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.revela{opacity:1;transform:none;transition:none}}
 @media (min-width:760px){
-  .cena2{padding:40px 0}
-  .balao{position:absolute;margin:0;z-index:2}
-  .b1{left:-150px;top:60px}.b2{right:-160px;top:44%}.b3{left:-120px;bottom:40px}
+  .cena2{padding:30px 0}
+  .balao{font-size:14.5px;max-width:270px;padding:12px 15px}
+  .b1{left:-90px;top:70px}.b2{right:-100px;top:46%}.b3{left:-70px;bottom:50px}
+}
 }
 </style>
 </head>
