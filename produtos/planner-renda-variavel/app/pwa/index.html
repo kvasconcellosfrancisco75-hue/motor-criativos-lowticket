@@ -277,7 +277,7 @@ function vSal(){
   <p class="note" style="margin:8px 4px">A sugestão usa a tua semana mais fraca das últimas 4 (a listrada). É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
 }
 function vAjustes(){
-  return `<h2>Ajustes</h2><div class="card"><label for="aNome" style="margin-top:0">Meu nome</label><input id="aNome" maxlength="30" value="${esc(S.nome)}"></div><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
+  return `<div class="card"><label for="aNome" style="margin-top:0">Meu nome</label><input id="aNome" maxlength="30" value="${esc(S.nome)}"></div><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
   <h2>Minhas categorias de gasto</h2><div class="card"><textarea id="cats" rows="5">${esc(S.cats.join('\n'))}</textarea><p class="note">Uma por linha. Muda, apaga ou acrescenta.</p>
   ${S.usarCasa?`<label for="contas">Minhas contas da casa</label><textarea id="contas" rows="5">${esc(S.contas.join('\n'))}</textarea>`:''}<button class="go" data-a="salvarAj">Salvar</button></div>
   <h2>Cópia de segurança</h2><div class="card"><p class="note">Teus dados ficam só neste celular. Faz uma cópia de vez em quando e manda pra ti mesma no WhatsApp ou no e-mail. Se trocar de celular, é com ela que tu recupera tudo.</p><button class="go" data-a="baixar">Baixar cópia (arquivo)</button><label for="arq">Restaurar de um arquivo de cópia</label><input type="file" id="arq" accept=".json,application/json"><span class="note" id="arqMsg"></span><p class="note" style="margin-top:16px">Ou, se preferir, copia o texto:</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="mini" data-a="copiar" style="margin-top:8px">Copiar</button> <span class="note" id="copMsg"></span>
@@ -321,7 +321,7 @@ function render(){
   const semNome=!S.nome,w=!S.visto||semNome;
   $('fab').hidden=w||view==='aj';$('nav').hidden=w;
   if(semNome){$('app').innerHTML=intro();return}
-  $('app').innerHTML=`<header><h1><i></i>Quem Ganha Todo Dia</h1>${w?'':`${view==='aj'?'<button class="icon" data-a="voltar">Voltar</button>':`<button class="icon gear" data-a="ajustes" aria-label="Ajustes" title="Ajustes">${GEAR}</button>`}`}</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
+  $('app').innerHTML=(view==='aj'&&!w?`<header style="justify-content:flex-start;gap:12px"><button class="icon gear" data-a="voltar" aria-label="Voltar" title="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button><h1>Ajustes</h1>`:`<header><h1><i></i>Quem Ganha Todo Dia</h1>${w?'':`<button class="icon gear" data-a="ajustes" aria-label="Ajustes" title="Ajustes">${GEAR}</button>`}`)+`</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
   if(pulse){pulse=false;requestAnimationFrame(()=>setTimeout(()=>{const b=$('big');b&&b.classList.remove('pulse')},250))}
 }
