@@ -44,6 +44,9 @@ header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;backgr
 .addrow button{flex:none;width:48px;border:0;border-radius:12px;background:var(--btn);color:var(--btnT);display:grid;place-items:center}
 .addrow .pen,.maisc .pen{color:inherit}
 .chips .maisc{min-width:44px;display:inline-grid;place-items:center;padding:0}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sug:empty{display:none}
+.sug button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;padding:0 12px;font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gear{width:44px;height:44px;padding:0!important;justify-content:center}
 .icon{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .demo{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;color:var(--soft)}
@@ -340,26 +343,35 @@ function render(){
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
   if(pulse){pulse=false;requestAnimationFrame(()=>setTimeout(()=>{const b=$('big');b&&b.classList.remove('pulse')},250))}
 }
+const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function nomes(){const m=new Map();const add=(n,d)=>{n=String(n||'').trim();if(!n)return;const k=norm(n);const o=m.get(k)||{n,c:0,d:''};o.c++;if(d>=o.d){o.d=d;o.n=n}m.set(k,o)};
+  S.entradas.forEach(x=>add(x.cliente,x.data));S.gastos.forEach(x=>add(x.desc,x.data));S.receber.forEach(x=>add(x.cliente,x.data));return [...m.values()]}
+function sugerir(inp){const box=document.querySelector(`.sug[data-for=${inp.id}]`);if(!box)return;const q=norm(inp.value);
+  let l=nomes().filter(o=>norm(o.n)!==q&&(!q||norm(o.n).split(/[\s,]+/).some(w=>w.startsWith(q))||norm(o.n).startsWith(q)));
+  l.sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);l=l.slice(0,4);
+  box.innerHTML=l.map(o=>`<button type="button" data-sug="${esc(o.n)}">${esc(o.n)}</button>`).join('')}
 function chips(name,opts,sel,novo){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" aria-pressed="${o===sel}">${esc(o)}</button>`).join('')}${novo?`<button type="button" class="maisc" data-novo aria-pressed="${!opts.length}" aria-label="${novo}">${PLUS}</button>`:''}</div>${novo?`<input id="novo-${name}" ${opts.length?'hidden':''} maxlength="30" placeholder="${novo}" style="margin-top:8px">`:''}`}
 function abrir(html,onSubmit){
   $('modal').innerHTML=`<div class="sheet" id="sh">${html}</div>`;
   const sh=$('sh'),f=sh.querySelector('form');
-  sh.addEventListener('click',e=>{if(e.target===sh||e.target.dataset.close!=null)fechar();const c=e.target.closest('[data-chips] button');if(c){c.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===c));const ni=$('novo-'+c.parentNode.dataset.chips);if(ni){ni.hidden=c.dataset.novo==null;if(!ni.hidden)ni.focus()}}});
+  sh.addEventListener('click',e=>{const sg=e.target.closest('[data-sug]');if(sg){const box=sg.parentNode,inp=$(box.dataset.for);inp.value=sg.dataset.sug;box.innerHTML='';return}if(e.target===sh||e.target.dataset.close!=null)fechar();const c=e.target.closest('[data-chips] button');if(c){c.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===c));const ni=$('novo-'+c.parentNode.dataset.chips);if(ni){ni.hidden=c.dataset.novo==null;if(!ni.hidden)ni.focus()}}});
   if(f)f.addEventListener('submit',e=>{e.preventDefault();const g=n=>{const c=f.querySelector(`[data-chips=${n}] [aria-pressed=true]`);if(c&&c.dataset.novo!=null){const ni=$('novo-'+n),v=ni?ni.value.trim():'';const k=n==='cat'?'cats':'contas';if(v&&!S[k].includes(v))S[k].push(v);return v}return c?c.textContent:''};onSubmit(f,g)});
+  sh.addEventListener('input',e=>{if(e.target.matches('#fCli,#fDesc,#rCli'))sugerir(e.target)});
+  sh.addEventListener('focusin',e=>{if(e.target.matches('#fCli,#fDesc,#rCli'))sugerir(e.target)});
   const v=sh.querySelector('input.valor');v&&setTimeout(()=>v.focus(),50);
 }
 const fechar=()=>{$('modal').innerHTML=''};
 const num=v=>Number(String(v).replace(/\./g,'').replace(',','.'))||0;
 const valIn=v=>`<label for="fValor">Valor</label><input class="valor" id="fValor" inputmode="decimal" placeholder="0,00" value="${v?String(v).replace('.',','):''}" required>`;
 function formEntrou(x){
-  abrir(`<form><h3>${x?'Editar entrada':'Entrou dinheiro'}</h3>${valIn(x&&x.valor)}<label for="fCli">Cliente ou serviço (opcional)</label><input id="fCli" value="${esc(x?x.cliente:'')}"><label>Forma</label>${chips('forma',FORMAS,x?x.forma:'Pix')}<label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
+  abrir(`<form><h3>${x?'Editar entrada':'Entrou dinheiro'}</h3>${valIn(x&&x.valor)}<label for="fCli">Cliente ou serviço (opcional)</label><input id="fCli" autocomplete="off" value="${esc(x?x.cliente:'')}"><div class="sug" data-for="fCli"></div><label>Forma</label>${chips('forma',FORMAS,x?x.forma:'Pix')}<label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
   <button class="go">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
     const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cliente:f.fCli.value.trim(),forma:g('forma')||'Outro',data:f.fData.value||hoje()};
     if(x)Object.assign(x,o,{ex:0});else S.entradas.push(o);mesSel=mesDe(o.data);fim()});
   delBtn(x,'entradas');
 }
 function formGastei(x){
-  abrir(`<form><h3>${x?'Editar gasto':'Gastei pra trabalhar'}</h3>${valIn(x&&x.valor)}<label>Categoria</label>${chips('cat',S.cats,x?x.cat:S.cats[0],'Nova categoria')}<label for="fDesc">Descrição (opcional)</label><input id="fDesc" value="${esc(x?x.desc:'')}"><label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
+  abrir(`<form><h3>${x?'Editar gasto':'Gastei pra trabalhar'}</h3>${valIn(x&&x.valor)}<label>Categoria</label>${chips('cat',S.cats,x?x.cat:S.cats[0],'Nova categoria')}<label for="fDesc">Descrição (opcional)</label><input id="fDesc" autocomplete="off" value="${esc(x?x.desc:'')}"><div class="sug" data-for="fDesc"></div><label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
   <button class="go">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
     const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cat:g('cat')||'Sem categoria',desc:f.fDesc.value.trim(),data:f.fData.value||hoje()};
     if(x)Object.assign(x,o,{ex:0});else S.gastos.push(o);mesSel=mesDe(o.data);fim()});
@@ -374,7 +386,7 @@ const A={
   mesProx(){const d=parse(mesSel+'-01');d.setMonth(d.getMonth()+1);mesSel=mesDe(iso(d));render()},
   editar(el){const x=(el.dataset.tipo==='e'?S.entradas:S.gastos).find(y=>y.id===el.dataset.id);el.dataset.tipo==='e'?formEntrou(x):formGastei(x)},
   recebi(el){const r=S.receber.find(y=>y.id===el.dataset.id);r.pago=true;S.entradas.push({id:uid(),data:hoje(),valor:r.total-r.sinal,cliente:r.cliente+' (resto)',forma:'Pix'});save();render()},
-  novoRec(){abrir(`<form><h3>Sinal ou fiado</h3><label for="rCli">Cliente</label><input id="rCli" required><label for="rTot">Valor total do serviço</label><input id="rTot" inputmode="decimal" required><label for="rSin">Sinal que já recebi</label><input id="rSin" inputmode="decimal" placeholder="0,00"><label for="rVen">Vence em</label><input type="date" id="rVen" value="${addD(hoje(),7)}"><label class="note" style="font-weight:400">Se recebeu sinal, ele já entra no teu mês agora.</label><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{
+  novoRec(){abrir(`<form><h3>Sinal ou fiado</h3><label for="rCli">Cliente</label><input id="rCli" autocomplete="off" required><div class="sug" data-for="rCli"></div><label for="rTot">Valor total do serviço</label><input id="rTot" inputmode="decimal" required><label for="rSin">Sinal que já recebi</label><input id="rSin" inputmode="decimal" placeholder="0,00"><label for="rVen">Vence em</label><input type="date" id="rVen" value="${addD(hoje(),7)}"><label class="note" style="font-weight:400">Se recebeu sinal, ele já entra no teu mês agora.</label><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{
     const tot=num(f.rTot.value),sin=num(f.rSin.value);if(tot<=0)return;S.receber.push({id:uid(),data:hoje(),cliente:f.rCli.value.trim(),total:tot,sinal:sin,vence:f.rVen.value||hoje(),pago:false});
     if(sin>0)S.entradas.push({id:uid(),data:hoje(),valor:sin,cliente:f.rCli.value.trim()+' (sinal)',forma:'Pix'});fim()})},
   novaCx(){abrir(`<form><h3>Nova caixinha</h3><label for="cN">Nome</label><input id="cN" required placeholder="Ex.: Férias de janeiro"><label for="cM">Meta</label><input id="cM" inputmode="decimal" required><button class="go">Criar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{S.caixinhas.push({id:uid(),nome:f.cN.value.trim(),meta:num(f.cM.value)});fim()})},
