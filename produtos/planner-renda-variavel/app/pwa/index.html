@@ -287,7 +287,7 @@ function vSal(){
   <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...linhas.map(x=>x.v));return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:''}<div class="tk"><i class="${fraca?'hatch':''}" style="height:${Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div></div>
   <p class="note" style="margin:8px 4px">A sugestão usa a tua semana mais fraca das últimas 4 (a listrada). É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
 }
-function lista(k,ph){return `<div class="tags">${S[k].map((c,i)=>`<span class="tag">${esc(c)}${S[k].length>1?`<button data-a="delItem" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(c)}">×</button>`:''}</span>`).join('')}</div>
+function lista(k,ph){return `${S[k].length?'':`<p class="note" style="margin:0">Nada por aqui. Acrescenta no + quando quiser.</p>`}<div class="tags">${S[k].map((c,i)=>`<span class="tag">${esc(c)}<button data-a="delItem" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(c)}">×</button></span>`).join('')}</div>
   <form class="addrow" data-add="${k}"><input placeholder="${ph}" maxlength="30" aria-label="${ph}"><button aria-label="Adicionar">${PLUS}</button></form>`}
 function vAjustes(){
   return `<div class="card"><label for="aNome" style="margin-top:0">Meu nome ${PEN}</label><input id="aNome" maxlength="30" value="${esc(S.nome)}"></div><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
@@ -340,7 +340,7 @@ function render(){
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
   if(pulse){pulse=false;requestAnimationFrame(()=>setTimeout(()=>{const b=$('big');b&&b.classList.remove('pulse')},250))}
 }
-function chips(name,opts,sel,novo){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" aria-pressed="${o===sel}">${esc(o)}</button>`).join('')}${novo?`<button type="button" class="maisc" data-novo aria-label="${novo}">${PLUS}</button>`:''}</div>${novo?`<input id="novo-${name}" hidden maxlength="30" placeholder="${novo}" style="margin-top:8px">`:''}`}
+function chips(name,opts,sel,novo){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" aria-pressed="${o===sel}">${esc(o)}</button>`).join('')}${novo?`<button type="button" class="maisc" data-novo aria-pressed="${!opts.length}" aria-label="${novo}">${PLUS}</button>`:''}</div>${novo?`<input id="novo-${name}" ${opts.length?'hidden':''} maxlength="30" placeholder="${novo}" style="margin-top:8px">`:''}`}
 function abrir(html,onSubmit){
   $('modal').innerHTML=`<div class="sheet" id="sh">${html}</div>`;
   const sh=$('sh'),f=sh.querySelector('form');
@@ -361,7 +361,7 @@ function formEntrou(x){
 function formGastei(x){
   abrir(`<form><h3>${x?'Editar gasto':'Gastei pra trabalhar'}</h3>${valIn(x&&x.valor)}<label>Categoria</label>${chips('cat',S.cats,x?x.cat:S.cats[0],'Nova categoria')}<label for="fDesc">Descrição (opcional)</label><input id="fDesc" value="${esc(x?x.desc:'')}"><label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
   <button class="go">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
-    const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cat:g('cat')||'Outro',desc:f.fDesc.value.trim(),data:f.fData.value||hoje()};
+    const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cat:g('cat')||'Sem categoria',desc:f.fDesc.value.trim(),data:f.fData.value||hoje()};
     if(x)Object.assign(x,o,{ex:0});else S.gastos.push(o);mesSel=mesDe(o.data);fim()});
   delBtn(x,'gastos');
 }
@@ -379,9 +379,9 @@ const A={
     if(sin>0)S.entradas.push({id:uid(),data:hoje(),valor:sin,cliente:f.rCli.value.trim()+' (sinal)',forma:'Pix'});fim()})},
   novaCx(){abrir(`<form><h3>Nova caixinha</h3><label for="cN">Nome</label><input id="cN" required placeholder="Ex.: Férias de janeiro"><label for="cM">Meta</label><input id="cM" inputmode="decimal" required><button class="go">Criar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{S.caixinhas.push({id:uid(),nome:f.cN.value.trim(),meta:num(f.cM.value)});fim()})},
   mov(el){const c=S.caixinhas.find(y=>y.id===el.dataset.id),s=Number(el.dataset.s);abrir(`<form><h3>${s>0?'Separar pra':'Tirar de'} ${esc(c.nome)}</h3>${valIn()}<button class="go">${s>0?'Separar':'Tirar'}</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{const v=num(f.fValor.value);if(v<=0)return;S.movs.push({id:uid(),cx:c.id,valor:v*s,data:hoje()});fim()})},
-  novaCasa(){abrir(`<form><h3>Conta da casa</h3>${valIn()}<label>Conta</label>${chips('conta',S.contas,S.contas[0],'Nova conta')}<label for="fData">Data</label><input type="date" id="fData" value="${hoje()}"><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{const v=num(f.fValor.value);if(v<=0)return;S.casa.push({id:uid(),valor:v,conta:g('conta')||'Outra',data:f.fData.value||hoje()});fim()})},
+  novaCasa(){abrir(`<form><h3>Conta da casa</h3>${valIn()}<label>Conta</label>${chips('conta',S.contas,S.contas[0],'Nova conta')}<label for="fData">Data</label><input type="date" id="fData" value="${hoje()}"><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{const v=num(f.fValor.value);if(v<=0)return;S.casa.push({id:uid(),valor:v,conta:g('conta')||'Sem nome',data:f.fData.value||hoje()});fim()})},
   delCasa(el){S.casa=S.casa.filter(x=>x.id!==el.dataset.id);save();render()},
-  delItem(el){const k=el.dataset.k;if(S[k].length>1){S[k].splice(Number(el.dataset.i),1);save();render()}},
+  delItem(el){const k=el.dataset.k;S[k].splice(Number(el.dataset.i),1);save();render()},
   copiar(){const t=$('bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('copMsg').textContent='Copiado.').catch(()=>$('copMsg').textContent='Seleciona o texto e copia segurando o dedo.')},
   baixar(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='copia-quem-ganha-todo-dia-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
   restaurar(){try{const d=JSON.parse($('rest').value);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}catch(e){$('restMsg').textContent='Esse texto não é uma cópia válida.'}},
