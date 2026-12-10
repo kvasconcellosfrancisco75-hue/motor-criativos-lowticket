@@ -36,6 +36,14 @@ header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;backgr
 .pen{vertical-align:-2px;color:var(--soft);flex:none}
 .ed{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ghost);color:var(--soft)}
 .ed .pen{vertical-align:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--ghost);border-radius:10px;padding:0 4px 0 12px;min-height:38px;font-size:14px;font-weight:600}
+.tag button{border:0;background:none;width:30px;height:30px;font-size:18px;color:var(--soft);border-radius:8px}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1}
+.addrow button{flex:none;width:48px;border:0;border-radius:12px;background:var(--btn);color:var(--btnT);display:grid;place-items:center}
+.addrow .pen,.maisc .pen{color:inherit}
+.chips .maisc{min-width:44px;display:inline-grid;place-items:center;padding:0}
 .gear{width:44px;height:44px;padding:0!important;justify-content:center}
 .icon{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .demo{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;color:var(--soft)}
@@ -279,10 +287,12 @@ function vSal(){
   <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...linhas.map(x=>x.v));return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:''}<div class="tk"><i class="${fraca?'hatch':''}" style="height:${Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div></div>
   <p class="note" style="margin:8px 4px">A sugestão usa a tua semana mais fraca das últimas 4 (a listrada). É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
 }
+function lista(k,ph){return `<div class="tags">${S[k].map((c,i)=>`<span class="tag">${esc(c)}${S[k].length>1?`<button data-a="delItem" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(c)}">×</button>`:''}</span>`).join('')}</div>
+  <form class="addrow" data-add="${k}"><input placeholder="${ph}" maxlength="30" aria-label="${ph}"><button aria-label="Adicionar">${PLUS}</button></form>`}
 function vAjustes(){
   return `<div class="card"><label for="aNome" style="margin-top:0">Meu nome ${PEN}</label><input id="aNome" maxlength="30" value="${esc(S.nome)}"></div><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
-  <h2>Minhas categorias de gasto ${PEN}</h2><div class="card"><textarea id="cats" rows="5">${esc(S.cats.join('\n'))}</textarea><p class="note">Uma por linha. Muda, apaga ou acrescenta.</p>
-  ${S.usarCasa?`<label for="contas">Minhas contas da casa ${PEN}</label><textarea id="contas" rows="5">${esc(S.contas.join('\n'))}</textarea>`:''}<button class="go" data-a="salvarAj">Salvar</button></div>
+  <h2>Minhas categorias de gasto ${PLUS}</h2><div class="card">${lista('cats','Nova categoria')}</div>
+  ${S.usarCasa?`<h2>Minhas contas da casa ${PLUS}</h2><div class="card">${lista('contas','Nova conta')}</div>`:''}
   <h2>Cópia de segurança</h2><div class="card"><p class="note">Teus dados ficam só neste celular. Faz uma cópia de vez em quando e manda pra ti mesma no WhatsApp ou no e-mail. Se trocar de celular, é com ela que tu recupera tudo.</p><button class="go" data-a="baixar">Baixar cópia (arquivo)</button><label for="arq">Restaurar de um arquivo de cópia</label><input type="file" id="arq" accept=".json,application/json"><span class="note" id="arqMsg"></span><p class="note" style="margin-top:16px">Ou, se preferir, copia o texto:</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="mini" data-a="copiar" style="margin-top:8px">Copiar</button> <span class="note" id="copMsg"></span>
   <label for="rest">Restaurar: cola o texto aqui</label><textarea id="rest" rows="3"></textarea><button class="mini" data-a="restaurar" style="margin-top:8px">Restaurar</button> <span class="note" id="restMsg"></span></div>
   <h2>Apagar tudo</h2><div class="card"><button class="go danger" data-a="apagarTudo">Apagar todos os meus dados</button></div>`;
@@ -320,6 +330,7 @@ function welcome(){
 }
 const VIEWS={mes:['Meu mês',vMes],hist:['Histórico',vHist],rec:['A receber',vRec],cx:['Caixinhas',vCx],sal:['Salário',vSal]};
 const PEN='<svg class="pen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const PLUS='<svg class="pen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function render(){
   const semNome=!S.nome,w=!S.visto||semNome;
@@ -329,12 +340,12 @@ function render(){
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
   if(pulse){pulse=false;requestAnimationFrame(()=>setTimeout(()=>{const b=$('big');b&&b.classList.remove('pulse')},250))}
 }
-function chips(name,opts,sel){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" aria-pressed="${o===sel}">${esc(o)}</button>`).join('')}</div>`}
+function chips(name,opts,sel,novo){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" aria-pressed="${o===sel}">${esc(o)}</button>`).join('')}${novo?`<button type="button" class="maisc" data-novo aria-label="${novo}">${PLUS}</button>`:''}</div>${novo?`<input id="novo-${name}" hidden maxlength="30" placeholder="${novo}" style="margin-top:8px">`:''}`}
 function abrir(html,onSubmit){
   $('modal').innerHTML=`<div class="sheet" id="sh">${html}</div>`;
   const sh=$('sh'),f=sh.querySelector('form');
-  sh.addEventListener('click',e=>{if(e.target===sh||e.target.dataset.close!=null)fechar();const c=e.target.closest('[data-chips] button');if(c){c.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===c));}});
-  if(f)f.addEventListener('submit',e=>{e.preventDefault();const g=n=>{const c=f.querySelector(`[data-chips=${n}] [aria-pressed=true]`);return c?c.textContent:''};onSubmit(f,g)});
+  sh.addEventListener('click',e=>{if(e.target===sh||e.target.dataset.close!=null)fechar();const c=e.target.closest('[data-chips] button');if(c){c.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===c));const ni=$('novo-'+c.parentNode.dataset.chips);if(ni){ni.hidden=c.dataset.novo==null;if(!ni.hidden)ni.focus()}}});
+  if(f)f.addEventListener('submit',e=>{e.preventDefault();const g=n=>{const c=f.querySelector(`[data-chips=${n}] [aria-pressed=true]`);if(c&&c.dataset.novo!=null){const ni=$('novo-'+n),v=ni?ni.value.trim():'';const k=n==='cat'?'cats':'contas';if(v&&!S[k].includes(v))S[k].push(v);return v}return c?c.textContent:''};onSubmit(f,g)});
   const v=sh.querySelector('input.valor');v&&setTimeout(()=>v.focus(),50);
 }
 const fechar=()=>{$('modal').innerHTML=''};
@@ -348,7 +359,7 @@ function formEntrou(x){
   delBtn(x,'entradas');
 }
 function formGastei(x){
-  abrir(`<form><h3>${x?'Editar gasto':'Gastei pra trabalhar'}</h3>${valIn(x&&x.valor)}<label>Categoria</label>${chips('cat',S.cats,x?x.cat:S.cats[0])}<label for="fDesc">Descrição (opcional)</label><input id="fDesc" value="${esc(x?x.desc:'')}"><label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
+  abrir(`<form><h3>${x?'Editar gasto':'Gastei pra trabalhar'}</h3>${valIn(x&&x.valor)}<label>Categoria</label>${chips('cat',S.cats,x?x.cat:S.cats[0],'Nova categoria')}<label for="fDesc">Descrição (opcional)</label><input id="fDesc" value="${esc(x?x.desc:'')}"><label for="fData">Data</label><input type="date" id="fData" value="${x?x.data:hoje()}">
   <button class="go">Salvar</button>${x?'<button type="button" class="ghost" data-del>Apagar</button>':''}<button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{
     const v=num(f.fValor.value);if(v<=0)return;const o={id:x?x.id:uid(),valor:v,cat:g('cat')||'Outro',desc:f.fDesc.value.trim(),data:f.fData.value||hoje()};
     if(x)Object.assign(x,o,{ex:0});else S.gastos.push(o);mesSel=mesDe(o.data);fim()});
@@ -368,17 +379,17 @@ const A={
     if(sin>0)S.entradas.push({id:uid(),data:hoje(),valor:sin,cliente:f.rCli.value.trim()+' (sinal)',forma:'Pix'});fim()})},
   novaCx(){abrir(`<form><h3>Nova caixinha</h3><label for="cN">Nome</label><input id="cN" required placeholder="Ex.: Férias de janeiro"><label for="cM">Meta</label><input id="cM" inputmode="decimal" required><button class="go">Criar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{S.caixinhas.push({id:uid(),nome:f.cN.value.trim(),meta:num(f.cM.value)});fim()})},
   mov(el){const c=S.caixinhas.find(y=>y.id===el.dataset.id),s=Number(el.dataset.s);abrir(`<form><h3>${s>0?'Separar pra':'Tirar de'} ${esc(c.nome)}</h3>${valIn()}<button class="go">${s>0?'Separar':'Tirar'}</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,f=>{const v=num(f.fValor.value);if(v<=0)return;S.movs.push({id:uid(),cx:c.id,valor:v*s,data:hoje()});fim()})},
-  novaCasa(){abrir(`<form><h3>Conta da casa</h3>${valIn()}<label>Conta</label>${chips('conta',S.contas,S.contas[0])}<label for="fData">Data</label><input type="date" id="fData" value="${hoje()}"><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{const v=num(f.fValor.value);if(v<=0)return;S.casa.push({id:uid(),valor:v,conta:g('conta'),data:f.fData.value||hoje()});fim()})},
+  novaCasa(){abrir(`<form><h3>Conta da casa</h3>${valIn()}<label>Conta</label>${chips('conta',S.contas,S.contas[0],'Nova conta')}<label for="fData">Data</label><input type="date" id="fData" value="${hoje()}"><button class="go">Salvar</button><button type="button" class="ghost" data-close>Cancelar</button></form>`,(f,g)=>{const v=num(f.fValor.value);if(v<=0)return;S.casa.push({id:uid(),valor:v,conta:g('conta')||'Outra',data:f.fData.value||hoje()});fim()})},
   delCasa(el){S.casa=S.casa.filter(x=>x.id!==el.dataset.id);save();render()},
-  salvarAj(){S.usarCasa=$('tCasa').checked;const nm=$('aNome').value.trim();if(nm)S.nome=nm;const l=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);const c=l($('cats').value);if(c.length)S.cats=c;if($('contas')){const k=l($('contas').value);if(k.length)S.contas=k}save();render()},
+  delItem(el){const k=el.dataset.k;if(S[k].length>1){S[k].splice(Number(el.dataset.i),1);save();render()}},
   copiar(){const t=$('bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('copMsg').textContent='Copiado.').catch(()=>$('copMsg').textContent='Seleciona o texto e copia segurando o dedo.')},
   baixar(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='copia-quem-ganha-todo-dia-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
   restaurar(){try{const d=JSON.parse($('rest').value);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}catch(e){$('restMsg').textContent='Esse texto não é uma cópia válida.'}},
   apagarTudo(el){if(el.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=exemplo();S.visto=true;S.nome='';for(const k of['entradas','gastos','receber','caixinhas','movs','casa'])S[k]=[];save();view='mes';render()}else{el.dataset.ok=1;el.textContent='Tem certeza? Toca de novo pra apagar tudo'}}
 };
 document.addEventListener('click',e=>{if(e.target.closest('#modal'))return;const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;render();scrollTo(0,0);return}const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a)});
-document.addEventListener('submit',e=>{if(e.target.id!=='formNome')return;e.preventDefault();const nm=$('nNome').value.trim();if(!nm)return;S.nome=nm;save();render();scrollTo(0,0)});
-document.addEventListener('change',e=>{if(e.target.id==='arq'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}).catch(()=>{$('arqMsg').textContent='Esse arquivo não é uma cópia válida.'});return}if(e.target.id==='tCasa'){S.usarCasa=e.target.checked;save();render()}});
+document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.add;if(k){e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v&&!S[k].includes(v)){S[k].push(v);save()}render();const n=document.querySelector(`[data-add=${k}] input`);n&&n.focus();return}if(e.target.id!=='formNome')return;e.preventDefault();const nm=$('nNome').value.trim();if(!nm)return;S.nome=nm;save();render();scrollTo(0,0)});
+document.addEventListener('change',e=>{if(e.target.id==='arq'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}).catch(()=>{$('arqMsg').textContent='Esse arquivo não é uma cópia válida.'});return}if(e.target.id==='aNome'){const nm=e.target.value.trim();if(nm){S.nome=nm;save()}else e.target.value=S.nome;return}if(e.target.id==='tCasa'){S.usarCasa=e.target.checked;save();render()}});
 $('bEntrou').onclick=()=>formEntrou();$('bGastei').onclick=()=>formGastei();
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
