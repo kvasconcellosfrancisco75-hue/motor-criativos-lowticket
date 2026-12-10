@@ -50,6 +50,34 @@ h1 em{font-style:normal;color:var(--destaque)}
   .palco{margin:0;width:100%;max-width:460px;justify-self:end}
   .etq.a{left:-30px}.etq.b{right:-20px}
 }
+
+/* DOBRA 2 */
+.d2{background:var(--preto);padding:64px 16px 72px}
+.d2-in{max-width:820px;margin:0 auto}
+.tit{margin:0 0 30px;text-align:center;font-size:clamp(24px,6.4vw,38px);line-height:1.15;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.cena2{position:relative;max-width:520px;margin:0 auto;padding:0 0 8px}
+.foto{aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#1a1a1a}
+.foto img{width:100%;height:100%;object-fit:cover}
+.vaga{width:100%;height:100%;display:grid;place-items:center;border:2px dashed var(--destaque);border-radius:22px;color:var(--destaque);font-weight:600;font-size:14px}
+.balao{position:relative;background:#fff;color:#111;font-size:14.5px;line-height:1.4;font-weight:600;border-radius:18px;padding:12px 15px;box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:290px;margin:10px 0 0}
+.balao::after{content:"";position:absolute;bottom:-7px;width:16px;height:16px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.balao.l::after{left:24px}.balao.r::after{right:24px}
+.balao.r{margin-left:auto}
+.alerta{position:relative;background:var(--claro);color:#111;border-radius:22px;padding:30px 22px 24px;margin:40px auto 0;max-width:680px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.alerta::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--destaque)}
+.alerta .ic{width:46px;height:46px;border-radius:50%;background:#111;display:grid;place-items:center;margin-bottom:14px}
+.alerta p{margin:0;font-size:16.5px;line-height:1.6}
+.alerta b{font-weight:800}
+.puxa{margin:34px auto 0;max-width:620px;text-align:center;font-size:clamp(19px,5vw,25px);line-height:1.35;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.puxa em{font-style:normal;color:var(--destaque)}
+.revela{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.revela.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.revela{opacity:1;transform:none;transition:none}}
+@media (min-width:760px){
+  .cena2{padding:40px 0}
+  .balao{position:absolute;margin:0;z-index:2}
+  .b1{left:-150px;top:60px}.b2{right:-160px;top:44%}.b3{left:-120px;bottom:40px}
+}
 </style>
 </head>
 <body>
@@ -71,6 +99,29 @@ h1 em{font-style:normal;color:var(--destaque)}
     </div>
   </div>
 </section>
+
+<!-- DOBRA 2 · DIÁLOGO INTERNO -->
+<section class="d2" aria-labelledby="t2">
+  <div class="d2-in">
+    <h2 id="t2" class="tit revela">Eu conheço bem a sua realidade...</h2>
+    <div class="cena2">
+      <p class="balao l b1 revela">"Ganho dinheiro todo dia e, no fim do mês, não sei quanto ganhei."</p>
+      <div class="foto revela"><div class="vaga">dobra2-foto.png</div></div>
+      <p class="balao r b2 revela">"Trabalho pra caramba e nunca sobra nada pra mim."</p>
+      <p class="balao l b3 revela">"Toda planilha pede salário fixo. E eu não tenho."</p>
+    </div>
+    <div class="alerta revela" role="note">
+      <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9BCB3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+      <p><b>A verdade é que</b> o seu dinheiro entra picado, um pouco por dia, e sai do mesmo bolso que a gasolina, o material e o mercado. Sem ninguém somar, ele parece muito quando entra e some quando o mês fecha. O caderno anota, mas não faz a conta.</p>
+    </div>
+    <p class="puxa revela">E se, a cada cliente atendido, você já soubesse na hora <em>quanto sobra pra você?</em></p>
+  </div>
+</section>
+
+<script>
+(()=>{const els=document.querySelectorAll('.revela');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('on'));return}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>io.observe(e))})();
+</script>
 
 </body>
 </html>
