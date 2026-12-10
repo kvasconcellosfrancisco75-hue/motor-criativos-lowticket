@@ -33,6 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:env(safe-area-inset-top,0px);margin-bottom:6px}
 header h1{font-size:17px;font-weight:800;margin:8px 0;letter-spacing:-.02em}
 header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--lime);margin-right:8px}
+.gear{width:44px;height:44px;padding:0!important;justify-content:center}
 .icon{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .demo{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;color:var(--soft)}
 .demo button{background:var(--ghost);border:0;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap;min-height:34px;padding:0 12px;color:var(--ink)}
@@ -315,11 +316,12 @@ function welcome(){
   <p class="w-cap" style="text-align:center;margin:10px 8px 0">Vem com dados de exemplo fictícios.<br>Apaga quando quiser.</p></div>`;
 }
 const VIEWS={mes:['Meu mês',vMes],hist:['Histórico',vHist],rec:['A receber',vRec],cx:['Caixinhas',vCx],sal:['Salário',vSal]};
+const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function render(){
   const semNome=!S.nome,w=!S.visto||semNome;
   $('fab').hidden=w||view==='aj';$('nav').hidden=w;
   if(semNome){$('app').innerHTML=intro();return}
-  $('app').innerHTML=`<header><h1><i></i>Quem Ganha Todo Dia</h1>${w?'':`<button class="icon" data-a="${view==='aj'?'voltar':'ajustes'}">${view==='aj'?'Voltar':'Ajustes'}</button>`}</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
+  $('app').innerHTML=`<header><h1><i></i>Quem Ganha Todo Dia</h1>${w?'':`${view==='aj'?'<button class="icon" data-a="voltar">Voltar</button>':`<button class="icon gear" data-a="ajustes" aria-label="Ajustes" title="Ajustes">${GEAR}</button>`}`}</header>`+(w?welcome():view==='aj'?vAjustes():VIEWS[view][1]());
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-v="${k}" aria-current="${k===view}">${n}</button>`).join('');
   if(pulse){pulse=false;requestAnimationFrame(()=>setTimeout(()=>{const b=$('big');b&&b.classList.remove('pulse')},250))}
 }
