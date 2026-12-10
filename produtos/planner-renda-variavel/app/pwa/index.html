@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quem Ganha Todo Dia</title>
-<meta name="description" content="Lança cada dinheiro que entra e cada gasto do trabalho e vê quanto ficou pra ti no mês.">
+<meta name="description" content="Lança cada dinheiro que entra e cada gasto do trabalho e vê o lucro do mês.">
 <meta name="theme-color" content="#EEEEEE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
 <style>
 /* VOICE everyday money tool, calm and clean like a modern banking dashboard
    IDEA a pocket finance dashboard: white cards on soft grey, big black figures, hatched lime marks
-   PICTURE the "Ficou pra ti" card with week columns, plus the half-moon gauge of how much stayed
+   PICTURE the "Lucro" card with week columns, plus the half-moon gauge of how much stayed
    COLOUR grey ground, white cards, black ink, lime #9BCB3B leading, yellow and orange supporting
    TYPE Plus Jakarta Sans 800 for figures + Plus Jakarta Sans
    LAYOUT one column up to 560px on phone; on wide screens cards keep the same column, centered */
@@ -219,7 +219,7 @@ function gauge(p){const v=Math.max(0,Math.min(100,p));
   return `<div class="gauge"><svg viewBox="0 0 300 165" aria-hidden="true"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#9BCB3B"/><rect width="2" height="8" fill="#86B52C"/></pattern></defs>
   <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="var(--ghost)" stroke-width="34" stroke-linecap="round" pathLength="100"/>
   ${v>0?`<path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="url(#hz)" stroke-width="34" stroke-linecap="round" pathLength="100" stroke-dasharray="${v} 100"/>`:''}</svg>
-  <div class="gv"><b>${Math.round(p)}%</b><span class="cs">do que entrou ficou pra ti</span></div></div>`}
+  <div class="gv"><b>${Math.round(p)}%</b><span class="cs">do que entrou virou lucro</span></div></div>`}
 
 function vMes(){
   const noMes=m=>x=>mesDe(x.data)===m,ant=mesAntDe(mesSel);
@@ -232,14 +232,14 @@ function vMes(){
   const mx=Math.max(1,...dados.map(d=>d.e)),atual=segunda(hoje());
   const cats={};S.gastos.filter(noMes(mesSel)).forEach(x=>{cats[x.cat]=(cats[x.cat]||0)+Number(x.valor)});
   const lc=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
-  return demo()+`<p class="oi">${saudacao()}</p><div class="ch" style="align-items:center;margin:0 4px 10px"><h2 style="margin:0;font-size:20px">Meu mês</h2>${seletorMes()}</div><div class="card"><div class="cs">Ficou pra ti</div><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>${delta(fic,ficA)}
-  <div class="legend"><span style="--c:#9BCB3B">Ficou pra ti</span><span style="--c:#F4A35C">Foi pro trabalho</span></div>
+  return demo()+`<p class="oi">${saudacao()}</p><div class="ch" style="align-items:center;margin:0 4px 10px"><h2 style="margin:0;font-size:20px">Meu mês</h2>${seletorMes()}</div><div class="card"><div class="cs">Lucro</div><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>${delta(fic,ficA)}
+  <div class="legend"><span style="--c:#9BCB3B">Lucro</span><span style="--c:#F4A35C">Foi pro trabalho</span></div>
   <div class="cols">${dados.map(d=>{const on=d.s===atual;const hE=Math.max(0,d.e-d.g)/mx*100,hG=Math.min(d.g,d.e||d.g)/mx*100;
     return `<div class="col${on?' on':''}">${on&&d.e?`<span class="tip">${brl(d.e-d.g)}</span>`:''}<div class="tk"><i class="hatch" style="height:${hE}%"></i><i class="hatchO o" style="height:${hG}%"></i></div><small>${ddmm(d.s)}</small></div>`}).join('')}</div>
   <p class="cs" style="margin:10px 0 0">Cada coluna é uma semana, começando na segunda.</p></div>
   <div class="card stats"><div class="s1"><div class="cs">Entrou</div><b>${brl(ent)}</b>${delta(ent,entA)}</div><div class="s1"><div class="cs">Foi pro trabalho</div><b>${brl(gas)}</b>${delta(gas,gasA,true)}</div><div class="s1"><div class="cs">Ainda tenho pra receber</div><b>${brl(aReceber())}</b><span class="delta">${S.receber.filter(r=>!r.pago).length} pendente(s)</span></div>
   ${S.usarCasa?`<div class="s1"><div class="cs">Sobra depois da casa</div><b>${brl(fic-casa)}</b><span class="delta">Contas da casa: ${brl(casa)}</span></div>`:''}</div>
-  <div class="card"><div class="ch"><div><div class="ct">Saúde do mês</div><div class="cs">Quanto do que entrou ficou contigo</div></div></div>${ent?gauge(fic/ent*100):'<p class="note">Lança uma entrada pra ver.</p>'}</div>
+  <div class="card"><div class="ch"><div><div class="ct">Saúde do mês</div><div class="cs">Quanto do que entrou virou lucro</div></div></div>${ent?gauge(fic/ent*100):'<p class="note">Lança uma entrada pra ver.</p>'}</div>
   <div class="card"><div class="ct">Para onde foi o gasto</div><div class="cs">Gastos do trabalho no mês</div>
   ${lc.length?`<div class="big" style="font-size:30px;margin-top:8px">${brl(gas)}</div><div class="seg">${lc.map(([c,v],i)=>`<i style="flex:${v};background:${CORES[i%CORES.length]}"></i>`).join('')}</div>
   <div class="lst">${lc.map(([c,v],i)=>`<div><span style="--c:${CORES[i%CORES.length]}">${esc(c)}</span><b>${Math.round(v/gas*100)}%</b></div>`).join('')}</div>`:'<p class="note">Nenhum gasto lançado neste mês.</p>'}</div>
@@ -272,7 +272,7 @@ function vSal(){
   const linhas=ws.map(s=>{const e=addD(s,6),f=x=>x.data>=s&&x.data<=e;return{s,v:soma(S.entradas,f)-soma(S.gastos,f),tem:S.entradas.some(f)}});
   const ok=linhas.every(l=>l.tem),min=Math.max(0,Math.min(...linhas.map(l=>l.v))),med=linhas.reduce((a,l)=>a+l.v,0)/4,mx=Math.max(1,...linhas.map(l=>l.v));
   return demo()+`<div class="card"><div class="cs">Meu salário da semana</div>${ok?`<div class="sal">${brl(min)}</div><span class="delta">Média das 4 semanas, só pra comparar: <b style="color:var(--ink)">${brl(med)}</b></span>`:`<p><b>Lança pelo menos 4 semanas pra ver tua sugestão.</b></p>`}</div>
-  <div class="card"><div class="ct">Últimas 4 semanas completas</div><div class="cs">Ficou pra ti em cada semana</div>
+  <div class="card"><div class="ct">Últimas 4 semanas completas</div><div class="cs">Lucro de cada semana</div>
   <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...linhas.map(x=>x.v));return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:''}<div class="tk"><i class="${fraca?'hatch':''}" style="height:${Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div></div>
   <p class="note" style="margin:8px 4px">A sugestão usa a tua semana mais fraca das últimas 4 (a listrada). É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
 }
@@ -308,7 +308,7 @@ function welcome(){
   <div class="card"><h3 class="w-h3">Como usar, em 3 passos</h3>
   <div class="step"><b>1</b><div><p class="st-t">Caiu dinheiro?<br>Toca em <b>+ Entrou</b></p><p class="st-d">Digita o valor e pronto. Cliente e forma de pagamento são opcionais.</p></div></div>
   <div class="step"><b>2</b><div><p class="st-t">Gastou pra trabalhar?<br>Toca em <b>+ Gastei</b></p><p class="st-d">Gasolina, material, maquininha: tudo que sai pra tu conseguir trabalhar.</p></div></div>
-  <div class="step"><b>3</b><div><p class="st-t">Abre <b>Meu mês</b></p><p class="st-d">Vê quanto ficou pra ti, sem fazer conta.</p></div></div></div>
+  <div class="step"><b>3</b><div><p class="st-t">Abre <b>Meu mês</b></p><p class="st-d">Vê teu lucro, sem fazer conta.</p></div></div></div>
   <div class="card"><h3 class="w-h3">Colocar na tela do celular</h3>
   <p class="st-d"><b>iPhone:</b> no <b>Safari</b>, toca em Compartilhar e depois em Adicionar à Tela de Início.</p>
   <p class="st-d"><b>Android:</b> no <b>Chrome</b>, toca nos três pontinhos e depois em Adicionar à tela inicial.</p></div>
