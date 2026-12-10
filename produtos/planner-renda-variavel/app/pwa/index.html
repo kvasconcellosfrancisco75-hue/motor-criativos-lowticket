@@ -108,9 +108,19 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 .ghost{width:100%;min-height:46px;border:0;background:none;font-weight:600;margin-top:4px}
 .danger{background:var(--red)!important;color:#fff!important}
 .welcome .card{padding:22px}
-.welcome h2{font-size:28px;line-height:1.1;letter-spacing:-.03em;margin:4px 0 8px}
-.step{display:flex;gap:12px;align-items:flex-start;margin:16px 0}
-.step>b{flex:none;width:34px;height:34px;border-radius:10px;background:var(--lime);color:#111;display:grid;place-items:center}
+.welcome h2{font-size:34px;line-height:1.05;letter-spacing:-.035em;margin:0 0 10px}
+.w-sub{font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:0 0 12px}
+.w-cap{font-size:13px;color:var(--soft);margin:0;line-height:1.45}
+.w-h3{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0;padding-bottom:0}
+.step>b{flex:none;width:30px;height:30px;border-radius:9px;background:var(--lime);color:#111;display:grid;place-items:center;font-size:14px;margin-top:1px}
+.st-t{font-size:16px;font-weight:700;line-height:1.35;margin:0 0 4px}
+.st-d{font-size:14px;color:var(--soft);line-height:1.5;margin:8px 0 0}
+.step .st-d{margin:0}
+.st-d b{color:var(--ink);font-weight:700}
+.kb{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:8px;white-space:nowrap;vertical-align:1px}
+.kb-p{background:var(--btn);color:var(--btnT)}.kb-l{background:var(--lime);color:#111}.kb-g{background:var(--ghost);color:var(--ink);border:1px solid var(--line)}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .toggle input{width:52px;height:28px;accent-color:#9BCB3B}
 @media (prefers-reduced-motion:reduce){.big{transition:none}}
@@ -294,12 +304,17 @@ function intro(){
 }
 function saudacao(){const h=new Date().getHours();return (h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(S.nome?', '+esc(S.nome):'')}
 function welcome(){
-  return `<div class="welcome"><div class="card"><h2>Prazer, ${esc(S.nome)}!</h2><p style="margin:0 0 4px;font-weight:600">Lança cada dinheiro. O mês soma sozinho.</p><p class="note">Feito pra quem ganha por serviço, sem salário fixo.</p>
-  <div class="step"><b>1</b><div>Caiu dinheiro? Toca em <b>+ Entrou</b>, digita o valor e pronto. Cliente e forma são opcionais.</div></div>
-  <div class="step"><b>2</b><div>Gastou pra trabalhar (gasolina, material, maquininha)? Toca em <b>+ Gastei</b>.</div></div>
-  <div class="step"><b>3</b><div>Abre <b>Meu mês</b> e vê quanto ficou pra ti, sem fazer conta.</div></div>
-  </div><div class="card"><b>Colocar na tela do celular</b><p class="note">No iPhone: Safari, botão Compartilhar, Adicionar à Tela de Início. No Android: Chrome, menu de três pontinhos, Adicionar à tela inicial.</p></div>
-  <button class="go" data-a="comecar">Começar</button><p class="note">Vem com dados de exemplo fictícios pra tu ver funcionando. Apaga quando quiser.</p></div>`;
+  return `<div class="welcome">
+  <div class="card w-topo"><h2>Prazer, ${esc(S.nome)}!</h2><p class="w-sub">Lança tudo que entra.<br>O mês soma sozinho.</p><p class="w-cap">Feito pra quem ganha por serviço, sem salário fixo.</p></div>
+  <div class="card"><h3 class="w-h3">Como usar, em 3 passos</h3>
+  <div class="step"><b>1</b><div><p class="st-t">Caiu dinheiro?<br>Toca em <span class="kb kb-p">+ Entrou</span></p><p class="st-d">Digita o valor e pronto. Cliente e forma de pagamento são opcionais.</p></div></div>
+  <div class="step"><b>2</b><div><p class="st-t">Gastou pra trabalhar?<br>Toca em <span class="kb kb-l">+ Gastei</span></p><p class="st-d">Gasolina, material, maquininha: tudo que sai pra tu conseguir trabalhar.</p></div></div>
+  <div class="step"><b>3</b><div><p class="st-t">Abre <span class="kb kb-g">Meu mês</span></p><p class="st-d">Vê quanto ficou pra ti, sem fazer conta.</p></div></div></div>
+  <div class="card"><h3 class="w-h3">Colocar na tela do celular</h3>
+  <p class="st-d"><b>iPhone:</b> no Safari, toca em Compartilhar e depois em Adicionar à Tela de Início.</p>
+  <p class="st-d"><b>Android:</b> no Chrome, toca nos três pontinhos e depois em Adicionar à tela inicial.</p></div>
+  <button class="go" data-a="comecar">Começar</button>
+  <p class="w-cap" style="text-align:center;margin:10px 8px 0">Vem com dados de exemplo fictícios.<br>Apaga quando quiser.</p></div>`;
 }
 const VIEWS={mes:['Meu mês',vMes],hist:['Histórico',vHist],rec:['A receber',vRec],cx:['Caixinhas',vCx],sal:['Salário',vSal]};
 function render(){
