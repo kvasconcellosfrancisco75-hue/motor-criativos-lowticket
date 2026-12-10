@@ -33,6 +33,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:env(safe-area-inset-top,0px);margin-bottom:6px}
 header h1{font-size:17px;font-weight:800;margin:8px 0;letter-spacing:-.02em}
 header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--lime);margin-right:8px}
+.pen{vertical-align:-2px;color:var(--soft);flex:none}
+.ed{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ghost);color:var(--soft)}
+.ed .pen{vertical-align:0}
 .gear{width:44px;height:44px;padding:0!important;justify-content:center}
 .icon{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .demo{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;color:var(--soft)}
@@ -252,8 +255,8 @@ function vHist(){
   let out=demo()+topo,dia='';
   for(const x of it){if(x.data!==dia){if(dia)out+='</div>';dia=x.data;out+=`<div class="card" style="padding-block:12px"><div class="day">${cap(parse(dia).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div>`}
     const nome=x.tipo==='e'?(x.cliente||'Entrada'):x.cat;
-    out+=`<div class="row" data-a="editar" data-tipo="${x.tipo}" data-id="${x.id}"><div class="av" style="background:${x.tipo==='e'?tom(nome):'#F7CFA6'}">${esc(ini(nome))}</div><div class="mid"><div class="t">${esc(nome)}</div><div class="s">${esc(x.tipo==='e'?x.forma:(x.desc||'Gasto do trabalho'))}</div></div><span class="v">${x.tipo==='e'?'+':'−'} ${brl(Number(x.valor))}<span class="st ${x.tipo==='e'?'up':'dn'}">${x.tipo==='e'?'Entrou':'Gastei'}</span></span></div>`}
-  return out+'</div><p class="note" style="margin-left:4px">Toca num lançamento pra editar ou apagar.</p>';
+    out+=`<div class="row" data-a="editar" data-tipo="${x.tipo}" data-id="${x.id}"><div class="av" style="background:${x.tipo==='e'?tom(nome):'#F7CFA6'}">${esc(ini(nome))}</div><div class="mid"><div class="t">${esc(nome)}</div><div class="s">${esc(x.tipo==='e'?x.forma:(x.desc||'Gasto do trabalho'))}</div></div><span class="v">${x.tipo==='e'?'+':'−'} ${brl(Number(x.valor))}<span class="st ${x.tipo==='e'?'up':'dn'}">${x.tipo==='e'?'Entrou':'Gastei'}</span></span><span class="ed">${PEN}</span></div>`}
+  return out+'</div><p class="note" style="margin-left:4px">Toca no lápis ou no lançamento pra editar ou apagar.</p>';
 }
 function vRec(){
   const ab=S.receber.filter(r=>!r.pago).sort((a,b)=>a.vence.localeCompare(b.vence)),t=hoje();
@@ -277,9 +280,9 @@ function vSal(){
   <p class="note" style="margin:8px 4px">A sugestão usa a tua semana mais fraca das últimas 4 (a listrada). É uma sugestão feita com os teus números, não uma garantia de valor.</p>`;
 }
 function vAjustes(){
-  return `<div class="card"><label for="aNome" style="margin-top:0">Meu nome</label><input id="aNome" maxlength="30" value="${esc(S.nome)}"></div><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
-  <h2>Minhas categorias de gasto</h2><div class="card"><textarea id="cats" rows="5">${esc(S.cats.join('\n'))}</textarea><p class="note">Uma por linha. Muda, apaga ou acrescenta.</p>
-  ${S.usarCasa?`<label for="contas">Minhas contas da casa</label><textarea id="contas" rows="5">${esc(S.contas.join('\n'))}</textarea>`:''}<button class="go" data-a="salvarAj">Salvar</button></div>
+  return `<div class="card"><label for="aNome" style="margin-top:0">Meu nome ${PEN}</label><input id="aNome" maxlength="30" value="${esc(S.nome)}"></div><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
+  <h2>Minhas categorias de gasto ${PEN}</h2><div class="card"><textarea id="cats" rows="5">${esc(S.cats.join('\n'))}</textarea><p class="note">Uma por linha. Muda, apaga ou acrescenta.</p>
+  ${S.usarCasa?`<label for="contas">Minhas contas da casa ${PEN}</label><textarea id="contas" rows="5">${esc(S.contas.join('\n'))}</textarea>`:''}<button class="go" data-a="salvarAj">Salvar</button></div>
   <h2>Cópia de segurança</h2><div class="card"><p class="note">Teus dados ficam só neste celular. Faz uma cópia de vez em quando e manda pra ti mesma no WhatsApp ou no e-mail. Se trocar de celular, é com ela que tu recupera tudo.</p><button class="go" data-a="baixar">Baixar cópia (arquivo)</button><label for="arq">Restaurar de um arquivo de cópia</label><input type="file" id="arq" accept=".json,application/json"><span class="note" id="arqMsg"></span><p class="note" style="margin-top:16px">Ou, se preferir, copia o texto:</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="mini" data-a="copiar" style="margin-top:8px">Copiar</button> <span class="note" id="copMsg"></span>
   <label for="rest">Restaurar: cola o texto aqui</label><textarea id="rest" rows="3"></textarea><button class="mini" data-a="restaurar" style="margin-top:8px">Restaurar</button> <span class="note" id="restMsg"></span></div>
   <h2>Apagar tudo</h2><div class="card"><button class="go danger" data-a="apagarTudo">Apagar todos os meus dados</button></div>`;
@@ -316,6 +319,7 @@ function welcome(){
   <p class="w-cap" style="text-align:center;margin:10px 8px 0">Vem com dados de exemplo fictícios.<br>Apaga quando quiser.</p></div>`;
 }
 const VIEWS={mes:['Meu mês',vMes],hist:['Histórico',vHist],rec:['A receber',vRec],cx:['Caixinhas',vCx],sal:['Salário',vSal]};
+const PEN='<svg class="pen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function render(){
   const semNome=!S.nome,w=!S.visto||semNome;
