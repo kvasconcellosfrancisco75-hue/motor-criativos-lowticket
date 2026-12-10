@@ -1,7 +1,7 @@
 {
   "name": "Quem Ganha Todo Dia",
   "short_name": "Todo Dia",
-  "description": "Lança cada dinheiro que entra e cada gasto do trabalho e vê o lucro do mês.",
+  "description": "Lance cada dinheiro que entra e cada gasto do trabalho e veja o lucro do mês.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
