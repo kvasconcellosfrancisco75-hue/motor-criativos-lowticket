@@ -116,14 +116,26 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 @media (prefers-reduced-motion:reduce){.big{transition:none}}
 .intro{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:40px}
 .festa{position:relative;height:210px;margin-top:8px}
-.festa svg.pop{position:absolute;left:50%;bottom:6px;width:120px;height:120px;margin-left:-60px;transform-origin:30% 85%;animation:estoura .7s cubic-bezier(.3,1.6,.5,1) .1s both}
+.festa svg.pop{position:absolute;left:50%;bottom:6px;width:120px;height:120px;margin-left:-60px;transform-origin:30% 85%;animation:estoura .7s cubic-bezier(.3,1.6,.5,1) .1s both,some .35s ease-in 1.15s forwards}
+.festa svg.fitas{animation:somef .4s ease 1.15s forwards}
+.festa .logo{position:absolute;left:50%;bottom:6px;width:132px;height:112px;margin-left:-66px;display:flex;align-items:flex-end;gap:8px}
+.festa .logo i{flex:1;border-radius:10px;height:0;animation:sobe .6s cubic-bezier(.2,.9,.3,1.25) forwards}
+.festa .logo i:nth-child(1){--h:42%;background:#C9E58F;animation-delay:1.35s}
+.festa .logo i:nth-child(2){--h:68%;background:var(--yel);animation-delay:1.47s}
+.festa .logo i:nth-child(3){--h:100%;animation-delay:1.59s}
+.festa .logo b{position:absolute;right:-14px;top:-14px;width:40px;height:40px;border-radius:50%;background:var(--btn);color:var(--btnT);display:grid;place-items:center;font-size:20px;transform:scale(0);animation:pop .45s cubic-bezier(.2,.9,.3,1.4) 1.95s forwards}
 .festa svg.fitas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@keyframes some{to{opacity:0;transform:scale(.3) rotate(-30deg)}}
+@keyframes somef{to{opacity:0}}
+@keyframes sobe{to{height:var(--h)}}
+@keyframes pop{to{transform:scale(1)}}
 .festa svg.fitas path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:risca .9s ease-out .45s forwards}
 .conf{position:absolute;left:calc(50% + 18px);bottom:96px;width:var(--w);height:var(--hh);background:var(--c);border-radius:var(--br);opacity:0;animation:voa 1.6s cubic-bezier(.15,.7,.3,1) var(--d) forwards}
 .ola{font-size:clamp(44px,14vw,60px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:0;text-align:center;white-space:nowrap}
 .ola span{display:inline-block;opacity:0;transform:translateY(30px) scale(.6);animation:salta .55s cubic-bezier(.3,1.6,.5,1) forwards}
 .ola span.sp{width:.25em}
-.ola-sub{text-align:center;margin:-6px 0 0;font-size:16px;color:var(--soft);opacity:0;animation:entra .5s ease 1.5s forwards}
+.ola-sub{text-align:center;margin:-4px 0 0;font-size:clamp(20px,5.6vw,24px);font-weight:700;letter-spacing:-.02em;color:var(--ink);opacity:0;transform:translateY(10px);animation:entra .5s ease 1.5s forwards}
+.ola-sub span{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--lime) 60%,transparent) 55%);padding:0 .1em}
 .mec{opacity:0;transform:translateY(14px);animation:entra .6s ease 2.1s forwards;font-size:17px;line-height:1.45;margin:6px 4px 0}
 .mec b{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--lime) 55%,transparent) 58%)}
 .intro .card{opacity:0;transform:translateY(14px);animation:entra .6s ease 2.35s forwards}
@@ -273,10 +285,11 @@ function intro(){
   <svg class="fitas" viewBox="0 0 360 210" preserveAspectRatio="xMidYMax meet"><path pathLength="1" stroke="#9BCB3B" d="M205 120 C 230 80, 200 60, 235 35 S 270 20, 262 5"/><path pathLength="1" stroke="#F4A35C" d="M200 125 C 160 95, 175 65, 140 55 S 110 30, 120 12"/><path pathLength="1" stroke="#EDE65A" d="M210 128 C 260 120, 270 95, 300 92 S 330 70, 340 60"/></svg>
   <svg class="pop" viewBox="0 0 120 120"><defs><pattern id="cz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#9BCB3B"/><rect width="4" height="10" fill="#111"/></pattern></defs>
   <path d="M10 112 L44 30 L92 78 Z" fill="url(#cz)" stroke="#111" stroke-width="4" stroke-linejoin="round"/><ellipse cx="68" cy="54" rx="34" ry="11" transform="rotate(45 68 54)" fill="#EDE65A" stroke="#111" stroke-width="4"/></svg>
+  <div class="logo"><i></i><i></i><i class="hatch"></i><b>✓</b></div>
   ${conf}</div>
   <h2 class="ola" aria-label="Boas-vindas!">${letras}</h2>
-  <p class="ola-sub">Que bom te ver por aqui.</p>
-  <p class="mec">A partir de hoje, é só <b>lançar cada cliente, Pix ou diária</b> e ver o mês <b>somar sozinho</b>, já tirando gasolina, material e maquininha.</p>
+  <p class="ola-sub">Que bom te ver <span>por aqui</span>.</p>
+  <p class="mec">A partir de hoje, é só <b>lançar tudo que entra</b> e ver o mês <b>somar sozinho</b>, já tirando todos seus custos.</p>
   <form class="card" id="formNome"><label for="nNome" style="margin-top:0;color:var(--ink);font-size:16px;font-weight:700">Como quer que a gente te chame?</label><input id="nNome" autocomplete="given-name" maxlength="30" placeholder="Teu nome" required><button class="go">Continuar</button></form></div>`;
 }
 function saudacao(){const h=new Date().getHours();return (h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(S.nome?', '+esc(S.nome):'')}
