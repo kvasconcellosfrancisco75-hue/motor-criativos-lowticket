@@ -115,12 +115,10 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 .step{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
 .step:last-child{border-bottom:0;padding-bottom:0}
 .step>b{flex:none;width:30px;height:30px;border-radius:9px;background:var(--lime);color:#111;display:grid;place-items:center;font-size:14px;margin-top:1px}
-.st-t{font-size:16px;font-weight:700;line-height:1.35;margin:0 0 4px}
+.st-t{font-size:16px;font-weight:600;line-height:1.35;margin:0 0 4px}
 .st-d{font-size:14px;color:var(--soft);line-height:1.5;margin:8px 0 0}
 .step .st-d{margin:0}
 .st-d b{color:var(--ink);font-weight:700}
-.kb{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:8px;white-space:nowrap;vertical-align:1px}
-.kb-p{background:var(--btn);color:var(--btnT)}.kb-l{background:var(--lime);color:#111}.kb-g{background:var(--ghost);color:var(--ink);border:1px solid var(--line)}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .toggle input{width:52px;height:28px;accent-color:#9BCB3B}
 @media (prefers-reduced-motion:reduce){.big{transition:none}}
@@ -307,9 +305,9 @@ function welcome(){
   return `<div class="welcome">
   <div class="card w-topo"><h2>Prazer, ${esc(S.nome)}!</h2><p class="w-sub">Lança tudo que entra.<br>O mês soma sozinho.</p><p class="w-cap">Feito pra quem ganha por serviço, sem salário fixo.</p></div>
   <div class="card"><h3 class="w-h3">Como usar, em 3 passos</h3>
-  <div class="step"><b>1</b><div><p class="st-t">Caiu dinheiro?<br>Toca em <span class="kb kb-p">+ Entrou</span></p><p class="st-d">Digita o valor e pronto. Cliente e forma de pagamento são opcionais.</p></div></div>
-  <div class="step"><b>2</b><div><p class="st-t">Gastou pra trabalhar?<br>Toca em <span class="kb kb-l">+ Gastei</span></p><p class="st-d">Gasolina, material, maquininha: tudo que sai pra tu conseguir trabalhar.</p></div></div>
-  <div class="step"><b>3</b><div><p class="st-t">Abre <span class="kb kb-g">Meu mês</span></p><p class="st-d">Vê quanto ficou pra ti, sem fazer conta.</p></div></div></div>
+  <div class="step"><b>1</b><div><p class="st-t">Caiu dinheiro?<br>Toca em <b>+ Entrou</b></p><p class="st-d">Digita o valor e pronto. Cliente e forma de pagamento são opcionais.</p></div></div>
+  <div class="step"><b>2</b><div><p class="st-t">Gastou pra trabalhar?<br>Toca em <b>+ Gastei</b></p><p class="st-d">Gasolina, material, maquininha: tudo que sai pra tu conseguir trabalhar.</p></div></div>
+  <div class="step"><b>3</b><div><p class="st-t">Abre <b>Meu mês</b></p><p class="st-d">Vê quanto ficou pra ti, sem fazer conta.</p></div></div></div>
   <div class="card"><h3 class="w-h3">Colocar na tela do celular</h3>
   <p class="st-d"><b>iPhone:</b> no Safari, toca em Compartilhar e depois em Adicionar à Tela de Início.</p>
   <p class="st-d"><b>Android:</b> no Chrome, toca nos três pontinhos e depois em Adicionar à tela inicial.</p></div>
