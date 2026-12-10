@@ -68,7 +68,7 @@ h1 em{font-style:normal;color:var(--destaque)}
 .alerta::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--destaque)}
 .alerta .ic{width:46px;height:46px;border-radius:50%;background:#111;display:grid;place-items:center;margin-bottom:14px}
 .alerta p{margin:0;font-size:16.5px;line-height:1.6;text-wrap:pretty}
-.alerta p.fecha{margin-top:14px;text-wrap:wrap}
+.alerta p.fecha{margin-top:14px;white-space:nowrap;font-size:min(16.5px,3.9vw)}
 .alerta b{font-weight:800}
 .puxa{margin:34px auto 0;max-width:620px;text-align:center;font-size:clamp(19px,5vw,25px);line-height:1.35;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .puxa em{font-style:normal;color:var(--destaque)}
@@ -116,7 +116,7 @@ h1 em{font-style:normal;color:var(--destaque)}
     <div class="alerta revela" role="note">
       <div class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9BCB3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
       <p><b>A verdade é que</b> o seu dinheiro entra picado, um pouco por dia, e sai do mesmo bolso que a gasolina, o material e o mercado. Sem ninguém somar, ele parece muito quando entra e some quando o mês fecha.</p>
-      <p class="fecha">O caderno anota,<br>mas <b>não faz a conta.</b></p>
+      <p class="fecha">O caderno anota, mas <b>não faz a conta.</b></p>
     </div>
     <p class="puxa revela">E se, a cada cliente atendido, você já soubesse na hora <em>quanto sobra pra você?</em></p>
   </div>
