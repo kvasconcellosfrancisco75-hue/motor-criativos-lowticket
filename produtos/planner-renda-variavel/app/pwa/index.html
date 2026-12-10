@@ -47,6 +47,7 @@ header h1 i{display:inline-block;width:10px;height:10px;border-radius:3px;backgr
 .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sug:empty{display:none}
 .sug button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;padding:0 12px;font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aviso{border:1px solid var(--lime)}
 .gear{width:44px;height:44px;padding:0!important;justify-content:center}
 .icon{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .demo{background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;color:var(--soft)}
@@ -203,7 +204,7 @@ function exemplo(){
   for(let i=34;i>=0;i--){const d=addD(t,-i);if(parse(d).getDay()===0)continue;
     const n=1+Math.floor(rnd()*3);for(let k=0;k<n;k++)E.push({id:uid(),data:d,valor:[35,45,60,80][Math.floor(rnd()*4)],cliente:clientes[Math.floor(rnd()*8)]+', '+serv[Math.floor(rnd()*5)],forma:FORMAS[Math.floor(rnd()*4)],ex:1});
     if(rnd()<.35)G.push({id:uid(),data:d,valor:[15,25,40][Math.floor(rnd()*3)],cat:['Gasolina','Material','Maquininha'][Math.floor(rnd()*3)],desc:'',ex:1});}
-  return{visto:false,usarCasa:false,cats:['Material','Gasolina','Maquininha','Aplicativo','Reposição'],contas:['Aluguel','Luz','Água','Mercado','Internet'],
+  return{visto:false,desde:hoje(),usarCasa:false,cats:['Material','Gasolina','Maquininha','Aplicativo','Reposição'],contas:['Aluguel','Luz','Água','Mercado','Internet'],
     entradas:E,gastos:G,
     receber:[{id:uid(),data:addD(t,11),cliente:'Noiva Júlia',total:400,sinal:100,vence:addD(t,11),pago:false,ex:1},{id:uid(),data:addD(t,-6),cliente:'Marta',total:80,sinal:0,vence:addD(t,-2),pago:false,ex:1}],
     caixinhas:[{id:'c1',nome:'Reserva',meta:500,ex:1},{id:'c2',nome:'Material do mês que vem',meta:200,ex:1}],
@@ -211,6 +212,7 @@ function exemplo(){
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entradas)S=exemplo();
+if(!S.desde)S.desde=hoje();
 if(/[?&]boasvindas\b/.test(location.search)){S.nome='';S.visto=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view='mes',mesSel=mesDe(hoje()),pulse=false;
@@ -235,6 +237,15 @@ function gauge(p){const v=Math.max(0,Math.min(100,p));
   ${v>0?`<path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="url(#hz)" stroke-width="34" stroke-linecap="round" pathLength="100" stroke-dasharray="${v} 100"/>`:''}</svg>
   <div class="gv"><b>${Math.round(p)}%</b><span class="cs">do que entrou virou lucro</span></div></div>`}
 
+const diasDesde=d=>Math.floor((parse(hoje())-parse(d))/864e5);
+const temReais=()=>['entradas','gastos','receber','caixinhas','movs','casa'].some(k=>(S[k]||[]).some(x=>!x.ex));
+const instalado=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const celular=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+function ultimaTxt(){if(!S.ultimaCopia)return 'Tu ainda não fez nenhuma cópia.';const d=diasDesde(S.ultimaCopia);return 'Última cópia: '+(d<=0?'hoje':d===1?'ontem':'há '+d+' dias')+'.'}
+function avisos(){let o='';
+  if(temReais()){const ref=S.ultimaCopia||S.desde;if(diasDesde(ref)>=7)o+=`<div class="card aviso"><div class="ct">${S.ultimaCopia?'Faz '+diasDesde(S.ultimaCopia)+' dias que tu não faz cópia':'Tu ainda não fez cópia dos teus dados'}</div><p class="note" style="margin:4px 0 12px">Se o celular quebrar ou for trocado, ela salva teus lançamentos.</p><button class="go" style="margin:0" data-a="compartilhar">Compartilhar cópia</button></div>`}
+  if(!instalado()&&celular()&&!S.dicaOk)o+=`<div class="card aviso"><div class="ct">Instala o app na tela do celular</div><p class="note" style="margin:4px 0 12px"><b>iPhone:</b> no <b>Safari</b>, toca em Compartilhar e depois em Adicionar à Tela de Início.<br><b>Android:</b> no <b>Chrome</b>, toca nos três pontinhos e depois em Adicionar à tela inicial.<br>Instalado, o celular não apaga teus dados sozinho.</p><button class="mini" data-a="dicaOk">Já instalei</button></div>`;
+  return o}
 function vMes(){
   const noMes=m=>x=>mesDe(x.data)===m,ant=mesAntDe(mesSel);
   const ent=soma(S.entradas,noMes(mesSel)),gas=soma(S.gastos,noMes(mesSel)),fic=ent-gas;
@@ -246,7 +257,7 @@ function vMes(){
   const mx=Math.max(1,...dados.map(d=>d.e)),atual=segunda(hoje());
   const cats={};S.gastos.filter(noMes(mesSel)).forEach(x=>{cats[x.cat]=(cats[x.cat]||0)+Number(x.valor)});
   const lc=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
-  return demo()+`<p class="oi">${saudacao()}</p><div class="ch" style="align-items:center;margin:0 4px 10px"><h2 style="margin:0;font-size:20px">Meu mês</h2>${seletorMes()}</div><div class="card"><div class="cs">Lucro</div><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>${delta(fic,ficA)}
+  return demo()+avisos()+`<p class="oi">${saudacao()}</p><div class="ch" style="align-items:center;margin:0 4px 10px"><h2 style="margin:0;font-size:20px">Meu mês</h2>${seletorMes()}</div><div class="card"><div class="cs">Lucro</div><div class="big${pulse?' pulse':''}" id="big">${brl(fic)}</div>${delta(fic,ficA)}
   <div class="legend"><span style="--c:#9BCB3B">Lucro</span><span style="--c:#F4A35C">Foi pro trabalho</span></div>
   <div class="cols">${dados.map(d=>{const on=d.s===atual;const hE=Math.max(0,d.e-d.g)/mx*100,hG=Math.min(d.g,d.e||d.g)/mx*100;
     return `<div class="col${on?' on':''}">${on&&d.e?`<span class="tip">${brl(d.e-d.g)}</span>`:''}<div class="tk"><i class="hatch" style="height:${hE}%"></i><i class="hatchO o" style="height:${hG}%"></i></div><small>${ddmm(d.s)}</small></div>`}).join('')}</div>
@@ -296,8 +307,11 @@ function vAjustes(){
   return `<div class="card"><label for="aNome" style="margin-top:0">Meu nome ${PEN}</label><input id="aNome" maxlength="30" value="${esc(S.nome)}"></div><div class="card"><div class="toggle"><div><b>Contas da casa</b><div class="note">Mostra a sobra depois de aluguel, luz e mercado.</div></div><input type="checkbox" id="tCasa" ${S.usarCasa?'checked':''}></div></div>
   <h2>Minhas categorias de gasto ${PLUS}</h2><div class="card">${lista('cats','Nova categoria')}</div>
   ${S.usarCasa?`<h2>Minhas contas da casa ${PLUS}</h2><div class="card">${lista('contas','Nova conta')}</div>`:''}
-  <h2>Cópia de segurança</h2><div class="card"><p class="note">Teus dados ficam só neste celular. Faz uma cópia de vez em quando e manda pra ti mesma no WhatsApp ou no e-mail. Se trocar de celular, é com ela que tu recupera tudo.</p><button class="go" data-a="baixar">Baixar cópia (arquivo)</button><label for="arq">Restaurar de um arquivo de cópia</label><input type="file" id="arq" accept=".json,application/json"><span class="note" id="arqMsg"></span><p class="note" style="margin-top:16px">Ou, se preferir, copia o texto:</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="mini" data-a="copiar" style="margin-top:8px">Copiar</button> <span class="note" id="copMsg"></span>
-  <label for="rest">Restaurar: cola o texto aqui</label><textarea id="rest" rows="3"></textarea><button class="mini" data-a="restaurar" style="margin-top:8px">Restaurar</button> <span class="note" id="restMsg"></span></div>
+  <h2>Cópia de segurança</h2><div class="card"><p class="note" style="margin-top:0">Teus dados ficam só neste celular. Manda uma cópia pra ti mesma no WhatsApp ou no e-mail. Se trocar de celular, é com ela que tu recupera tudo.</p><p class="ct" style="margin:0 0 6px">${ultimaTxt()}</p><button class="go" style="margin-top:8px" data-a="compartilhar">Compartilhar cópia</button><span class="note" id="cpMsg"></span>
+  <button class="ghost" data-a="baixar">Baixar como arquivo</button>
+  <label for="arq">Restaurar de um arquivo de cópia</label><input type="file" id="arq" accept=".json,application/json"><span class="note" id="arqMsg"></span>
+  <details style="margin-top:14px"><summary class="note" style="cursor:pointer">Outras opções: copiar e colar o texto</summary><textarea id="bk" rows="3" readonly style="margin-top:8px">${esc(JSON.stringify(S))}</textarea><button class="mini" data-a="copiar" style="margin-top:8px">Copiar</button> <span class="note" id="copMsg"></span>
+  <label for="rest">Restaurar: cola o texto aqui</label><textarea id="rest" rows="3"></textarea><button class="mini" data-a="restaurar" style="margin-top:8px">Restaurar</button> <span class="note" id="restMsg"></span></details></div>
   <h2>Apagar tudo</h2><div class="card"><button class="go danger" data-a="apagarTudo">Apagar todos os meus dados</button></div>`;
 }
 function intro(){
@@ -395,7 +409,13 @@ const A={
   delCasa(el){S.casa=S.casa.filter(x=>x.id!==el.dataset.id);save();render()},
   delItem(el){const k=el.dataset.k;S[k].splice(Number(el.dataset.i),1);save();render()},
   copiar(){const t=$('bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('copMsg').textContent='Copiado.').catch(()=>$('copMsg').textContent='Seleciona o texto e copia segurando o dedo.')},
-  baixar(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='copia-quem-ganha-todo-dia-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+  async compartilhar(){const nome='copia-quem-ganha-todo-dia-'+hoje()+'.json',txt=JSON.stringify(S);
+    try{const f=new File([txt],nome,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cópia do Quem Ganha Todo Dia'});S.ultimaCopia=hoje();save();render();return}}
+    catch(e){if(e&&e.name==='AbortError')return}
+    A.baixar();const m=$('cpMsg');if(m)m.textContent=' O compartilhamento não está disponível aqui, então baixei o arquivo.'},
+  dicaOk(){S.dicaOk=true;save();render()},
+  baixar(){S.ultimaCopia=hoje();save();const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='copia-quem-ganha-todo-dia-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);if(view==='aj')render()},
   restaurar(){try{const d=JSON.parse($('rest').value);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}catch(e){$('restMsg').textContent='Esse texto não é uma cópia válida.'}},
   apagarTudo(el){if(el.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=exemplo();S.visto=true;S.nome='';for(const k of['entradas','gastos','receber','caixinhas','movs','casa'])S[k]=[];save();view='mes';render()}else{el.dataset.ok=1;el.textContent='Tem certeza? Toca de novo pra apagar tudo'}}
 };
@@ -403,6 +423,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#modal'))return;const
 document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.add;if(k){e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v&&!S[k].includes(v)){S[k].push(v);save()}render();const n=document.querySelector(`[data-add=${k}] input`);n&&n.focus();return}if(e.target.id!=='formNome')return;e.preventDefault();const nm=$('nNome').value.trim();if(!nm)return;S.nome=nm;save();render();scrollTo(0,0)});
 document.addEventListener('change',e=>{if(e.target.id==='arq'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}).catch(()=>{$('arqMsg').textContent='Esse arquivo não é uma cópia válida.'});return}if(e.target.id==='aNome'){const nm=e.target.value.trim();if(nm){S.nome=nm;save()}else e.target.value=S.nome;return}if(e.target.id==='tCasa'){S.usarCasa=e.target.checked;save();render()}});
 $('bEntrou').onclick=()=>formEntrou();$('bGastei').onclick=()=>formGastei();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
