@@ -106,7 +106,8 @@ h1 em{font-style:normal;color:var(--destaque)}
 .d7 .lead b{color:var(--texto);font-weight:700}
 .bonus{margin:36px auto 0;max-width:1080px;display:grid;gap:18px}
 .bon{background:#1A1A1A;border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden}
-.bon picture,.bon img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.bon picture,.bon img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain}
+.bon picture{background:radial-gradient(circle at 50% 50%,#20251a,#161616 70%)}
 .bon .tx{padding:20px 20px 24px}
 .etb{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;color:#111;background:var(--destaque);border-radius:999px;padding:5px 11px;margin-bottom:12px}
 .bon h3{margin:0 0 8px;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
@@ -219,15 +220,15 @@ h1 em{font-style:normal;color:var(--destaque)}
   <p class="lead revela">Esses três bônus <b>já vêm dentro do aplicativo</b>, sem pagar nada a mais.</p>
   <div class="bonus">
     <article class="bon revela">
-      <picture><source srcset="img/dobra7-bonus-1.webp" type="image/webp"><img src="img/dobra7-bonus-1.jpg" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Salário do aplicativo, com dados de exemplo fictícios"></picture>
+      <picture><source srcset="img/dobra7-bonus-1.webp" type="image/webp"><img src="img/dobra7-bonus-1.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Salário do aplicativo, com dados de exemplo fictícios"></picture>
       <div class="tx"><span class="etb">BÔNUS 1</span><h3>Meu salário da semana</h3><p>Olha o lucro das suas últimas 4 semanas e sugere quanto você pode tirar pra você toda semana, pelo valor da semana mais fraca. É uma sugestão feita com os seus números, pra você parar de tirar no chute.</p></div>
     </article>
     <article class="bon revela">
-      <picture><source srcset="img/dobra7-bonus-2.webp" type="image/webp"><img src="img/dobra7-bonus-2.jpg" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Caixinhas do aplicativo, com dados de exemplo fictícios"></picture>
+      <picture><source srcset="img/dobra7-bonus-2.webp" type="image/webp"><img src="img/dobra7-bonus-2.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Caixinhas do aplicativo, com dados de exemplo fictícios"></picture>
       <div class="tx"><span class="etb">BÔNUS 2</span><h3>Minhas caixinhas</h3><p>Cria uma caixinha pra cada coisa: reserva, material do mês que vem, uma viagem. Você coloca uma meta, separa um pouco quando entrar e acompanha quanto falta.</p></div>
     </article>
     <article class="bon revela">
-      <picture><source srcset="img/dobra7-bonus-3.webp" type="image/webp"><img src="img/dobra7-bonus-3.jpg" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela A receber do aplicativo, com dados de exemplo fictícios"></picture>
+      <picture><source srcset="img/dobra7-bonus-3.webp" type="image/webp"><img src="img/dobra7-bonus-3.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela A receber do aplicativo, com dados de exemplo fictícios"></picture>
       <div class="tx"><span class="etb">BÔNUS 3</span><h3>Sinais e quem me deve</h3><p>Anota o sinal da cliente e o fiado num lugar só, com a data pra receber o resto. Quando ela pagar, você toca em "Recebi o resto" e o valor entra sozinho no seu mês.</p></div>
     </article>
   </div>
