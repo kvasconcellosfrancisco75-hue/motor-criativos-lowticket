@@ -131,6 +131,42 @@ h1 em{font-style:normal;color:var(--destaque)}
 .sem .mk{background:rgba(217,58,58,.15)}
 .com .mk{background:var(--botao)}
 @media (min-width:760px){.comp{grid-template-columns:1fr 1fr;gap:20px}.col8{padding:30px 28px 32px}}
+.pr7{display:flex;align-items:center;gap:10px;margin:0 0 10px!important}
+.pr7 s{color:#8A8A8A;font-weight:600;font-size:15px;text-decoration-color:var(--risco);text-decoration-thickness:2px}
+.pr7 b{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--destaque)}
+.d9{background:radial-gradient(ellipse 80% 40% at 50% 8%,rgba(155,203,59,.16),rgba(155,203,59,0) 70%),var(--escuro);padding:68px 16px 80px}
+.d9 h2{margin:0 auto;max-width:620px;text-align:center;font-size:clamp(28px,7.4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.d9 h2 em{font-style:normal;color:var(--destaque)}
+.torre{margin:26px auto 0;max-width:560px}
+.torre picture,.torre .pac{display:block;width:100%;aspect-ratio:3/2;object-fit:contain}
+.oferta{margin-top:-6px;background:#fff;color:#111;border-radius:24px;padding:26px 20px 24px;box-shadow:0 0 0 2px var(--destaque),0 24px 60px rgba(155,203,59,.2)}
+.oferta h3{margin:0 0 14px;font-size:20px;font-weight:800;letter-spacing:-.02em;text-align:center}
+.itens{list-style:none;margin:0;padding:0;border-top:1px solid #ECECEC}
+.itens li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #ECECEC;font-size:15.5px;line-height:1.35}
+.itens .ck9{flex:none;width:22px;height:22px;border-radius:50%;background:var(--botao);display:grid;place-items:center}
+.itens .nm{flex:1}
+.itens .nm small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:#6B8F1F}
+.itens .vl{flex:none;text-align:right;font-size:13px;line-height:1.2}
+.itens .vl s{display:block;color:#9A9A9A;text-decoration-color:var(--risco);text-decoration-thickness:2px}
+.itens .vl b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--botao)}
+.junto{margin:14px 0 0;text-align:center;font-size:15px;font-weight:700;color:#333}
+.preco{margin:18px 0 0;text-align:center}
+.preco .vv{display:block;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.preco .vv span{font-size:26px;vertical-align:top;position:relative;top:8px;margin-right:4px;letter-spacing:0}
+.preco .pc{display:block;margin-top:8px;font-size:15px;color:#444}
+.preco .pc b{color:#111}
+.preco .un{display:block;margin-top:6px;font-size:14px;font-weight:700;color:#1B7A3E}
+.cta{display:block;margin:20px 0 0;background:var(--botao);color:#fff;text-decoration:none;text-align:center;font-size:18px;font-weight:800;letter-spacing:.02em;border-radius:16px;padding:19px 16px;box-shadow:0 10px 26px rgba(31,168,85,.35);transition:transform .15s ease,filter .15s ease}
+.cta:hover{filter:brightness(1.06)}.cta:active{transform:scale(.98)}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:16px 0 0;font-size:13px;color:#555}
+.selos span{display:inline-flex;align-items:center;gap:5px}
+.passos{margin:30px auto 0;max-width:560px}
+.passos h3{margin:0 0 14px;font-size:18px;font-weight:800;text-align:center}
+.passos ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.passos li{display:flex;gap:14px;align-items:flex-start;background:#1A1A1A;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 16px;font-size:15.5px;line-height:1.5;color:var(--suave)}
+.passos li b{color:var(--texto)}
+.passos .nu{flex:none;width:30px;height:30px;border-radius:50%;background:var(--destaque);color:#111;font-weight:800;display:grid;place-items:center;font-size:15px}
+@media (min-width:1000px){.d9 .grade9{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;max-width:1080px;margin:0 auto}.torre{max-width:none;margin:26px 0 0}.oferta{margin-top:0}.d9 .vis9{margin-top:26px}}
 .revela{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .revela.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.revela{opacity:1;transform:none;transition:none}}
@@ -238,15 +274,15 @@ h1 em{font-style:normal;color:var(--destaque)}
   <div class="bonus">
     <article class="bon revela">
       <picture><source srcset="img/dobra7-bonus-1.webp" type="image/webp"><img src="img/dobra7-bonus-1.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Salário do aplicativo, com dados de exemplo fictícios"></picture>
-      <div class="tx"><span class="etb">BÔNUS 1</span><h3>Meu salário da semana</h3><p>Olha o lucro das suas últimas 4 semanas e sugere quanto você pode tirar pra você toda semana, pelo valor da semana mais fraca. É uma sugestão feita com os seus números, pra você parar de tirar no chute.</p></div>
+      <div class="tx"><span class="etb">BÔNUS 1</span><h3>Meu salário da semana</h3><p class="pr7"><s>R$&nbsp;27</s><b>Incluso</b></p><p>Olha o lucro das suas últimas 4 semanas e sugere quanto você pode tirar pra você toda semana, pelo valor da semana mais fraca. É uma sugestão feita com os seus números, pra você parar de tirar no chute.</p></div>
     </article>
     <article class="bon revela">
       <picture><source srcset="img/dobra7-bonus-2.webp" type="image/webp"><img src="img/dobra7-bonus-2.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Caixinhas do aplicativo, com dados de exemplo fictícios"></picture>
-      <div class="tx"><span class="etb">BÔNUS 2</span><h3>Minhas caixinhas</h3><p>Cria uma caixinha pra cada coisa: reserva, material do mês que vem, uma viagem. Você coloca uma meta, separa um pouco quando entrar e acompanha quanto falta.</p></div>
+      <div class="tx"><span class="etb">BÔNUS 2</span><h3>Minhas caixinhas</h3><p class="pr7"><s>R$&nbsp;17</s><b>Incluso</b></p><p>Cria uma caixinha pra cada coisa: reserva, material do mês que vem, uma viagem. Você coloca uma meta, separa um pouco quando entrar e acompanha quanto falta.</p></div>
     </article>
     <article class="bon revela">
       <picture><source srcset="img/dobra7-bonus-3.webp" type="image/webp"><img src="img/dobra7-bonus-3.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela A receber do aplicativo, com dados de exemplo fictícios"></picture>
-      <div class="tx"><span class="etb">BÔNUS 3</span><h3>Sinais e quem me deve</h3><p>Anota o sinal da cliente e o fiado num lugar só, com a data pra receber o resto. Quando ela pagar, você toca em "Recebi o resto" e o valor entra sozinho no seu mês.</p></div>
+      <div class="tx"><span class="etb">BÔNUS 3</span><h3>Sinais e quem me deve</h3><p class="pr7"><s>R$&nbsp;17</s><b>Incluso</b></p><p>Anota o sinal da cliente e o fiado num lugar só, com a data pra receber o resto. Quando ela pagar, você toca em "Recebi o resto" e o valor entra sozinho no seu mês.</p></div>
     </article>
   </div>
 </section>
@@ -278,6 +314,39 @@ h1 em{font-style:normal;color:var(--destaque)}
         <li><span class="mk" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Você paga uma vez só.</span></li>
       </ul>
     </div>
+  </div>
+</section>
+
+<!-- DOBRA 9 · TORRE DE OFERTA -->
+<section class="d9" aria-labelledby="t9" id="oferta">
+  <h2 id="t9" class="revela">Leve o aplicativo completo, <em>com os 3 bônus:</em></h2>
+  <div class="grade9">
+    <div class="vis9 revela">
+      <picture><source srcset="img/dobra9-pacote.webp" type="image/webp"><img class="pac" src="img/dobra9-pacote.png" width="1200" height="800" loading="lazy" decoding="async" alt="O aplicativo Quem Ganha Todo Dia no celular, com as telas dos três bônus ao lado"></picture>
+    </div>
+    <div class="torre revela">
+      <div class="oferta">
+        <h3>Quem Ganha Todo Dia</h3>
+        <ul class="itens">
+          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm">Aplicativo Quem Ganha Todo Dia</span></li>
+          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 1</small>Meu salário da semana</span><span class="vl"><s>R$&nbsp;27</s><b>Incluso</b></span></li>
+          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 2</small>Minhas caixinhas</span><span class="vl"><s>R$&nbsp;17</s><b>Incluso</b></span></li>
+          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 3</small>Sinais e quem me deve</span><span class="vl"><s>R$&nbsp;17</s><b>Incluso</b></span></li>
+        </ul>
+        <p class="junto">Os três bônus vêm junto com o aplicativo.</p>
+        <p class="preco"><span class="vv"><span>R$</span>47</span><span class="pc">ou em até <b>11x de R$&nbsp;5,24</b> no cartão</span><span class="un">Pagamento único. Sem mensalidade e sem renovação.</span></p>
+        <a class="cta" href="https://pay.cakto.com.br/y2cet6h_1447497">QUERO O MEU APLICATIVO</a>
+        <div class="selos"><span>🔒 Compra segura</span><span>🛡️ Privacidade protegida</span><span>✅ Garantia de 7 dias</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="passos revela">
+    <h3>Como funciona depois da compra:</h3>
+    <ol>
+      <li><span class="nu">1</span><span><b>Você paga pela Cakto,</b> com Pix ou cartão, num ambiente seguro.</span></li>
+      <li><span class="nu">2</span><span><b>O link chega no seu e-mail</b> logo depois que o pagamento é aprovado.</span></li>
+      <li><span class="nu">3</span><span><b>Você abre no celular e entra com o mesmo e-mail da compra.</b> Coloca o app na tela inicial e já pode anotar o primeiro cliente.</span></li>
+    </ol>
   </div>
 </section>
 
