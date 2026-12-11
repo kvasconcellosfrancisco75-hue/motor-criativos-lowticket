@@ -33,6 +33,7 @@ Não é consultoria financeira, não indica investimento, crédito ou empréstim
 | Preço | R$ 47,00, pagamento único |
 | Garantia | 7 dias |
 | Página de vendas | https://pagina-quem-ganha-todo-dia.virallab.workers.dev |
+| Link do checkout | https://pay.cakto.com.br/y2cet6h_1447497 |
 | Imagem do produto | capa-cakto-300x250.jpg (300 x 250). Se a Cakto aceitar maior, use capa-cakto-600x500.jpg, que fica mais nítida |
 | E-mail de suporte | virallabscomercial@gmail.com |
 
