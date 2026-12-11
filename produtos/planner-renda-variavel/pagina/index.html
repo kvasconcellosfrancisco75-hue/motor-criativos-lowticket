@@ -133,7 +133,7 @@ h1 em{font-style:normal;color:var(--destaque)}
 @media (min-width:760px){.comp{grid-template-columns:1fr 1fr;gap:20px}.col8{padding:30px 28px 32px}}
 .pr7{display:flex;align-items:center;gap:10px;margin:0 0 10px!important}
 .pr7 s{color:#8A8A8A;font-weight:600;font-size:15px;text-decoration-color:var(--risco);text-decoration-thickness:2px}
-.pr7 b{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--destaque)}
+.pr7 b{font-size:17px;font-weight:800;letter-spacing:0;text-transform:uppercase;color:var(--destaque)}
 .d9{background:radial-gradient(ellipse 80% 40% at 50% 8%,rgba(155,203,59,.16),rgba(155,203,59,0) 70%),var(--escuro);padding:68px 16px 80px}
 .d9 h2{margin:0 auto;max-width:620px;text-align:center;font-size:clamp(28px,7.4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
 .d9 h2 em{font-style:normal;color:var(--destaque)}
@@ -148,7 +148,7 @@ h1 em{font-style:normal;color:var(--destaque)}
 .itens .nm small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:#6B8F1F}
 .itens .vl{flex:none;text-align:right;font-size:13px;line-height:1.2}
 .itens .vl s{display:block;color:#9A9A9A;text-decoration-color:var(--risco);text-decoration-thickness:2px}
-.itens .vl b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--botao)}
+.itens .vl b{font-size:15px;letter-spacing:0;text-transform:uppercase;color:var(--botao)}
 .junto{margin:14px 0 0;text-align:center;font-size:15px;font-weight:700;color:#333}
 .preco{margin:18px 0 0;text-align:center}
 .preco .vv{display:block;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.04em}
@@ -307,15 +307,15 @@ h1 em{font-style:normal;color:var(--destaque)}
   <div class="bonus">
     <article class="bon revela">
       <picture><source srcset="img/dobra7-bonus-1.webp" type="image/webp"><img src="img/dobra7-bonus-1.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Salário do aplicativo, com dados de exemplo fictícios"></picture>
-      <div class="tx"><span class="etb">BÔNUS 1</span><h3>Meu salário da semana</h3><p class="pr7"><s>R$&nbsp;27</s><b>Incluso</b></p><p>Olha o lucro das suas últimas 4 semanas e sugere quanto você pode tirar pra você toda semana, pelo valor da semana mais fraca.<br>É uma sugestão feita com os seus números, pra você parar de tirar no chute.</p></div>
+      <div class="tx"><span class="etb">BÔNUS 1</span><h3>Meu salário da semana</h3><p class="pr7"><s>R$&nbsp;27</s><b>R$&nbsp;0,00</b></p><p>Olha o lucro das suas últimas 4 semanas e sugere quanto você pode tirar pra você toda semana, pelo valor da semana mais fraca.<br>É uma sugestão feita com os seus números, pra você parar de tirar no chute.</p></div>
     </article>
     <article class="bon revela">
       <picture><source srcset="img/dobra7-bonus-2.webp" type="image/webp"><img src="img/dobra7-bonus-2.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela Caixinhas do aplicativo, com dados de exemplo fictícios"></picture>
-      <div class="tx"><span class="etb">BÔNUS 2</span><h3>Minhas caixinhas</h3><p class="pr7"><s>R$&nbsp;17</s><b>Incluso</b></p><p>Cria uma caixinha pra cada coisa: reserva, material do mês que vem, uma viagem.<br>Você coloca uma meta, separa um pouco quando entrar e acompanha quanto falta.</p></div>
+      <div class="tx"><span class="etb">BÔNUS 2</span><h3>Minhas caixinhas</h3><p class="pr7"><s>R$&nbsp;17</s><b>R$&nbsp;0,00</b></p><p>Cria uma caixinha pra cada coisa: reserva, material do mês que vem, uma viagem.<br>Você coloca uma meta, separa um pouco quando entrar e acompanha quanto falta.</p></div>
     </article>
     <article class="bon revela">
       <picture><source srcset="img/dobra7-bonus-3.webp" type="image/webp"><img src="img/dobra7-bonus-3.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela A receber do aplicativo, com dados de exemplo fictícios"></picture>
-      <div class="tx"><span class="etb">BÔNUS 3</span><h3>Sinais e quem me deve</h3><p class="pr7"><s>R$&nbsp;17</s><b>Incluso</b></p><p>Anota o sinal da cliente e o fiado num lugar só, com a data pra receber o resto.<br>Quando ela pagar, você toca em "Recebi o resto" e o valor entra sozinho no seu mês.</p></div>
+      <div class="tx"><span class="etb">BÔNUS 3</span><h3>Sinais e quem me deve</h3><p class="pr7"><s>R$&nbsp;17</s><b>R$&nbsp;0,00</b></p><p>Anota o sinal da cliente e o fiado num lugar só, com a data pra receber o resto.<br>Quando ela pagar, você toca em "Recebi o resto" e o valor entra sozinho no seu mês.</p></div>
     </article>
   </div>
 </section>
@@ -362,9 +362,9 @@ h1 em{font-style:normal;color:var(--destaque)}
         <h3>Quem Ganha Todo Dia</h3>
         <ul class="itens">
           <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm">Aplicativo Quem Ganha Todo Dia</span></li>
-          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 1</small>Meu salário da semana</span><span class="vl"><s>R$&nbsp;27</s><b>Incluso</b></span></li>
-          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 2</small>Minhas caixinhas</span><span class="vl"><s>R$&nbsp;17</s><b>Incluso</b></span></li>
-          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 3</small>Sinais e quem me deve</span><span class="vl"><s>R$&nbsp;17</s><b>Incluso</b></span></li>
+          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 1</small>Meu salário da semana</span><span class="vl"><s>R$&nbsp;27</s><b>R$&nbsp;0,00</b></span></li>
+          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 2</small>Minhas caixinhas</span><span class="vl"><s>R$&nbsp;17</s><b>R$&nbsp;0,00</b></span></li>
+          <li><span class="ck9" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm"><small>BÔNUS 3</small>Sinais e quem me deve</span><span class="vl"><s>R$&nbsp;17</s><b>R$&nbsp;0,00</b></span></li>
         </ul>
         <p class="junto">Os três bônus vêm junto com o aplicativo.</p>
         <p class="preco"><span class="vv"><span>R$</span>47</span><span class="pc">ou em até <b>11x de R$&nbsp;5,24</b> no cartão</span><span class="un">Pagamento único.<br>Sem mensalidade e sem renovação.</span></p>
