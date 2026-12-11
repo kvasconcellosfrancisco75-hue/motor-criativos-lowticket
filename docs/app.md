@@ -37,6 +37,8 @@ GitHub Actions (06:17, todo dia)                 Cloudflare Worker (app/)       
 
 - **Hoje**: a coleta em andamento (etapa, progresso, o que está acontecendo) ou a última concluída; as ofertas
   **escaladas**, **quase lá** (falta um critério) e as outras.
+  A aba **Adaptar** lista as ofertas nutra, físicas com dor ou mais caras que a faixa que passam nos critérios de
+  anúncio, pontuadas pelo critério de `radar/criterio-adaptacao.md` (6 itens; `motor/adaptacao.ts`; config `adaptacao`).
   Tocar numa oferta mostra o preço do front e os order bumps (lidos no checkout), anunciantes, criativos mais
   duplicados e o gráfico de anúncios ativos por dia.
 - **Histórico**: as escaladas por dia e cada coleta passada.
@@ -66,6 +68,10 @@ O preço registrado é sempre o do **checkout**, nunca o do criativo ou da legen
 4. Os **order bumps** são registrados com nome e preço. Se nenhum aparecer, o radar preenche **"Kaike"** no nome
    completo e lê de novo, porque alguns só aparecem depois disso. Ele nunca preenche e-mail, telefone, documento ou
    cartão e nunca envia o formulário.
+
+**Produto físico sai do radar**: loja virtual (Shopify, Nuvemshop, Loja Integrada, VTEX, Tray) ou checkout/página
+com frete e entrega física ("calcular frete", "prazo de entrega", Sedex, Correios...). Lojas WooCommerce que vendem
+arquivo digital continuam. No app, essas ofertas ficam em "Outras" com o motivo.
 
 Sem checkout encontrado, a oferta fica sem preço ("checkout não encontrado"). Para usar o preço da página de vendas
 nesses casos, ligue `preco_da_pagina_sem_checkout` em `radar/config.json`.

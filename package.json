@@ -12,7 +12,8 @@
     "tipos": "tsc --noEmit",
     "referencias": "tsx motor/referencias.ts",
     "coletar": "tsx motor/coletar.ts",
-    "radar": "tsx motor/radar.ts"
+    "radar": "tsx motor/radar.ts",
+    "pesquisa-youtube": "tsx motor/pesquisa-youtube.ts"
   },
   "license": "MIT",
   "dependencies": {
