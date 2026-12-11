@@ -24,7 +24,7 @@ const ativos = (r, agora) => (r.aparelhos || []).filter(a => agora - a.visto < D
 
 // Aviso da Cakto: libera na compra aprovada, corta no reembolso ou chargeback.
 async function webhook(req, env) {
-  let p; try { p = await req.json(); } catch { return json({ ok: false }, 400); }
+  let p; try { p = await req.json(); } catch { await env.KV.put("ultimo-erro", JSON.stringify({ quando: Date.now(), erro: "json" })); return json({ ok: false }, 400); }
   const itens = Array.isArray(p.data) ? p.data : [p.data || {}];
   const evento = String(p.event || "");
   for (const d of itens) {
@@ -77,6 +77,7 @@ async function admin(req, env) {
   let b; try { b = await req.json(); } catch { return json({ ok: false }, 400); }
   const email = limpa(b.email);
   if (b.acao === "ultimo") return json({ ok: true, ultimo: JSON.parse((await env.KV.get("ultimo-evento")) || "null") });
+  if (b.acao === "chegadas") return json({ ok: true, chegadas: JSON.parse((await env.KV.get("chegadas")) || "[]") });
   if (!emailOk(email)) return json({ ok: false, erro: "email" }, 400);
   const r = (await ler(env, email)) || { aparelhos: [] };
   if (b.acao === "ver") return json({ ok: true, comprador: r });
@@ -93,6 +94,12 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
     if (p.startsWith("/api/")) {
+      if (p.startsWith("/api/cakto")) {
+        const certo = !!env.HOOK && igual(p, "/api/cakto/" + env.HOOK);
+        const reg = { quando: Date.now(), metodo: req.method, enderecoCerto: certo, tamanho: p.length, agente: (req.headers.get("user-agent") || "").slice(0, 60), tipo: (req.headers.get("content-type") || "").slice(0, 60) };
+        const ant = JSON.parse((await env.KV.get("chegadas")) || "[]"); ant.unshift(reg); await env.KV.put("chegadas", JSON.stringify(ant.slice(0, 10)));
+        if (certo && req.method !== "POST") return json({ ok: true });
+      }
       if (req.method !== "POST") return json({ ok: false }, 405);
       if (p === "/api/entrar") return entrar(req, env);
       if (p === "/api/conferir") return conferir(req, env);
