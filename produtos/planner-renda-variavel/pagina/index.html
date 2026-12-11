@@ -100,18 +100,18 @@ h1 em{font-style:normal;color:var(--destaque)}
 .ent h3 span{flex:none;width:28px;height:28px;border-radius:50%;background:#111;color:var(--destaque);display:grid;place-items:center;font-size:14px;font-weight:800}
 .ent p{margin:0;font-size:16px;line-height:1.55;color:#444;text-wrap:pretty}
 @media (min-width:760px){.entregas{grid-template-columns:1fr 1fr;gap:22px}.ent .tx{padding:22px 24px 26px}}
-.d7{background:var(--cinza);color:#111;padding:68px 16px 76px}
+.d7{background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(155,203,59,.12),rgba(155,203,59,0) 70%),var(--escuro);padding:68px 16px 76px}
 .d7 h2{margin:0 auto;text-align:center;font-size:clamp(28px,7.4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.035em}
-.d7 .lead{margin:12px auto 0;max-width:560px;text-align:center;font-size:17px;line-height:1.5;color:#555;text-wrap:balance}
-.d7 .lead b{color:#111;font-weight:700}
+.d7 .lead{margin:12px auto 0;max-width:560px;text-align:center;font-size:17px;line-height:1.5;color:var(--suave);text-wrap:balance}
+.d7 .lead b{color:var(--texto);font-weight:700}
 .bonus{margin:36px auto 0;max-width:1080px;display:grid;gap:18px}
-.bon{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.07);border:1px solid rgba(0,0,0,.05)}
+.bon{background:#1A1A1A;border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden;padding:10px 10px 0}
 .bon picture,.bon img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain}
-.bon picture{background:linear-gradient(180deg,#F1F3EC,#fff)}
-.bon .tx{padding:20px 20px 24px}
-.etb{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--destaque);background:#111;border-radius:999px;padding:5px 11px;margin-bottom:12px}
+.bon picture{border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 55%,#FFFFFF 0,#F3F6EA 45%,#E3EDCB 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.bon .tx{padding:18px 12px 24px}
+.etb{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;color:#111;background:var(--destaque);border-radius:999px;padding:5px 11px;margin-bottom:12px}
 .bon h3{margin:0 0 8px;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
-.bon p{margin:0;font-size:16px;line-height:1.55;color:#444;text-wrap:pretty}
+.bon p{margin:0;font-size:16px;line-height:1.55;color:var(--suave);text-wrap:pretty}
 @media (min-width:760px){.bonus{grid-template-columns:1fr 1fr}}
 @media (min-width:1000px){.bonus{grid-template-columns:repeat(3,1fr);gap:20px}}
 .revela{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
