@@ -42,7 +42,9 @@ Assunto: Seu acesso ao Quem Ganha Todo Dia
 Oi! Que bom ter você aqui.
 
 Seu aplicativo já está liberado. Abra este link no celular:
-[LINK DO APLICATIVO]
+https://quem-ganha-todo-dia.virallab.workers.dev
+
+Na primeira tela, entre com o mesmo e-mail que você usou na compra. O acesso vale pra até 2 celulares.
 
 Pra colocar na tela do celular:
 - iPhone: abra no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.

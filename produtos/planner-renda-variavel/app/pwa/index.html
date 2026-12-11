@@ -152,6 +152,7 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .toggle input{width:52px;height:28px;accent-color:#9BCB3B}
 @media (prefers-reduced-motion:reduce){.big{transition:none}}
+.entrada{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:40px}.entrada h2{margin:0;text-align:center;font-size:clamp(30px,9vw,40px);font-weight:800;letter-spacing:-.04em;line-height:1.05}.ent-sub{margin:0 6px 8px;text-align:center;font-size:17px;line-height:1.45}.ent-sub b{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--lime) 55%,transparent) 58%)}.ent-logo{display:flex;align-items:flex-end;gap:6px;width:76px;height:64px;margin:0 auto 4px}.ent-logo i{flex:1;border-radius:7px;background:#C9E58F;height:42%}.ent-logo i:nth-child(2){background:var(--yel);height:68%}.ent-logo i:nth-child(3){height:100%}
 .intro{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:40px}
 .festa{position:relative;height:210px;margin-top:8px}
 .festa svg.pop{position:absolute;left:50%;bottom:6px;width:120px;height:120px;margin-left:-60px;transform-origin:30% 85%;animation:estoura .7s cubic-bezier(.3,1.6,.5,1) .1s both,some .35s ease-in 1.15s forwards}
@@ -230,6 +231,22 @@ if(!S.desde)S.desde=hoje();
 if(/[?&]boasvindas\b/.test(location.search)){S.nome='';S.visto=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view='mes',mesSel=mesDe(hoje()),pulse=false;
+const KACC='qgtd-acesso',KAP='qgtd-aparelho';
+let ACC=null,accMsg='';try{ACC=JSON.parse(localStorage.getItem(KACC))}catch(e){}
+function aparelho(){let a='';try{a=localStorage.getItem(KAP)||''}catch(e){}if(a.length<16){const r=new Uint8Array(16);crypto.getRandomValues(r);a=[...r].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(KAP,a)}catch(e){}}return a}
+function sairAcesso(m){ACC=null;accMsg=m||'';try{localStorage.removeItem(KACC)}catch(e){}render()}
+const MSG_ACC={nao_encontrado:'Não encontramos uma compra com esse e-mail. Confira se é o mesmo e-mail que você usou na compra.',limite:'Esse acesso já está aberto em 2 aparelhos. Fale com o suporte pra liberar este aparelho.',cortado:'Esse acesso foi encerrado. Se acha que é um engano, fale com o suporte.',token:'Entre de novo com o e-mail da compra.',rede:'Sem internet agora. Conecte e tente de novo.',pedido:'Confira o e-mail digitado.'};
+function telaEntrar(){return `<div class="entrada"><div class="ent-logo" aria-hidden="true"><i></i><i></i><i class="hatch"></i></div>
+  <h2>Quem Ganha Todo Dia</h2>
+  <p class="ent-sub">Entre com o <b>mesmo e-mail que você usou na compra</b>.</p>
+  <form class="card" id="formEntrar"><label for="eMail" style="margin-top:0;color:var(--ink);font-size:16px;font-weight:700">Seu e-mail da compra</label><input id="eMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="voce@email.com" required><p class="note" id="accMsg" role="alert" style="margin:10px 2px 0;${accMsg?'color:#C0392B':''}">${esc(accMsg)}</p><button class="go" id="bEntrar">Entrar</button></form>
+  <p class="w-cap" style="text-align:center;margin:4px 8px 0">Seus lançamentos ficam guardados só neste celular.</p></div>`}
+async function pedirAcesso(email){const b=$('bEntrar');if(b){b.disabled=true;b.textContent='Conferindo…'}
+  try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,aparelho:aparelho()})});const j=await r.json().catch(()=>({}));
+    if(j.ok){ACC={email:email.trim().toLowerCase(),aparelho:aparelho(),token:j.token,nome:j.nome||''};try{localStorage.setItem(KACC,JSON.stringify(ACC))}catch(e){}accMsg='';const pn=(j.nome||'').trim().split(/\s+/)[0];if(!S.nome&&pn){S.nome=pn.charAt(0).toUpperCase()+pn.slice(1).toLowerCase();save()}render();scrollTo(0,0);return}
+    accMsg=MSG_ACC[j.erro]||'Não deu certo agora. Tente de novo em instantes.'}catch(e){accMsg=MSG_ACC.rede}
+  render();const i=$('eMail');if(i)i.value=email}
+async function conferirAcesso(){if(!ACC||!navigator.onLine)return;try{const r=await fetch('/api/conferir',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(ACC)});const j=await r.json().catch(()=>null);if(j&&j.ok===false&&[401,403,409].includes(r.status))sairAcesso(MSG_ACC[j.erro]||'')}catch(e){}}
 const temEx=()=>['entradas','gastos','receber','caixinhas','movs'].some(k=>S[k].some(x=>x.ex));
 const soma=(a,f)=>a.filter(f).reduce((s,x)=>s+Number(x.valor),0);
 const $=id=>document.getElementById(id);
@@ -369,6 +386,7 @@ const PEN='<svg class="pen" width="16" height="16" viewBox="0 0 24 24" fill="non
 const PLUS='<svg class="pen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function render(){
+  if(!ACC||!ACC.token){$('bar').hidden=true;$('fab').hidden=true;$('nav').hidden=true;$('app').innerHTML=telaEntrar();return}
   const semNome=!S.nome,w=!S.visto||semNome;
   $('bar').hidden=w;$('fab').hidden=w||view==='aj';$('nav').hidden=w;
   if(semNome){$('app').innerHTML=intro();return}
@@ -447,12 +465,12 @@ const A={
   apagarTudo(el){if(el.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=exemplo();S.visto=true;S.nome='';for(const k of['entradas','gastos','receber','caixinhas','movs','casa'])S[k]=[];save();view='mes';render()}else{el.dataset.ok=1;el.textContent='Tem certeza? Toque de novo pra apagar tudo'}}
 };
 document.addEventListener('click',e=>{if(e.target.closest('#modal'))return;const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;render();scrollTo(0,0);return}const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a)});
-document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.add;if(k){e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v&&!S[k].includes(v)){S[k].push(v);save()}render();const n=document.querySelector(`[data-add=${k}] input`);n&&n.focus();return}if(e.target.id!=='formNome')return;e.preventDefault();const nm=$('nNome').value.trim();if(!nm)return;S.nome=nm;save();render();scrollTo(0,0)});
+document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.add;if(k){e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v&&!S[k].includes(v)){S[k].push(v);save()}render();const n=document.querySelector(`[data-add=${k}] input`);n&&n.focus();return}if(e.target.id==='formEntrar'){e.preventDefault();const em=$('eMail').value.trim();if(em)pedirAcesso(em);return}if(e.target.id!=='formNome')return;e.preventDefault();const nm=$('nNome').value.trim();if(!nm)return;S.nome=nm;save();render();scrollTo(0,0)});
 document.addEventListener('input',e=>{if(e.target.id==='aNome'){const nm=e.target.value.trim();if(nm){S.nome=nm;save()}}});
 document.addEventListener('change',e=>{if(e.target.id==='arq'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(!d.entradas)throw 0;S=d;S.visto=true;save();render()}).catch(()=>{$('arqMsg').textContent='Esse arquivo não é uma cópia válida.'});return}if(e.target.id==='aNome'){const nm=e.target.value.trim();if(nm){S.nome=nm;save()}else e.target.value=S.nome;return}if(e.target.id==='tCasa'){S.usarCasa=e.target.checked;save();render()}});
 $('bEntrou').onclick=()=>formEntrou();$('bGastei').onclick=()=>formGastei();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-render();
+render();conferirAcesso();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const tinha=!!navigator.serviceWorker.controller;let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!rec){rec=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 }
 </script>

@@ -1,4 +1,5 @@
 // Publica a pasta pwa/ como Worker "quem-ganha-todo-dia" na Cloudflare (workers.dev).
+// As chaves (HOOK, ADMIN, ASSINA) ficam guardadas como segredos do Worker e não são apagadas aqui.
 // Uso: node publicar.mjs  (curl passa pelo proxy do ambiente, que autentica as chamadas à Cloudflare)
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -13,15 +14,11 @@ const dir = new URL("./pwa/", import.meta.url);
 const arquivos = {};
 for (const f of readdirSync(dir)) arquivos["/" + f] = { t: TIPOS[f.split(".").pop()], b: readFileSync(new URL(f, dir)).toString("base64") };
 
-const worker = `const A=${JSON.stringify(arquivos)};
-const dec=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-export default{fetch(req){const p=new URL(req.url).pathname;const f=A[p]||A["/index.html"];
-const h={"content-type":f.t,"x-content-type-options":"nosniff","cache-control":p.endsWith(".png")?"public, max-age=604800":"no-cache"};
-return new Response(dec(f.b),{headers:h})}};`;
-
+const worker = readFileSync(new URL("./servidor.js", import.meta.url), "utf8").replace("const A = __ARQUIVOS__;", () => "const A = " + JSON.stringify(arquivos) + ";");
+const KV_ID = "24504fbfc8074a57944b9cc8f883ebba";
 const tmp = mkdtempSync(join(tmpdir(), "qgtd-"));
 writeFileSync(join(tmp, "worker.js"), worker);
-writeFileSync(join(tmp, "metadata.json"), JSON.stringify({ main_module: "worker.js", compatibility_date: "2026-11-01" }));
+writeFileSync(join(tmp, "metadata.json"), JSON.stringify({ main_module: "worker.js", compatibility_date: "2026-11-01", bindings: [{ type: "kv_namespace", name: "KV", namespace_id: KV_ID }], keep_bindings: ["secret_text"] }));
 
 const curl = (...a) => {
   const j = JSON.parse(execFileSync("curl", ["-s", ...a], { encoding: "utf8" }));
