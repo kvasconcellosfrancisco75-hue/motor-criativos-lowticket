@@ -114,6 +114,23 @@ h1 em{font-style:normal;color:var(--destaque)}
 .bon p{margin:0;font-size:16px;line-height:1.55;color:var(--suave);text-wrap:pretty}
 @media (min-width:760px){.bonus{grid-template-columns:1fr 1fr}}
 @media (min-width:1000px){.bonus{grid-template-columns:repeat(3,1fr);gap:20px}}
+.d8{background:var(--preto);padding:68px 16px 76px}
+.d8 .etq8{display:block;width:max-content;margin:0 auto 14px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--destaque);border:1px solid rgba(155,203,59,.45);border-radius:999px;padding:6px 13px}
+.d8 h2{margin:0 auto;max-width:640px;text-align:center;font-size:clamp(26px,6.8vw,40px);line-height:1.14;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.comp{margin:36px auto 0;max-width:1000px;display:grid;gap:16px}
+.col8{border-radius:22px;padding:24px 20px 26px}
+.col8.sem{background:#161616;border:1px solid rgba(217,58,58,.28)}
+.col8.com{background:#fff;color:#111;box-shadow:0 0 0 2px var(--destaque),0 18px 50px rgba(155,203,59,.18)}
+.col8 h3{margin:0 0 16px;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
+.col8.sem h3{color:#fff}
+.col8 ul{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+.col8 li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5;text-wrap:pretty}
+.col8.sem li{color:var(--suave)}
+.col8.com li{color:#333}
+.mk{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.sem .mk{background:rgba(217,58,58,.15)}
+.com .mk{background:var(--botao)}
+@media (min-width:760px){.comp{grid-template-columns:1fr 1fr;gap:20px}.col8{padding:30px 28px 32px}}
 .revela{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .revela.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.revela{opacity:1;transform:none;transition:none}}
@@ -231,6 +248,36 @@ h1 em{font-style:normal;color:var(--destaque)}
       <picture><source srcset="img/dobra7-bonus-3.webp" type="image/webp"><img src="img/dobra7-bonus-3.png" width="1200" height="800" loading="lazy" alt="Celular mostrando a tela A receber do aplicativo, com dados de exemplo fictícios"></picture>
       <div class="tx"><span class="etb">BÔNUS 3</span><h3>Sinais e quem me deve</h3><p>Anota o sinal da cliente e o fiado num lugar só, com a data pra receber o resto. Quando ela pagar, você toca em "Recebi o resto" e o valor entra sozinho no seu mês.</p></div>
     </article>
+  </div>
+</section>
+
+<!-- DOBRA 8 · ANCORAGEM (comparação pelo esforço, sem valor em reais) -->
+<section class="d8" aria-labelledby="t8">
+  <span class="etq8 revela">COMPARE</span>
+  <h2 id="t8" class="revela">Sem o app, o seu mês continua assim:</h2>
+  <div class="comp">
+    <div class="col8 sem revela">
+      <h3>Sem o app</h3>
+      <ul>
+        <li><span class="mk" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D93A3A" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Você anota no caderno e só faz a conta no fim do mês, quando sobra tempo.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D93A3A" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>O dinheiro do trabalho se mistura com o da casa, e você não sabe o que foi lucro.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D93A3A" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Você esquece quem pagou sinal e quem ainda está te devendo.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D93A3A" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Você tira dinheiro pra você no chute, sem saber se a semana deu pra isso.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D93A3A" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Você baixa planilha que pede salário fixo e larga no primeiro dia.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D93A3A" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Você paga assinatura todo ano por um app que nunca resolve o seu problema.</span></li>
+      </ul>
+    </div>
+    <div class="col8 com revela">
+      <h3>Com o Quem Ganha Todo Dia</h3>
+      <ul>
+        <li><span class="mk" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Você anota cada cliente em segundos, e o mês soma sozinho.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Você vê o seu lucro já descontado o que foi pro trabalho.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Você sabe quem te deve e quando vai receber.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Você tem uma sugestão de quanto tirar por semana, feita com os seus números.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Você usa um app feito pra quem ganha por cliente, por dia ou por serviço.</span></li>
+        <li><span class="mk" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Você paga uma vez só.</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 
