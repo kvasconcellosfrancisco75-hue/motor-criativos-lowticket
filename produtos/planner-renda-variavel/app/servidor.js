@@ -93,6 +93,11 @@ async function admin(req, env) {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
+    if (req.method !== "GET" && !p.startsWith("/api/cakto") && p !== "/api/entrar" && p !== "/api/conferir" && !p.startsWith("/api/admin/")) {
+      const ant = JSON.parse((await env.KV.get("chegadas")) || "[]");
+      ant.unshift({ quando: Date.now(), metodo: req.method, outroEndereco: p.slice(0, 40), agente: (req.headers.get("user-agent") || "").slice(0, 60) });
+      await env.KV.put("chegadas", JSON.stringify(ant.slice(0, 10)));
+    }
     if (p.startsWith("/api/")) {
       if (p.startsWith("/api/cakto")) {
         const certo = !!env.HOOK && igual(p, "/api/cakto/" + env.HOOK);
