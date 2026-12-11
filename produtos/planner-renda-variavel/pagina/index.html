@@ -188,6 +188,18 @@ h1 em{font-style:normal;color:var(--destaque)}
 .aut p.c{margin:16px auto 0;max-width:560px;font-size:17px;line-height:1.6;color:var(--suave);text-wrap:pretty}
 .aut p.c b{color:var(--texto)}
 @media (min-width:860px){.aut{display:grid;grid-template-columns:340px 1fr;gap:52px;align-items:center}.aut .foto{width:100%}.aut .tx{text-align:left;margin-top:0}.aut p.c{margin-left:0}}
+.d12{background:var(--claro);color:#111;padding:68px 16px 80px}
+.d12 h2{margin:0 auto;text-align:center;font-size:clamp(28px,7.4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.035em}
+.faq{max-width:760px;margin:32px auto 0;display:grid;gap:12px}
+.faq details{background:#fff;border:1px solid #E6E6E1;border-radius:18px;overflow:hidden}
+.faq details[open]{box-shadow:0 0 0 2px var(--destaque)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 18px;font-size:17px;font-weight:700;line-height:1.35}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .mais{flex:none;margin-left:auto;width:28px;height:28px;border-radius:50%;background:#111;display:grid;place-items:center;transition:transform .2s ease}
+.faq details[open] .mais{transform:rotate(45deg);background:var(--botao)}
+.faq .r{margin:-4px 0 0;padding:0 18px 18px;font-size:16px;line-height:1.6;color:#444}
+.faq .r a{color:#111;font-weight:700}
+.d12 .cta{max-width:460px;margin:32px auto 0}
 .revela{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .revela.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.revela{opacity:1;transform:none;transition:none}}
@@ -406,6 +418,24 @@ h1 em{font-style:normal;color:var(--destaque)}
       <p class="c revela">Então ele juntou tudo num lugar só.<br>No Quem Ganha Todo Dia, <b>você lança o que entra e o que sai no dia a dia, e o aplicativo faz as contas por você.</b></p>
     </div>
   </div>
+</section>
+
+<!-- DOBRA 12 · PERGUNTAS FREQUENTES -->
+<section class="d12" aria-labelledby="t12">
+  <h2 id="t12" class="revela">Ficou alguma dúvida?</h2>
+  <div class="faq">
+    <details class="revela" open><summary>Serve para mim?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Serve se você ganha por cliente, por dia ou por serviço e não tem salário fixo.<br>Manicure, cabeleireira, diarista, motorista de aplicativo, confeiteira, quem faz bico: se o dinheiro entra picado, o app foi feito pra você.</p></details>
+    <details class="revela"><summary>Funciona no meu celular?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Funciona em Android e iPhone.<br>Você abre pelo link e coloca na tela inicial como qualquer app, sem baixar nada na loja.</p></details>
+    <details class="revela"><summary>Preciso entender de planilha ou de finanças?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Não.<br>Você só anota o nome e o valor de cada cliente e de cada gasto.<br>O app faz todas as contas sozinho.</p></details>
+    <details class="revela"><summary>Preciso conectar minha conta do banco?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Não.<br>O app não pede senha de banco e não acessa a sua conta.<br>Você anota só o que quiser.</p></details>
+    <details class="revela"><summary>Tem mensalidade?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Não.<br>Você paga R$&nbsp;47 uma vez só, ou em até 11x de R$&nbsp;5,24 no cartão, e o app é seu.</p></details>
+    <details class="revela"><summary>Como eu recebo o aplicativo?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Logo depois que o pagamento é aprovado, o link chega no seu e-mail.<br>Você abre no celular e entra com o mesmo e-mail que usou na compra.</p></details>
+    <details class="revela"><summary>Posso usar em mais de um celular?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Pode.<br>O seu acesso vale pra até 3 aparelhos.</p></details>
+    <details class="revela"><summary>E se eu trocar de celular?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">O app tem um botão pra mandar uma cópia de tudo o que você anotou pro seu WhatsApp ou e-mail.<br>No celular novo, você entra com o seu e-mail e restaura a cópia.</p></details>
+    <details class="revela"><summary>E se eu não gostar?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Você tem 7 dias de garantia.<br>É só pedir o reembolso pela Cakto ou escrever pra <a href="mailto:virallabscomercial@gmail.com">virallabscomercial@gmail.com</a>, e você recebe 100% do valor de volta.</p></details>
+    <details class="revela"><summary>O app me diz onde investir ou como pagar dívidas?<span class="mais" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="r">Não.<br>Ele organiza o que entra e o que sai do seu trabalho e mostra o seu lucro.<br>A sugestão de quanto tirar por semana é feita com os seus próprios números e não é uma garantia de valor.</p></details>
+  </div>
+  <a class="cta revela" href="https://pay.cakto.com.br/y2cet6h_1447497">QUERO O MEU APLICATIVO</a>
 </section>
 
 <script>
