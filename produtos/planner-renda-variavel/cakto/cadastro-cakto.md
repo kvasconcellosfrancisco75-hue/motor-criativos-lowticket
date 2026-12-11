@@ -34,7 +34,7 @@ Não é consultoria financeira, não indica investimento, crédito ou empréstim
 | Garantia | 7 dias |
 | Página de vendas | https://pagina-quem-ganha-todo-dia.virallab.workers.dev |
 | Imagem do produto | capa-cakto-300x250.jpg (300 x 250). Se a Cakto aceitar maior, use capa-cakto-600x500.jpg, que fica mais nítida |
-| E-mail de suporte | [SEU E-MAIL DE SUPORTE] |
+| E-mail de suporte | virallabscomercial@gmail.com |
 
 ## Mensagem de entrega (e-mail depois da compra)
 Assunto: Seu acesso ao Quem Ganha Todo Dia
