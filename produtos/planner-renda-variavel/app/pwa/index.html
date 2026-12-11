@@ -235,7 +235,7 @@ const KACC='qgtd-acesso',KAP='qgtd-aparelho';
 let ACC=null,accMsg='';try{ACC=JSON.parse(localStorage.getItem(KACC))}catch(e){}
 function aparelho(){let a='';try{a=localStorage.getItem(KAP)||''}catch(e){}if(a.length<16){const r=new Uint8Array(16);crypto.getRandomValues(r);a=[...r].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(KAP,a)}catch(e){}}return a}
 function sairAcesso(m){ACC=null;accMsg=m||'';try{localStorage.removeItem(KACC)}catch(e){}render()}
-const MSG_ACC={nao_encontrado:'Não encontramos uma compra com esse e-mail. Confira se é o mesmo e-mail que você usou na compra.',limite:'Esse acesso já está aberto em 2 aparelhos. Fale com o suporte pra liberar este aparelho.',cortado:'Esse acesso foi encerrado. Se acha que é um engano, fale com o suporte.',token:'Entre de novo com o e-mail da compra.',rede:'Sem internet agora. Conecte e tente de novo.',pedido:'Confira o e-mail digitado.'};
+const MSG_ACC={nao_encontrado:'Não encontramos uma compra com esse e-mail. Confira se é o mesmo e-mail que você usou na compra. Acabou de pagar? Espere 1 minuto e tente de novo.',limite:'Esse acesso já está aberto em 3 aparelhos. Fale com o suporte pra liberar este aparelho.',cortado:'Esse acesso foi encerrado. Se acha que é um engano, fale com o suporte.',token:'Entre de novo com o e-mail da compra.',rede:'Sem internet agora. Conecte e tente de novo.',pedido:'Confira o e-mail digitado.'};
 function telaEntrar(){return `<div class="entrada"><div class="ent-logo" aria-hidden="true"><i></i><i></i><i class="hatch"></i></div>
   <h2>Quem Ganha Todo Dia</h2>
   <p class="ent-sub">Entre com o <b>mesmo e-mail que você usou na compra</b>.</p>

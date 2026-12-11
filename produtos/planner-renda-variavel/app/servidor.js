@@ -4,7 +4,7 @@
 // ADMIN (chave das ações manuais) e ASSINA (chave que assina o token de cada aparelho).
 const A = __ARQUIVOS__;
 const dec = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
-const MAX_APARELHOS = 2, DIAS_APARELHO = 30, DIA = 864e5;
+const MAX_APARELHOS = 3, DIAS_APARELHO = 30, DIA = 864e5;
 const LIBERA = new Set(["purchase_approved"]);
 const CORTA = new Set(["refund", "chargeback"]);
 

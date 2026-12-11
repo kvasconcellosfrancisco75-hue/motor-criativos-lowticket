@@ -44,7 +44,7 @@ Oi! Que bom ter você aqui.
 Seu aplicativo já está liberado. Abra este link no celular:
 https://quem-ganha-todo-dia.virallab.workers.dev
 
-Na primeira tela, entre com o mesmo e-mail que você usou na compra. O acesso vale pra até 2 celulares.
+Na primeira tela, entre com o mesmo e-mail que você usou na compra. O acesso vale pra até 3 aparelhos.
 
 Pra colocar na tela do celular:
 - iPhone: abra no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.
