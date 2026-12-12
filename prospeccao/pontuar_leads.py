@@ -3,11 +3,18 @@ import csv, json, re, sys
 from datetime import datetime, timezone, timedelta
 
 maps_path, ig_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+REGIAO = sys.argv[4] if len(sys.argv) > 4 else "ilha"
 TODAY = datetime(2026, 12, 11, tzinfo=timezone.utc)
 
 BAIRROS = ["Praia da Bandeira", "Bandeira", "Jardim Guanabara", "Cocotá", "Tauá", "Freguesia",
            "Portuguesa", "Ribeira", "Moneró", "Zumbi", "Pitangueiras", "Cacuia", "Jardim Carioca",
            "Galeão", "Bancários", "Cidade Universitária", "Praia da Olaria"]
+REGIOES = {
+    "ilha": (["Ilha do Governador"], BAIRROS),
+    "leopoldina": (["Penha", "Olaria", "Ramos"],
+                   ["Penha Circular", "Penha", "Olaria", "Ramos"]),
+}
+MARCAS, BAIRROS = REGIOES[REGIAO]
 KW_BIO = re.compile(r"encomend|pedido|orçament|orcament|delivery|entrega|whats|zap|agend|reserv|faça seu|faca seu", re.I)
 IG_RE = re.compile(r"instagram\.com/([A-Za-z0-9_.]+)", re.I)
 REJECT_IG = {"p", "reel", "explore", "accounts", "stories", "tv"}
@@ -40,7 +47,7 @@ for m in maps:
         continue
     addr = m.get("address") or ""
     hood = m.get("neighborhood") or ""
-    if "Ilha do Governador" not in addr and not any(b.lower() in (addr + hood).lower() for b in BAIRROS):
+    if not any(b.lower() in (addr + " " + hood).lower() for b in MARCAS + BAIRROS):
         continue  # fora da região
     key = m.get("placeId") or norm(m.get("title")) + norm(m.get("phone"))
     if key in seen:
