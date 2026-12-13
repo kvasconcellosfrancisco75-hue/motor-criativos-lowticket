@@ -114,3 +114,14 @@ Regras:
 - O motivo do descarte tem que ser verdadeiro (a ferramenta foi feita pra outro tipo de renda), sem chamar ninguém de golpe ou mentira.
 - Não inventar tempo ("em 5 segundos") que não foi medido.
 - A última frase sempre deixa a parte difícil com o app.
+
+## 7. Estrutura do roteiro: gancho, corpo e chamada para ação
+
+Todo roteiro é dividido em três partes:
+
+1. **Gancho** — a dor (D do DRMA). Primeiros segundos. Para o dedo da pessoa.
+2. **Corpo** — Reconhecimento e Mostrar o produto (R e M do DRMA), nesta ordem:
+   mecanismo do problema → descartar as outras soluções → mecanismo da solução → demonstração na tela (com benefícios, quebra de objeção, reconhecer o ceticismo e motivo lógico quando couber).
+3. **Chamada para ação** — a Ação (A do DRMA). "Clica em Saiba Mais", com a quebra de risco (7 dias) quando couber.
+
+No texto do roteiro, as três partes aparecem marcadas: GANCHO, CORPO, CHAMADA PARA AÇÃO.
