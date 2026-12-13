@@ -115,13 +115,20 @@ Regras:
 - Não inventar tempo ("em 5 segundos") que não foi medido.
 - A última frase sempre deixa a parte difícil com o app.
 
-## 7. Estrutura do roteiro: gancho, corpo e chamada para ação
+## 7. Estrutura do roteiro: DRMA + estrutura invisível
 
-Todo roteiro é dividido em três partes:
+Duas estruturas, unidas sem mexer em nenhuma:
+- **Estrutura A (DRMA)**, como o Guilhermo registrou no agente Andrômeda. Fica igual, letra por letra.
+- **Estrutura invisível**: gancho, corpo e chamada para ação, com os elementos de persuasão encaixados dentro do DRMA.
 
-1. **Gancho** — a dor (D do DRMA). Primeiros segundos. Para o dedo da pessoa.
-2. **Corpo** — Reconhecimento e Mostrar o produto (R e M do DRMA), nesta ordem:
-   mecanismo do problema → descartar as outras soluções → mecanismo da solução → demonstração na tela (com benefícios, quebra de objeção, reconhecer o ceticismo e motivo lógico quando couber).
-3. **Chamada para ação** — a Ação (A do DRMA). "Clica em Saiba Mais", com a quebra de risco (7 dias) quando couber.
+| Moldura | DRMA (como registrado) | Elemento de persuasão que entra | Tempo (~40s) |
+|---|---|---|---|
+| **GANCHO** | **D · Dor**: abre com uma pergunta que já entra na dor do ângulo | Produto já visível na tela; texto em destaque, fala e imagem apontando pra mesma dor | 0–3s |
+| **CORPO** | **R · Reconhecimento**: uma cena que faz a pessoa pensar "eu faço isso" | Mecanismo do problema; descarte das outras soluções | 3–18s |
+| | **M · Mostrar o produto**: o que a pessoa recebe, como tira ela do problema e funcionando na tela | Mecanismo da solução; demonstração; benefícios funcional → dimensional → emocional; reconhecer o ceticismo, motivo lógico e quebra de objeção | 18–36s |
+| **CHAMADA PARA AÇÃO** | **A · Ação**: "Clica em Saiba Mais", retomando a dor do início | Garantia de 7 dias quebrando o risco, quando couber; preço fica pra página | 36–40s |
 
-No texto do roteiro, as três partes aparecem marcadas: GANCHO, CORPO, CHAMADA PARA AÇÃO.
+Entram em todo roteiro: D, R, M, A, mecanismo do problema, mecanismo da solução e demonstração.
+Cada roteiro escolhe só 1 ou 2 entre: descarte das outras soluções, reconhecer o ceticismo, motivo lógico e quebra de objeção.
+
+No texto do roteiro, as partes aparecem marcadas: GANCHO (D), CORPO (R + M), CHAMADA PARA AÇÃO (A).
