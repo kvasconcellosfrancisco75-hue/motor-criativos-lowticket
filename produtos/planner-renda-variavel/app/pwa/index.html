@@ -196,7 +196,8 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 
 <script>
 {
-const KEY='qgtd-v1';
+const NEG=/[?&]cenario=negativo\b/.test(location.search);
+const KEY=NEG?'qgtd-demo-negativo':'qgtd-v1';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -225,7 +226,24 @@ function exemplo(){
     caixinhas:[{id:'c1',nome:'Reserva',meta:500,ex:1},{id:'c2',nome:'Material do mês que vem',meta:200,ex:1}],
     movs:[{id:uid(),cx:'c1',valor:120,data:addD(t,-9),ex:1},{id:uid(),cx:'c2',valor:60,data:addD(t,-3),ex:1}],casa:[]};
 }
+function exemploNeg(){
+  const t=hoje(),E=[],G=[];let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const clientes=['Ana','Bia','Dona Cida','Fernanda','Lu','Marta','Rose','Paula'];
+  const serv=['pé e mão','mão','pé','esmaltação em gel'];
+  for(let i=40;i>=0;i--){const d=addD(t,-i),dt=parse(d);if(dt.getDay()===0)continue;
+    const atual=mesDe(d)===mesDe(t);const n=atual?1+Math.floor(rnd()*2.4):2+Math.floor(rnd()*2);for(let k=0;k<n;k++)E.push({id:uid(),data:d,valor:[30,35,45,60][Math.floor(rnd()*4)],cliente:clientes[Math.floor(rnd()*8)]+', '+serv[Math.floor(rnd()*4)],forma:FORMAS[Math.floor(rnd()*4)],ex:1});
+    if(rnd()<.55)G.push({id:uid(),data:d,valor:[20,30,45,60][Math.floor(rnd()*4)],cat:['Gasolina','Material','Maquininha','Aplicativo'][Math.floor(rnd()*4)],desc:'',ex:1});
+    if(dt.getDate()===5)G.push({id:uid(),data:d,valor:600,cat:'Aluguel do espaço',desc:'',ex:1});
+    if(atual&&dt.getDate()===9)G.push({id:uid(),data:d,valor:250,cat:'Curso',desc:'curso de alongamento',ex:1});
+    if(dt.getDate()===12||dt.getDate()===26)G.push({id:uid(),data:d,valor:380,cat:'Reposição',desc:'esmaltes e lixas',ex:1});}
+  return{visto:true,nome:'Carla',desde:hoje(),usarCasa:false,cats:['Material','Gasolina','Maquininha','Aplicativo','Reposição','Aluguel do espaço','Curso'],contas:['Aluguel','Luz','Água','Mercado','Internet'],
+    entradas:E,gastos:G,
+    receber:[{id:uid(),data:addD(t,-15),cliente:'Marta',total:80,sinal:0,vence:addD(t,-9),pago:false,ex:1},{id:uid(),data:addD(t,-12),cliente:'Rose',total:120,sinal:0,vence:addD(t,-5),pago:false,ex:1},{id:uid(),data:addD(t,-4),cliente:'Paula',total:60,sinal:0,vence:addD(t,-1),pago:false,ex:1}],
+    caixinhas:[{id:'c1',nome:'Reserva',meta:500,ex:1}],
+    movs:[],casa:[]};
+}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(NEG)S=exemploNeg();
 if(!S||!S.entradas)S=exemplo();
 if(!S.desde)S.desde=hoje();
 if(/[?&]boasvindas\b/.test(location.search)){S.nome='';S.visto=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
@@ -334,7 +352,7 @@ function vSal(){
    :`<div class="cs">Salário da semana</div><div class="ct" style="font-size:20px;line-height:1.25;margin:6px 0 10px">Você lançou ${n} de 4 semanas</div><div class="dots">${linhas.map(l=>`<i class="${l.tem?'on':''}"></i>`).join('')}</div><p class="note" style="margin:12px 0 0;font-size:14px">Quando as 4 últimas semanas tiverem entradas lançadas, o app mostra aqui quanto você pode tirar por semana.</p><p class="note" style="margin:8px 0 0">A semana atual só conta depois que terminar (domingo).</p>`;
   return demo()+`<div class="card">${topo}</div>
   <div class="card"><div class="ct">Lucro das últimas 4 semanas</div><div class="cs">Semanas de segunda a domingo</div>
-  <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...vs);return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:`<span class="cs" style="font-size:11px">sem entradas</span>`}<div class="tk"><i class="${fraca?'fraca':''}" style="height:${Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div>${ok?'<p class="cs" style="margin:10px 0 0">Vermelha: a semana mais fraca.</p>':''}</div>
+  <div class="cols" style="height:150px">${linhas.map(l=>{const fraca=ok&&l.v===Math.min(...vs);return `<div class="col${fraca?' on':''}">${l.tem?`<span class="tip" style="position:static;transform:none;box-shadow:none;border:0;padding:0;background:none">${brl(l.v)}</span>`:`<span class="cs" style="font-size:11px">sem entradas</span>`}<div class="tk"><i class="${fraca?'fraca':''}" style="height:${fraca&&l.v<=0?8:Math.max(0,l.v)/mx*100}%;${fraca?'':'background:#C9E58F'}"></i></div><small>${ddmm(l.s)}</small></div>`}).join('')}</div>${ok?'<p class="cs" style="margin:10px 0 0">Vermelha: a semana mais fraca.</p>':''}</div>
   <p class="note" style="margin:8px 4px">É uma sugestão feita com os seus números, não uma garantia de valor.</p>`;
 }
 function lista(k,ph){return `${S[k].length?'':`<p class="note" style="margin:0">Nada por aqui. Acrescente no + quando quiser.</p>`}<div class="tags">${S[k].map((c,i)=>`<span class="tag">${esc(c)}<button data-a="delItem" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(c)}">×</button></span>`).join('')}</div>
