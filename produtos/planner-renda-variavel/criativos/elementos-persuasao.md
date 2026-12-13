@@ -132,3 +132,20 @@ Entram em todo roteiro: D, R, M, A, mecanismo do problema, mecanismo da soluçã
 Cada roteiro escolhe só 1 ou 2 entre: descarte das outras soluções, reconhecer o ceticismo, motivo lógico e quebra de objeção.
 
 No texto do roteiro, as partes aparecem marcadas: GANCHO (D), CORPO (R + M), CHAMADA PARA AÇÃO (A).
+
+## 8. Nome do método: Método 3S
+
+**Somar, Separar e Se pagar.**
+
+| Princípio | O que é | Onde está no app | Causa que combate |
+|---|---|---|---|
+| Somar | Anotar cada cliente na hora que paga e cada gasto na hora que sai | + Entrou e + Gastei | Dinheiro entra picado e ninguém soma |
+| Separar | Tirar o que foi pro trabalho antes de chamar o resto de seu | "Foi pro trabalho" e Lucro no Meu mês | Mesmo bolso pro trabalho e pra casa |
+| Se pagar | Tirar um valor fixo por semana, pela semana mais fraca | Bônus Meu salário da semana | Salário tirado no chute |
+
+Fala modelo:
+"Somar o que entra.
+Separar o que é do trabalho.
+E se pagar toda semana, como se tivesse salário."
+
+Não usar junto do método: números de resultado, "sem depender de sorte", vagas limitadas.
