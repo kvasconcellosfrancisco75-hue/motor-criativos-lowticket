@@ -79,3 +79,38 @@ Para o dinheiro picado parar de sumir, cada entrada precisa ser somada no dia em
 | Dinheiro parado com cliente | Dar data pra cada sinal e fiado | Bônus Sinais e quem me deve |
 
 Sequência no criativo: dor → mecanismo do problema → mecanismo da solução → app demonstrando → ação.
+
+## 6. Descartar as outras soluções (junto do mecanismo do problema)
+
+Antes de mostrar a solução, a fala tira do caminho as soluções que a pessoa já conhece.
+Cada uma é descartada pela objeção que ela carrega: tempo, esforço ou conhecimento.
+Depois a nossa solução aparece como o caminho que não exige nada disso.
+
+Estrutura:
+"Você não precisa de [solução 1].
+Não precisa de [solução 2].
+Nem de [solução 3].
+Você só precisa [mecanismo da solução, simples e curto]."
+
+Soluções a descartar, e a objeção que cada uma carrega:
+
+| Solução conhecida | Por que ela não serve (objeção) |
+|---|---|
+| Planilha | Feita pra salário fixo; pede fórmula e computador (conhecimento, esforço) |
+| Curso de finanças | Horas de aula pra aprender o que a pessoa não vai aplicar (tempo, conhecimento) |
+| Caderninho | Ninguém soma no fim do mês; a conta nunca fecha (esforço) |
+| Olhar o extrato do banco | Mistura o dinheiro da casa com o do trabalho; não mostra o lucro (conhecimento) |
+| Aplicativo de banco ou de controle cheio de gráfico e categoria | Pede configuração e cadastro de tudo (tempo, esforço) |
+
+Exemplo:
+"Pra saber quanto você ganhou de verdade, você não precisa de planilha.
+Não precisa fazer curso de finanças.
+Nem passar o domingo somando caderninho.
+Você só precisa anotar a cliente na hora que ela paga.
+O aplicativo soma e separa o que foi pro trabalho."
+
+Regras:
+- Nunca citar marca, banco ou aplicativo concorrente pelo nome.
+- O motivo do descarte tem que ser verdadeiro (a ferramenta foi feita pra outro tipo de renda), sem chamar ninguém de golpe ou mentira.
+- Não inventar tempo ("em 5 segundos") que não foi medido.
+- A última frase sempre deixa a parte difícil com o app.
