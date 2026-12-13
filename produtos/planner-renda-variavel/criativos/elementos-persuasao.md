@@ -61,3 +61,21 @@ Causas de apoio (uma por criativo):
 - **Conta tarde demais:** só fecha o mês no fim, quando não dá mais pra corrigir.
 
 Ponte para o mecanismo da solução: o app soma cada entrada, separa o que foi pro trabalho e mostra o que sobrou na hora.
+
+## 5. Mecanismo da solução
+
+O que a pessoa precisa fazer para combater a causa. Vem logo depois do mecanismo do problema, e o app é o jeito mais fácil de fazer isso.
+
+**Mecanismo central: somar na hora e separar o que é do trabalho.**
+Para o dinheiro picado parar de sumir, cada entrada precisa ser somada no dia em que entra, e cada gasto de trabalho precisa sair da conta antes de chamar o resto de "meu". Assim a pessoa enxerga o lucro, e não só o que entrou.
+
+| Causa do problema | Mecanismo da solução | Como o app faz |
+|---|---|---|
+| Conta só do que entra | Anotar entrada e gasto no mesmo lugar | + Entrou e + Gastei |
+| Mesmo bolso | Separar o custo do trabalho antes de olhar o que é seu | "Foi pro trabalho" sai do lucro |
+| Ferramenta feita pra salário fixo | Partir do que entra cliente a cliente, sem valor fixo | O mês soma sozinho, sem pedir salário |
+| Salário no chute | Se pagar pela semana mais fraca, não pela melhor | Bônus Meu salário da semana |
+| Conta tarde demais | Olhar o número toda semana, não só no fim do mês | Semana a semana e comparação com o mês passado |
+| Dinheiro parado com cliente | Dar data pra cada sinal e fiado | Bônus Sinais e quem me deve |
+
+Sequência no criativo: dor → mecanismo do problema → mecanismo da solução → app demonstrando → ação.
