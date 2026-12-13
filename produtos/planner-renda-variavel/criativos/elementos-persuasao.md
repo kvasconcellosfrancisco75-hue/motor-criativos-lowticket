@@ -44,3 +44,20 @@ Só motivos verdadeiros.
 Logo depois da promessa, dizer em voz alta a dúvida que a pessoa está pensando e, na mesma hora, provar com a tela.
 Formato: promessa → "eu sei que parece…" → prova na tela.
 Nunca deixar o ceticismo sem resposta logo em seguida.
+
+## 4. Mecanismo do problema
+
+A causa que explica por que o problema existe. Ela tira a culpa da pessoa e aponta para algo que o app resolve.
+
+**Mecanismo central: o dinheiro picado.**
+O dinheiro entra um pouco por dia e sai do mesmo bolso que o material, a gasolina e o mercado. Sem ninguém somar e separar, ele parece muito quando entra e some quando o mês fecha. Quem ganha por cliente acaba contando o que entrou (faturamento) achando que é o que sobrou (lucro).
+
+Causas de apoio (uma por criativo):
+- **Mesmo bolso:** o custo de trabalhar fica invisível porque sai junto com o gasto da casa.
+- **Conta só do que entra:** a pessoa lembra das clientes do dia, não do material e da maquininha.
+- **Ferramenta feita pra salário fixo:** planilha e regra de porcentagem partem de um valor que ela não tem.
+- **Salário no chute:** ela se paga pela semana boa e falta na semana fraca.
+- **Dinheiro parado com cliente:** sinal e fiado sem data somem da memória.
+- **Conta tarde demais:** só fecha o mês no fim, quando não dá mais pra corrigir.
+
+Ponte para o mecanismo da solução: o app soma cada entrada, separa o que foi pro trabalho e mostra o que sobrou na hora.
