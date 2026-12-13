@@ -197,7 +197,8 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 <script>
 {
 const NEG=/[?&]cenario=negativo\b/.test(location.search);
-const KEY=NEG?'qgtd-demo-negativo':'qgtd-v1';
+const POS=/[?&]cenario=positivo\b/.test(location.search);
+const KEY=NEG?'qgtd-demo-negativo':POS?'qgtd-demo-positivo':'qgtd-v1';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -243,8 +244,24 @@ function exemploNeg(){
     caixinhas:[{id:'c1',nome:'Reserva',meta:500,ex:1}],
     movs:[],casa:[]};
 }
+function exemploPos(){
+  const t=hoje(),E=[],G=[];let seed=23;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const clientes=['Ana','Bia','Dona Cida','Fernanda','Lu','Marta','Rose','Paula','Júlia','Sônia'];
+  const serv=['pé e mão','mão','pé','esmaltação em gel','spa dos pés'];
+  for(let i=75;i>=0;i--){const d=addD(t,-i),dt=parse(d);if(dt.getDay()===0)continue;
+    const n=2+Math.floor(rnd()*2)+(i<=14?3:i<=45?2:0);for(let k=0;k<n;k++)E.push({id:uid(),data:d,valor:[45,60,60,80][Math.floor(rnd()*4)],cliente:clientes[Math.floor(rnd()*10)]+', '+serv[Math.floor(rnd()*5)],forma:FORMAS[Math.floor(rnd()*4)],ex:1});
+    if(rnd()<.35)G.push({id:uid(),data:d,valor:[15,25,40][Math.floor(rnd()*3)],cat:['Gasolina','Material','Maquininha'][Math.floor(rnd()*3)],desc:'',ex:1});
+    if(dt.getDate()===5)G.push({id:uid(),data:d,valor:800,cat:'Aluguel do espaço',desc:'',ex:1});
+    if(dt.getDate()===12||dt.getDate()===26)G.push({id:uid(),data:d,valor:250,cat:'Reposição',desc:'esmaltes e lixas',ex:1});}
+  return{visto:true,nome:'Carla',desde:hoje(),usarCasa:false,cats:['Material','Gasolina','Maquininha','Aplicativo','Reposição','Aluguel do espaço'],contas:['Aluguel','Luz','Água','Mercado','Internet'],
+    entradas:E,gastos:G,
+    receber:[{id:uid(),data:addD(t,9),cliente:'Noiva Júlia',total:400,sinal:150,vence:addD(t,9),pago:false,ex:1}],
+    caixinhas:[{id:'c1',nome:'Reserva',meta:1000,ex:1},{id:'c2',nome:'Férias de janeiro',meta:1200,ex:1}],
+    movs:[{id:uid(),cx:'c1',valor:200,data:addD(t,-28),ex:1},{id:uid(),cx:'c1',valor:200,data:addD(t,-14),ex:1},{id:uid(),cx:'c1',valor:250,data:addD(t,-2),ex:1},{id:uid(),cx:'c2',valor:150,data:addD(t,-21),ex:1},{id:uid(),cx:'c2',valor:150,data:addD(t,-7),ex:1}],casa:[]};
+}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(NEG)S=exemploNeg();
+if(POS)S=exemploPos();
 if(!S||!S.entradas)S=exemplo();
 if(!S.desde)S.desde=hoje();
 if(/[?&]boasvindas\b/.test(location.search)){S.nome='';S.visto=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
