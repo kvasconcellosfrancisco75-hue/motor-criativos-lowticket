@@ -77,7 +77,6 @@ async function admin(req, env) {
   let b; try { b = await req.json(); } catch { return json({ ok: false }, 400); }
   const email = limpa(b.email);
   if (b.acao === "ultimo") return json({ ok: true, ultimo: JSON.parse((await env.KV.get("ultimo-evento")) || "null") });
-  if (b.acao === "chegadas") return json({ ok: true, chegadas: JSON.parse((await env.KV.get("chegadas")) || "[]") });
   if (!emailOk(email)) return json({ ok: false, erro: "email" }, 400);
   const r = (await ler(env, email)) || { aparelhos: [] };
   if (b.acao === "ver") return json({ ok: true, comprador: r });
@@ -93,16 +92,9 @@ async function admin(req, env) {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
-    if (req.method !== "GET" && !p.startsWith("/api/cakto") && p !== "/api/entrar" && p !== "/api/conferir" && !p.startsWith("/api/admin/")) {
-      const ant = JSON.parse((await env.KV.get("chegadas")) || "[]");
-      ant.unshift({ quando: Date.now(), metodo: req.method, outroEndereco: p.slice(0, 40), agente: (req.headers.get("user-agent") || "").slice(0, 60) });
-      await env.KV.put("chegadas", JSON.stringify(ant.slice(0, 10)));
-    }
     if (p.startsWith("/api/")) {
       if (p.startsWith("/api/cakto")) {
         const certo = !!env.HOOK && igual(p, "/api/cakto/" + env.HOOK);
-        const reg = { quando: Date.now(), metodo: req.method, enderecoCerto: certo, tamanho: p.length, agente: (req.headers.get("user-agent") || "").slice(0, 60), tipo: (req.headers.get("content-type") || "").slice(0, 60) };
-        const ant = JSON.parse((await env.KV.get("chegadas")) || "[]"); ant.unshift(reg); await env.KV.put("chegadas", JSON.stringify(ant.slice(0, 10)));
         if (certo && req.method !== "POST") return json({ ok: true });
       }
       if (req.method !== "POST") return json({ ok: false }, 405);
