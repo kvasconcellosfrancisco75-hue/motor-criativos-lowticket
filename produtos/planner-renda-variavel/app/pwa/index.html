@@ -185,7 +185,7 @@ input.valor{font-size:32px;font-weight:800;padding:10px 12px;letter-spacing:-.02
 @keyframes entra{to{opacity:1;transform:none}}
 .oi{font-size:13px;color:var(--soft);margin:0 4px 2px}
 @media (prefers-reduced-motion:reduce){.festa *,.conf,.ola span,.ola-sub,.mec,.intro .card{animation-duration:.01s!important;animation-delay:0s!important}.conf{display:none}}
-</style>
+.neg{color:#D93A3A!important}</style>
 </head>
 <body>
 
@@ -233,10 +233,11 @@ function exemploNeg(){
   for(let i=40;i>=0;i--){const d=addD(t,-i),dt=parse(d);if(dt.getDay()===0)continue;
     const atual=mesDe(d)===mesDe(t);const n=atual?1+Math.floor(rnd()*2.4):2+Math.floor(rnd()*2);for(let k=0;k<n;k++)E.push({id:uid(),data:d,valor:[30,35,45,60][Math.floor(rnd()*4)],cliente:clientes[Math.floor(rnd()*8)]+', '+serv[Math.floor(rnd()*4)],forma:FORMAS[Math.floor(rnd()*4)],ex:1});
     if(rnd()<.55)G.push({id:uid(),data:d,valor:[20,30,45,60][Math.floor(rnd()*4)],cat:['Gasolina','Material','Maquininha','Aplicativo'][Math.floor(rnd()*4)],desc:'',ex:1});
-    if(dt.getDate()===5)G.push({id:uid(),data:d,valor:600,cat:'Aluguel do espaço',desc:'',ex:1});
+    if(dt.getDate()===5)G.push({id:uid(),data:d,valor:800,cat:'Aluguel do espaço',desc:'',ex:1});
+    if(atual&&dt.getDate()===2)G.push({id:uid(),data:d,valor:420,cat:'Equipamento',desc:'cabine de LED',ex:1});
     if(atual&&dt.getDate()===9)G.push({id:uid(),data:d,valor:250,cat:'Curso',desc:'curso de alongamento',ex:1});
     if(dt.getDate()===12||dt.getDate()===26)G.push({id:uid(),data:d,valor:380,cat:'Reposição',desc:'esmaltes e lixas',ex:1});}
-  return{visto:true,nome:'Carla',desde:hoje(),usarCasa:false,cats:['Material','Gasolina','Maquininha','Aplicativo','Reposição','Aluguel do espaço','Curso'],contas:['Aluguel','Luz','Água','Mercado','Internet'],
+  return{visto:true,nome:'Carla',desde:hoje(),usarCasa:false,cats:['Material','Gasolina','Maquininha','Aplicativo','Reposição','Aluguel do espaço','Curso','Equipamento'],contas:['Aluguel','Luz','Água','Mercado','Internet'],
     entradas:E,gastos:G,
     receber:[{id:uid(),data:addD(t,-15),cliente:'Marta',total:80,sinal:0,vence:addD(t,-9),pago:false,ex:1},{id:uid(),data:addD(t,-12),cliente:'Rose',total:120,sinal:0,vence:addD(t,-5),pago:false,ex:1},{id:uid(),data:addD(t,-4),cliente:'Paula',total:60,sinal:0,vence:addD(t,-1),pago:false,ex:1}],
     caixinhas:[{id:'c1',nome:'Reserva',meta:500,ex:1}],
@@ -491,6 +492,10 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 render();conferirAcesso();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const tinha=!!navigator.serviceWorker.controller;let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!rec){rec=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 }
+
+(()=>{const RX=/^\s*[−-]\s?(R\$\s?[\d.,]+|[\d.,]+%)\s*$/;
+function pinta(){const a=document.getElementById('app');if(!a)return;a.querySelectorAll('*').forEach(el=>{if(el.children.length||el.closest('input,textarea,button'))return;const neg=RX.test(el.textContent);if(neg&&!el.classList.contains('neg'))el.classList.add('neg');else if(!neg&&el.classList.contains('neg'))el.classList.remove('neg')})}
+const a=document.getElementById('app');if(a){new MutationObserver(()=>{requestAnimationFrame(pinta)}).observe(a,{childList:true,subtree:true,characterData:true});pinta()}})();
 </script>
 </body>
 </html>
