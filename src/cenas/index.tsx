@@ -1,5 +1,5 @@
 import React from "react";
-import { OffthreadVideo } from "remotion";
+import { Img, OffthreadVideo } from "remotion";
 import {
   AbsoluteFill,
   Check,
@@ -47,15 +47,29 @@ const tamanhoNumero = (n: number, prefixo = "") => {
 
 const passo = (dur: number, n: number) => Math.max(4, Math.min(18, Math.floor((dur * 0.5) / Math.max(1, n))));
 
-/** titulo: linhas grandes, uma palavra marcada e personagem opcional. */
+/** Foto de fundo (dados.fundo, relativo aos ativos) com zoom lento e véu na cor do tom, para o texto ler bem. */
+const FotoFundo: React.FC<{ arquivo: string; dur: number; veu: string }> = ({ arquivo, dur, veu }) => {
+  const f = useCurrentFrame();
+  const zoom = interpolate(f, [0, dur], [1.12, 1.0], clamp);
+  return (
+    <AbsoluteFill>
+      <Img src={staticFile(arquivo)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${r(zoom)})` }} />
+      <AbsoluteFill style={{ background: `${veu}B8` }} />
+    </AbsoluteFill>
+  );
+};
+
+/** titulo: linhas grandes, uma palavra marcada, personagem opcional e foto de fundo opcional (dados.fundo). */
 const CenaTitulo: React.FC<P> = ({ cena, dur }) => {
   const pad = usePad();
   const c = useCores(cena.tom);
   const linhas = lista(cena.dados.linhas);
   const marca = str(cena.dados.marca);
+  const fundo = str(cena.dados.fundo);
   const k = passo(dur, linhas.length + 1);
   return (
     <AbsoluteFill style={{ ...pad, justifyContent: cena.personagem ? "flex-start" : "center" }}>
+      {fundo && <FotoFundo arquivo={fundo} dur={dur} veu={c.fundo} />}
       {linhas.map((l, i) => (
         <Titulo key={i} delay={2 + i * k} tamanho={num(cena.dados.tamanho) || caber(linhas, cena.personagem ? 150 : 210)} cor={c.texto} style={{ lineHeight: 1.04 }}>
           <FraseComMarca texto={l} marca={marca} delay={8 + i * k} tom={cena.tom} />
@@ -171,31 +185,70 @@ const Item: React.FC<{ delay: number; texto: string; cor: string; check: string;
   );
 };
 
-/** prova-video: vídeo do produto em tela cheia (ex.: gravação de tela) com o texto por cima. */
+/** prova-video: vídeo do produto (ex.: gravação de tela) com o texto por cima.
+ *  dados.numero é opcional: sem ele, não aparece o contador, só "antes" e "depois".
+ *  dados.enquadrar: true mostra o vídeo inteiro numa moldura de celular abaixo do texto, sem cobrir a tela do app
+ *  (dados.altura: altura da moldura em px no 9:16, padrão 1180; dados.proporcao: proporção do vídeo, padrão "780 / 1688"). */
 const CenaProvaVideo: React.FC<P> = ({ cena, dur }) => {
   const pad = usePad();
   const t = useTema();
+  const s = useEscala();
   const f = useCurrentFrame();
   const video = str(cena.dados.video);
+  const temNumero = cena.dados.numero !== undefined && cena.dados.numero !== null && cena.dados.numero !== "";
   const zoom = interpolate(f, [0, dur], [1.06, 1.0], clamp);
+  const entra = usePop(2, 14);
   if (!video) return <CenaContador cena={{ ...cena, tom: cena.tom ?? "destaque" }} dur={dur} />;
+  const textos = (
+    <>
+      {str(cena.dados.antes) && (
+        <Titulo delay={2} tamanho={84} cor={t.claro}>
+          {str(cena.dados.antes)}
+        </Titulo>
+      )}
+      {temNumero && <Contagem id="prova" ate={num(cena.dados.numero)} prefixo={str(cena.dados.prefixo)} delay={8} dur={16} tamanho={330} cor={t.destaque} />}
+      {str(cena.dados.depois) && (
+        <Titulo delay={temNumero ? 18 : 4} tamanho={num(cena.dados.tamanho) || 110} cor={t.claro}>
+          <FraseComMarca texto={str(cena.dados.depois)} marca={str(cena.dados.marca)} delay={temNumero ? 22 : 10} tom="escuro" />
+        </Titulo>
+      )}
+    </>
+  );
+  if (cena.dados.enquadrar) {
+    const altura = Math.round((num(cena.dados.altura) || 1180) * s);
+    return (
+      <AbsoluteFill style={{ background: t.escuro }}>
+        <AbsoluteFill style={{ ...pad, paddingTop: Math.round(170 * s), alignItems: "center" }}>
+          <div style={{ textAlign: "center", width: "100%" }}>{textos}</div>
+          <div style={{ flex: 1 }} />
+        </AbsoluteFill>
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: Math.round(120 * s),
+            height: altura,
+            aspectRatio: str(cena.dados.proporcao, "780 / 1688"),
+            transform: `translateX(-50%) translateY(${r((1 - entra) * 200)}px) scale(${r(zoom)})`,
+            borderRadius: 44,
+            overflow: "hidden",
+            border: `10px solid ${t.claro}22`,
+            boxShadow: "0 40px 90px rgba(0,0,0,0.5)",
+          }}
+        >
+          <OffthreadVideo src={staticFile(video)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        </div>
+        <Efeito em={4} som="pop" volume={0.35} />
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ transform: `scale(${r(zoom)})` }}>
         <OffthreadVideo src={staticFile(video)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: `linear-gradient(to bottom, ${t.escuro}F7 0%, ${t.escuro}EB 30%, ${t.escuro}8C 44%, ${t.escuro}00 58%)` }} />
-      <AbsoluteFill style={{ ...pad, paddingTop: 230 }}>
-        {str(cena.dados.antes) && (
-          <Titulo delay={2} tamanho={84} cor={t.claro}>
-            {str(cena.dados.antes)}
-          </Titulo>
-        )}
-        <Contagem id="prova" ate={num(cena.dados.numero)} prefixo={str(cena.dados.prefixo)} delay={8} dur={16} tamanho={330} cor={t.destaque} />
-        <Titulo delay={18} tamanho={110} cor={t.claro}>
-          <FraseComMarca texto={str(cena.dados.depois)} marca={str(cena.dados.marca)} delay={22} tom="escuro" />
-        </Titulo>
-      </AbsoluteFill>
+      <AbsoluteFill style={{ ...pad, paddingTop: 230 }}>{textos}</AbsoluteFill>
       <Efeito em={8} som="pop" volume={0.45} />
     </AbsoluteFill>
   );
