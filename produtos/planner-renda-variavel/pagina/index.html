@@ -214,6 +214,23 @@ h1 em{font-style:normal;color:var(--destaque)}
 }
 }
 </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1507188811512545');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1507188811512545&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 
@@ -437,6 +454,14 @@ h1 em{font-style:normal;color:var(--destaque)}
 <script>
 (()=>{const els=document.querySelectorAll('.revela');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('on'));return}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>io.observe(e))})();
+</script>
+
+<script>
+(()=>{const q=new URLSearchParams(location.search),keep=new URLSearchParams();
+q.forEach((v,k)=>{if(/^utm_/i.test(k)||['fbclid','src','sck'].includes(k))keep.set(k,v)});
+document.querySelectorAll('a.cta').forEach(a=>{
+if([...keep].length){const u=new URL(a.href);keep.forEach((v,k)=>u.searchParams.set(k,v));a.href=u.toString()}
+a.addEventListener('click',()=>{try{fbq('track','InitiateCheckout',{value:47,currency:'BRL'})}catch(e){}})})})();
 </script>
 
 </body>
