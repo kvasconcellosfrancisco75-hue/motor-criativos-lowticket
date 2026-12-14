@@ -5,3 +5,4 @@ saida
 # produtos reais ficam fora do repositório público
 produtos-privados
 radar/dados
+produtos/planner-renda-variavel/app/segredos-acesso.json

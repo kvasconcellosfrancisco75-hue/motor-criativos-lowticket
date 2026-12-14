@@ -17,11 +17,30 @@ const estado = {
   indice: undefined,
   status: "escalada",
   abertas: new Set(),
+  subAbertos: new Set(),
+  itensAbertos: new Set(),
+  filtroSub: "",
+  modelagem: {},
   series: {},
+  cardapio: undefined,
+  vistaCard: "ideias",
+  grupoCard: "A",
+  ideiasAbertas: new Set(),
+  mercadoRadar: null,
+  mercado: (() => {
+    try {
+      return localStorage.getItem("mercado") === "PT" ? "PT" : "BR";
+    } catch {
+      return "BR";
+    }
+  })(),
 };
+const MERCADOS = [["BR", "Brasil"], ["PT", "Portugal"]];
+const qm = (sep = "?") => (estado.mercado === "BR" ? "" : `${sep}mercado=${estado.mercado}`);
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const brl = (v) => (v == null ? "?" : `R$ ${Number(v).toFixed(2).replace(".", ",")}`);
+const brl = (v) => (v == null ? "?" : estado.mercado !== "PT" ? `R$ ${Number(v).toFixed(2).replace(".", ",")}` : `${Number(v).toFixed(2).replace(".", ",")} €`);
+const seletorMercado = () => `<div class="segmentos" role="tablist" aria-label="Mercado">${MERCADOS.map(([k, n]) => `<button data-mercado="${k}" class="${estado.mercado === k ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
 const dataBR = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "");
 const diaSemana = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "short" });
 const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "");
@@ -167,12 +186,15 @@ function cartaoOferta(o) {
         <ul class="lista">
           <li>Preço do front: <b>${brl(o.preco)}</b>${o.fonte_preco ? ` (lido ${o.fonte_preco === "checkout" ? "no checkout" : "na página"})` : ""}${o.plataforma ? ` · ${esc(o.plataforma)}` : ""}</li>
           <li>Anúncios ativos: <b>${o.estimado ? "≈" : ""}${o.ativos}${o.limitada ? "+" : ""}</b>${o.aprofundada ? (o.estimado ? " (estimado pelo total das páginas)" : "") : " (só o que apareceu na busca)"} · ${o.criativos} criativo(s)</li>
+          ${o.maduros != null ? `<li>${o.maduros} com ${estado.coleta?.criterios?.min_dias_anuncio ?? 7}+ dias no ar · ${o.recentes} lançados na semana · até ${o.rajada} no mesmo dia</li>` : ""}
           <li>No ar desde ${esc(o.mais_antigo)} (${o.dias_no_ar} dias) · ${o.novos} criativo(s) novo(s) na semana</li>
         </ul>
         <h4>Order bumps</h4>
         ${o.bumps?.length
           ? `<ul class="lista">${o.bumps.map((b) => `<li>${esc(b.nome || "Sem nome")} · <b>${brl(b.preco)}</b></li>`).join("")}</ul>${o.bumps_apos_nome ? `<p class="nota">Apareceram depois de preencher o nome no checkout.</p>` : ""}`
           : `<p class="nota">${o.checkout ? `Nenhum no checkout${o.bumps_apos_nome ? ", nem depois de preencher o nome" : ""}.` : "Checkout não encontrado."}</p>`}
+        ${blocoModelagem(o.chave)}
+        ${o.nichos?.length ? `<h4>Nichos</h4><p class="nota">${o.nichos.map(esc).join("<br>")}</p>` : ""}
         <h4>Anunciantes</h4>
         <ul class="lista">${(o.paginas || []).map((p) => `<li><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.nome || p.id)}</a> · ${p.anuncios} na amostra</li>`).join("")}</ul>
         ${o.textos?.length ? `<h4>Criativos mais duplicados</h4><ul class="lista">${o.textos.map((t) => `<li class="criativo"><a href="${esc(t.link)}" target="_blank" rel="noopener">${t.versoes}× desde ${esc(t.inicio)}</a><small>${esc(t.texto)}</small></li>`).join("")}</ul>` : ""}
@@ -189,7 +211,7 @@ function cartaoOferta(o) {
         <div class="oferta-nome">${esc(nome)}${o.titulo ? `<div class="oferta-dominio">${esc(o.chave)}</div>` : ""}</div>
         <div class="preco">${brl(o.preco)}</div>
       </div>
-      ${o.plataforma ? `<span class="tag">${esc(o.plataforma)}</span>` : ""}${o.bumps?.length ? `<span class="tag">${o.bumps.length} order bump${o.bumps.length > 1 ? "s" : ""}</span>` : ""}
+      ${o.plataforma ? `<span class="tag">${esc(o.plataforma)}</span>` : ""}${(o.nichos || []).slice(0, 3).map((n) => `<span class="tag">${esc(n.split(" › ")[1] || n)}</span>`).join("")}${o.bumps?.length ? `<span class="tag">${o.bumps.length} order bump${o.bumps.length > 1 ? "s" : ""}</span>` : ""}
       <div class="metricas">
         <div class="metrica"><b>${o.estimado ? "≈" : ""}${o.ativos}${o.limitada ? "+" : ""}</b><span>ativos</span></div>
         <div class="metrica">${tendencia(o)}</div>
@@ -200,26 +222,129 @@ function cartaoOferta(o) {
   </article>`;
 }
 
+/** Três caminhos de modelagem da oferta: subnichar, mudar o ângulo, lateralizar. */
+function blocoModelagem(chave) {
+  const m = estado.modelagem?.[chave];
+  if (!m) return `<h4>Modelagem</h4><p class="nota">Sem sugestões para esta oferta ainda.</p>`;
+  return `<h4>Modelagem</h4><ul class="lista">${[["Subnichar", m.subnichar], ["Mudar o ângulo", m.angulo], ["Lateralizar", m.lateralizar]].map(([t, v]) => `<li><b>${t}:</b> ${esc(v)}</li>`).join("")}</ul>`;
+}
+
+/** Low ticket: preço dentro da faixa dos critérios e não é produto físico. */
+function ehLow(o) {
+  const c = estado.coleta?.criterios || {};
+  return o.preco != null && !o.fisico && o.preco >= (c.preco_min ?? 0) && o.preco <= (c.preco_max ?? Infinity);
+}
+
+/** Subnicho que abre e mostra as ofertas dele (lista completa da coleta; coletas antigas só têm as aprofundadas). */
+function subnicho(n) {
+  const rotulo = `${n.nicho} › ${n.subnicho}`;
+  let itens = n.lista || (estado.coleta.ofertas || []).filter((o) => o.nichos?.includes(rotulo)).sort((a, b) => b.ativos - a.ativos);
+  itens = itens.filter(ehLow);
+  const resumo = `${n.low_ticket} low ticket${n.quase || n.escaladas ? ` · ${n.escaladas} escaladas, ${n.quase} quase lá` : ""}`;
+  const rot = { escalada: "escalada", quase: "quase lá" };
+  return `<details class="subnicho" data-sub="${esc(rotulo)}"${estado.subAbertos.has(rotulo) ? " open" : ""}><summary>${esc(n.subnicho)} <small>${resumo}</small></summary>${itens.length
+    ? `<ul class="lista">${itens.map((o) => {
+        const k = `${rotulo}|${o.chave}`;
+        const ab = estado.itensAbertos.has(k);
+        const bib = o.biblioteca || o.paginas?.[0]?.link;
+        return `<li class="of-sub"><button class="of-btn" data-item="${esc(k)}" aria-expanded="${ab}"><span class="of-nome">${esc(o.titulo || o.chave)}</span><span class="of-meta">${o.titulo ? `${esc(o.chave)} · ` : ""}${o.preco != null ? `<b>${brl(o.preco)}</b>` : "preço ?"} · ${o.ativos} ativos${rot[o.status] ? ` · <b>${rot[o.status]}</b>` : ""}</span></button>${ab ? `<div class="of-card">
+          <p class="nota">${o.anunciante || o.paginas?.[0]?.nome ? `Anunciante: ${esc(o.anunciante || o.paginas[0].nome)}` : ""}</p>
+          ${blocoModelagem(o.chave)}
+          <div class="acoes">
+            ${o.url ? `<a class="botao principal" href="${esc(o.url)}" target="_blank" rel="noopener">Página</a>` : `<span class="botao off">Página: não encontrada</span>`}
+            ${o.checkout ? `<a class="botao" href="${esc(o.checkout)}" target="_blank" rel="noopener">Checkout</a>` : `<span class="botao off">Checkout: não lido</span>`}
+            ${bib ? `<a class="botao" href="${esc(bib)}" target="_blank" rel="noopener">Biblioteca</a>` : `<span class="botao off">Biblioteca: sem link</span>`}
+          </div></div>` : ""}</li>`;
+      }).join("")}</ul>${n.lista ? "" : `<p class="nota">Coleta antiga: só aparecem as ofertas aprofundadas.</p>`}`
+    : `<p class="nota">Nenhuma oferta low ticket neste subnicho.</p>`}</details>`;
+}
+
+function filtros(c) {
+  if (!c.nichos_resumo?.length) return "";
+  const opcoes = ["Riqueza", "Saúde", "Relacionamentos"].map((g) => `<optgroup label="${esc(g)}">${c.nichos_resumo.filter((n) => n.nicho === g && n.low_ticket > 0).map((n) => { const r = `${g} › ${n.subnicho}`; return `<option value="${esc(r)}"${estado.filtroSub === r ? " selected" : ""}>${esc(n.subnicho)}</option>`; }).join("")}</optgroup>`).join("");
+  return `<div class="filtros">
+    <select id="filtro-sub" aria-label="Filtrar por subnicho"><option value="">Todos os subnichos</option>${opcoes}</select>
+  </div>`;
+}
+
+/** Oferta do critério "Adaptação para low ticket": nota, decisão e os seis itens com evidência. */
+function cartaoAdaptacao(o) {
+  const k = `ad:${o.chave}`;
+  const aberta = estado.abertas.has(k);
+  const cor = { Testar: "sobe", Ajustar: "", Descartar: "desce" }[o.decisao] || "";
+  const bib = o.paginas?.[0]?.link;
+  const m = estado.modelagem?.[o.chave];
+  const corpo = aberta
+    ? `<div class="oferta-corpo">
+        <ul class="lista">
+          <li>Tipo: <b>${esc(o.tipo)}</b>${o.nutra?.length ? ` (${esc(o.nutra.join(", "))})` : ""} · preço ${brl(o.preco)}</li>
+          <li>Dor principal: <b>${esc(o.dor || "não identificada")}</b></li>
+          <li>${o.maduros} anúncios com 7+ dias · ${o.estimado ? "≈" : ""}${o.ativos} ativos · no ar desde ${esc(o.mais_antigo)}</li>
+        </ul>
+        <h4>Pontuação</h4>
+        <ul class="lista">${(o.itens || []).map((i) => `<li class="of-sub"><span>${i.ok ? "✅" : "⬜"} <b>${esc(i.item)}</b></span><span class="of-meta">${esc(i.evidencia).replace(/\((https:\/\/[^\s)]+)\)/g, '(<a href="$1" target="_blank" rel="noopener">anúncio</a>)')}</span></li>`).join("")}</ul>
+        <h4>Produto de entrada</h4>
+        <p class="nota">${m?.entrada ? esc(m.entrada) : "Ainda não preenchido."}</p>
+        <div class="acoes">
+          ${o.url ? `<a class="botao principal" href="${esc(o.url)}" target="_blank" rel="noopener">Página</a>` : ""}
+          ${o.checkout ? `<a class="botao" href="${esc(o.checkout)}" target="_blank" rel="noopener">Checkout</a>` : ""}
+          ${bib ? `<a class="botao" href="${esc(bib)}" target="_blank" rel="noopener">Biblioteca</a>` : ""}
+        </div>
+      </div>`
+    : "";
+  return `<article class="oferta">
+    <button class="oferta-cab" data-abrir="${esc(k)}" aria-expanded="${aberta}">
+      <div class="oferta-linha1">
+        <div class="oferta-nome">${esc(o.titulo || o.chave)}${o.titulo ? `<div class="oferta-dominio">${esc(o.chave)}</div>` : ""}</div>
+        <div class="preco">${o.nota}/6</div>
+      </div>
+      <span class="tag"><b class="${cor}">${esc(o.decisao)}</b></span><span class="tag">${esc(o.tipo)}</span>${o.dor ? `<span class="tag">${esc(o.dor)}</span>` : ""}
+      <div class="metricas">
+        <div class="metrica"><b>${o.maduros}</b><span>7+ dias</span></div>
+        <div class="metrica"><b>${o.dias_no_ar}d</b><span>no ar</span></div>
+        <div class="metrica"><b>${brl(o.preco)}</b><span>preço</span></div>
+      </div>
+    </button>${corpo}
+  </article>`;
+}
+
 function listaOfertas() {
   const c = estado.coleta;
   if (!c) return `<div class="vazio"><b>Ainda sem resultados</b>Quando a primeira coleta terminar, as ofertas aparecem aqui.</div>`;
   const por = { escalada: [], quase: [], fora: [] };
-  for (const o of c.ofertas || []) por[o.status]?.push(o);
+  for (const o of c.ofertas || []) {
+    if (estado.filtroSub && !o.nichos?.includes(estado.filtroSub)) continue;
+    if (!ehLow(o)) continue;
+    por[o.status]?.push(o);
+  }
+  por.adaptar = (c.adaptacao || []).filter((o) => !estado.filtroSub || o.nichos?.includes(estado.filtroSub));
   const seg = [
     ["escalada", "Escaladas"],
     ["quase", "Quase lá"],
     ["fora", "Outras"],
+    ["adaptar", "Adaptar"],
   ];
-  const daVez = por[estado.status].slice().sort((a, b) => b.ativos - a.ativos);
+  if (!por[estado.status]) estado.status = "escalada";
+  const daVez = estado.status === "adaptar" ? por.adaptar : por[estado.status].slice().sort((a, b) => b.ativos - a.ativos);
   const vazio = {
     escalada: "Nenhuma oferta cumpriu todos os critérios nesta coleta.",
     quase: "Nenhuma oferta ficou a um critério de distância.",
     fora: "Nada por aqui.",
+    adaptar: c.adaptacao ? "Nenhuma oferta nutra ou mais cara passou nos critérios de anúncio nesta coleta." : "Esta coleta é anterior ao critério de adaptação.",
   }[estado.status];
+  const nichos = c.nichos_resumo?.length
+    ? `<details class="eventos" id="painel-nicho"${estado.painelAberto ? " open" : ""}><summary>Por nicho (${c.nichos_resumo.filter((n) => n.low_ticket > 0).length} subnichos com low ticket)</summary>${["Riqueza", "Saúde", "Relacionamentos"].map((g) => {
+        const l = c.nichos_resumo.filter((n) => n.nicho === g && n.low_ticket > 0 && (!estado.filtroSub || `${g} › ${n.subnicho}` === estado.filtroSub));
+        return l.length ? `<h4>${esc(g)}</h4>${l.map(subnicho).join("")}` : "";
+      }).join("")}</details>`
+    : "";
   return `
+    ${filtros(c)}
+    ${nichos}
     <div class="segmentos" role="tablist">${seg.map(([k, n]) => `<button data-status="${k}" class="${estado.status === k ? "ativo" : ""}">${n}<small>${por[k].length}</small></button>`).join("")}</div>
-    ${daVez.length ? daVez.map(cartaoOferta).join("") : `<div class="vazio">${vazio}</div>`}
-    <p class="nota">Critérios: ${c.criterios?.preco_min != null ? `de ${brl(c.criterios.preco_min)} a` : "até"} ${brl(c.criterios?.preco_max)} · ${c.criterios?.min_ativos}+ anúncios ativos · no ar há ${c.criterios?.min_dias}+ dias · criativo novo em ${c.criterios?.novos_dias} dias · sem queda forte.</p>`;
+    ${estado.status === "adaptar" ? `<p class="nota">A dor desta oferta pode ser resolvida, em parte, com um produto digital barato? Seis itens, 1 ponto cada, só com evidência no texto. 5–6 testar · 3–4 ajustar · 0–2 descartar.</p>` : ""}
+    ${daVez.length ? daVez.map(estado.status === "adaptar" ? cartaoAdaptacao : cartaoOferta).join("") : `<div class="vazio">${vazio}</div>`}
+    <p class="nota">Critérios: ${c.criterios?.preco_min != null ? `de ${brl(c.criterios.preco_min)} a` : "até"} ${brl(c.criterios?.preco_max)} · ${c.criterios?.min_ativos}+ anúncios com ${c.criterios?.min_dias_anuncio ?? 7}+ dias no ar · máx. ${c.criterios?.max_novos_dia ?? 3} lançados no mesmo dia e ${c.criterios?.max_novos_semana ?? 7} em ${c.criterios?.novos_dias} dias · no ar há ${c.criterios?.min_dias}+ dias · criativo novo em ${c.criterios?.novos_dias} dias · sem queda forte.</p>`;
 }
 
 function telaHoje() {
@@ -227,11 +352,73 @@ function telaHoje() {
   const passado = estado.data && c && c.data !== hojeISO();
   $app.innerHTML = `
     <header class="topo">
-      <div><h1>Radar</h1><div class="sub">${c ? `Coleta de ${diaSemana(c.data)}, ${dataBR(c.data)}` : "Ofertas low ticket escaladas"}</div></div>
+      <div><h1>Radar</h1><div class="sub">${c ? `Coleta de ${diaSemana(c.data)}, ${dataBR(c.data)}` : "Ofertas low ticket escaladas"}${estado.mercado === "PT" ? " · valores em euro" : ""}</div></div>
       ${passado ? `<button class="voltar" data-hoje>Mais recente</button>` : ""}
     </header>
-    ${passado ? "" : cartaoColeta()}
+    ${seletorMercado()}
+    ${passado || estado.mercado !== "BR" ? "" : cartaoColeta()}
     ${estado.coleta === undefined ? `<div class="carregando">Carregando…</div>` : listaOfertas()}`;
+}
+
+// ───────────── cardápio low ticket ─────────────
+
+const GRUPOS_CARD = [
+  ["A", "Escalando", "A oferta encontrada passou em todos os critérios do radar."],
+  ["B", "Quase lá", "A oferta encontrada ficou a um critério de passar."],
+  ["C", "Fora da faixa", "Há oferta do mesmo tema com 15+ anúncios de 7+ dias, mas fora da faixa de preço, sem checkout ou sem criativo novo."],
+  ["D", "Pouco volume", "Há anúncios na busca, mas nenhuma oferta do tema com volume. A busca lê só os primeiros ~30 anúncios de cada termo."],
+  ["E", "Sem resposta", "A Biblioteca de Anúncios não respondeu a esta busca depois de 8 tentativas."],
+];
+const ROT_STATUS = { escalada: "escalada", quase: "quase lá", fora: "não passou" };
+const linkAnuncio = (id) => `https://www.facebook.com/ads/library/?id=${encodeURIComponent(id)}`;
+
+function cartaoIdeia(i) {
+  const aberta = estado.ideiasAbertas.has(i.n);
+  const corpo = aberta
+    ? `<div class="oferta-corpo">
+        <h4>Ideia do Cardápio</h4>
+        <ul class="lista">
+          <li><b>${esc(i.titulo)}</b></li>
+          <li>${esc(i.promessa)}</li>
+          <li>${esc(i.formato)} · ${esc(i.faixa)}</li>
+        </ul>
+        <h4>Busca na Biblioteca de Anúncios</h4>
+        <p class="nota">Termo: <b>"${esc(i.termo)}"</b>${i.grupo === "E" ? " · sem resposta" : ` · ${i.amostra} anúncios lidos${i.total_meta ? ` de ${i.total_meta.toLocaleString("pt-BR")} no total` : ""}`}</p>
+        ${i.aderencia || i.nota ? `<h4>Aderência</h4><p class="nota">${i.aderencia ? `<b>${esc(i.aderencia)}</b>. ` : ""}${esc(i.nota || "")}</p>` : ""}
+        ${i.ofertas?.length ? `<h4>Oferta encontrada</h4>${i.ofertas.map((o) => `<div class="of-card">
+            <p class="nota"><b>${esc(o.titulo || o.chave)}</b><br>${esc(o.chave)} · ${o.preco != null ? brl(o.preco) : "preço ?"} · ${o.maduros} anúncios com 7+ dias · <b>${ROT_STATUS[o.status] || esc(o.status)}</b>${o.falhas?.length && o.status !== "escalada" ? `<br>Falta: ${o.falhas.map(esc).join("; ")}` : ""}</p>
+            ${o.anuncios?.length ? `<div class="acoes">${o.anuncios.map((a, n) => `<a class="botao" href="${linkAnuncio(a)}" target="_blank" rel="noopener">Anúncio ${n + 1}</a>`).join("")}</div>` : ""}
+          </div>`).join("")}` : ""}
+      </div>`
+    : "";
+  const o = i.ofertas?.[0];
+  return `<article class="oferta">
+    <button class="oferta-cab" data-ideia="${esc(i.n)}" aria-expanded="${aberta}">
+      <div class="oferta-linha1">
+        <div class="oferta-nome">${esc(i.n)}. ${esc(i.titulo)}<div class="oferta-dominio">${esc(i.nicho)} › ${esc(i.subnicho)}</div></div>
+      </div>
+      ${o ? `<span class="tag">${esc(o.chave)}</span>${o.preco != null ? `<span class="tag">${brl(o.preco)}</span>` : ""}` : ""}${i.aderencia ? `<span class="tag">aderência ${esc(i.aderencia)}</span>` : ""}
+    </button>${corpo}
+  </article>`;
+}
+
+function telaCardapio() {
+  const d = estado.cardapio;
+  const cab = `<header class="topo"><div><h1>Cardápio Low Ticket</h1><div class="sub">${d ? `${d.ideias.length} ideias cruzadas com a Biblioteca de Anúncios · ${dataBR(d.data)}` : "Ideias do Cardápio na Biblioteca de Anúncios"}</div></div></header>
+    <div class="segmentos" role="tablist">${[["ideias", "Ideias"], ["ofertas", "Ofertas"]].map(([k, n]) => `<button data-vista="${k}" class="${estado.vistaCard === k ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
+  if (estado.vistaCard === "ofertas") {
+    $app.innerHTML = `${cab}${estado.coleta === undefined ? `<div class="carregando">Carregando…</div>` : listaOfertas()}`;
+    return;
+  }
+  if (d === undefined) return ($app.innerHTML = `${cab}<div class="carregando">Carregando…</div>`);
+  if (!d) return ($app.innerHTML = `${cab}<div class="vazio"><b>Ainda sem cruzamento</b>As ideias aparecem aqui quando o cruzamento for enviado.</div>`);
+  const por = Object.fromEntries(GRUPOS_CARD.map(([k]) => [k, d.ideias.filter((i) => i.grupo === k)]));
+  const g = GRUPOS_CARD.find(([k]) => k === estado.grupoCard) || GRUPOS_CARD[0];
+  $app.innerHTML = `${cab}
+    <div class="segmentos grupos" role="tablist">${GRUPOS_CARD.map(([k, n]) => `<button data-grupo="${k}" class="${g[0] === k ? "ativo" : ""}">${n}<small>${por[k].length}</small></button>`).join("")}</div>
+    <p class="nota">${esc(g[2])}</p>
+    ${por[g[0]].length ? por[g[0]].map(cartaoIdeia).join("") : `<div class="vazio">Nenhuma ideia neste grupo.</div>`}
+    <p class="nota">Critérios do radar: de R$ 17 a R$ 47 · 15+ anúncios com 7+ dias · no ar há 21+ dias · criativo novo em 7 dias. As ideias vêm de ${esc(d.fonte || "Cardápio")} e não têm prova de venda própria.</p>`;
 }
 
 // ───────────── histórico ─────────────
@@ -239,13 +426,14 @@ function telaHoje() {
 function telaHistorico() {
   const ind = estado.indice;
   if (!ind) {
-    $app.innerHTML = `<header class="topo"><div><h1>Histórico</h1></div></header><div class="carregando">Carregando…</div>`;
+    $app.innerHTML = `<header class="topo"><div><h1>Histórico</h1></div></header>${seletorMercado()}<div class="carregando">Carregando…</div>`;
     return;
   }
   const ult = ind.slice(0, 30).reverse();
   const max = Math.max(1, ...ult.map((d) => d.contagem?.escaladas || 0));
   $app.innerHTML = `
     <header class="topo"><div><h1>Histórico</h1><div class="sub">${ind.length} coleta(s)</div></div></header>
+    ${seletorMercado()}
     ${ult.length > 1 ? `<div class="barras" role="img" aria-label="Escaladas por dia">${ult.map((d) => `<i style="height:${(100 * (d.contagem?.escaladas || 0)) / max}%" title="${dataBR(d.data)}: ${d.contagem?.escaladas}"></i>`).join("")}</div>` : ""}
     ${ind.length ? ind.map((d) => `
       <button class="dia" data-dia="${d.data}">
@@ -322,16 +510,46 @@ const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") 
 
 // ───────────── navegação e atualização ─────────────
 
+const redesenhar = () => (estado.tela === "cardapio" ? telaCardapio() : telaHoje());
+
+/** A aba Cardápio usa a coleta própria ("CARD"), sem mexer na escolha Brasil/Portugal das outras abas. */
+async function trocarTela(tela) {
+  const card = tela === "cardapio";
+  const eraCard = estado.tela === "cardapio";
+  estado.tela = tela;
+  if (card !== eraCard) {
+    if (card) (estado.mercadoRadar = estado.mercado), (estado.mercado = "CARD");
+    else estado.mercado = estado.mercadoRadar || "BR";
+    Object.assign(estado, { data: null, coleta: undefined, indice: undefined, series: {}, abertas: new Set(), status: "escalada", filtroSub: "" });
+    history.replaceState(null, "", "/");
+  }
+  desenhar();
+  if (card) {
+    if (estado.cardapio === undefined) estado.cardapio = await api("/api/cardapio").catch(() => null);
+    if (estado.coleta === undefined) await carregarColeta().catch(() => (estado.coleta = null));
+    if (estado.tela === "cardapio") telaCardapio();
+  } else if (card !== eraCard && tela !== "historico") {
+    await carregarColeta().catch(() => (estado.coleta = null));
+    desenhar();
+  }
+  if (estado.tela === "historico") {
+    estado.indice = await api(`/api/coletas${qm()}`).catch(() => []);
+    if (estado.tela === "historico") telaHistorico();
+  }
+}
+
 function desenhar() {
   $abas.hidden = false;
   for (const b of $abas.querySelectorAll(".aba")) b.classList.toggle("ativa", b.dataset.tela === estado.tela);
   if (estado.tela === "hoje") telaHoje();
+  else if (estado.tela === "cardapio") telaCardapio();
   else if (estado.tela === "historico") telaHistorico();
   else telaAjustes();
 }
 
 async function carregarColeta() {
-  estado.coleta = await api(`/api/coleta${estado.data ? `?data=${encodeURIComponent(estado.data)}` : ""}`);
+  estado.modelagem = await api(`/api/modelagem${qm()}`).catch(() => ({}));
+  estado.coleta = await api(`/api/coleta${estado.data ? `?data=${encodeURIComponent(estado.data)}${qm("&")}` : qm()}`);
 }
 
 let relogio;
@@ -341,7 +559,7 @@ async function atualizarAgora() {
     const antes = estado.agora;
     estado.agora = await api("/api/agora");
     // Terminou agora: busca o resultado novo.
-    if (antes && antes.estado === "rodando" && estado.agora.estado === "concluida" && !estado.data) await carregarColeta();
+    if (antes && antes.estado === "rodando" && estado.agora.estado === "concluida" && !estado.data && estado.tela !== "cardapio") await carregarColeta();
     if (estado.tela === "hoje" && !estado.data) telaHoje();
   } catch {}
   relogio = setTimeout(atualizarAgora, estado.agora?.estado === "rodando" && document.visibilityState === "visible" ? 5000 : 60000);
@@ -350,12 +568,7 @@ async function atualizarAgora() {
 $abas.addEventListener("click", async (ev) => {
   const b = ev.target.closest(".aba");
   if (!b) return;
-  estado.tela = b.dataset.tela;
-  desenhar();
-  if (estado.tela === "historico") {
-    estado.indice = await api("/api/coletas").catch(() => []);
-    if (estado.tela === "historico") telaHistorico();
-  }
+  await trocarTela(b.dataset.tela);
 });
 
 $app.addEventListener("click", async (ev) => {
@@ -364,16 +577,50 @@ $app.addEventListener("click", async (ev) => {
   if (abrir) {
     const k = abrir.dataset.abrir;
     estado.abertas.has(k) ? estado.abertas.delete(k) : estado.abertas.add(k);
-    telaHoje();
-    if (estado.abertas.has(k) && !estado.series[k]) {
-      estado.series[k] = await api(`/api/serie?chave=${encodeURIComponent(k)}`).catch(() => []);
+    redesenhar();
+    if (!k.startsWith("ad:") && estado.abertas.has(k) && !estado.series[k]) {
+      estado.series[k] = await api(`/api/serie?chave=${encodeURIComponent(k)}${qm("&")}`).catch(() => []);
       const alvo = document.querySelector(`[data-serie="${CSS.escape(k)}"]`);
       if (alvo) alvo.innerHTML = graficoSerie(estado.series[k]);
     }
     return;
   }
+  const mer = t.closest("[data-mercado]");
+  if (mer && mer.dataset.mercado !== estado.mercado) {
+    estado.mercado = mer.dataset.mercado;
+    try {
+      localStorage.setItem("mercado", estado.mercado);
+    } catch {}
+    Object.assign(estado, { data: null, coleta: undefined, indice: undefined, series: {}, abertas: new Set() });
+    history.replaceState(null, "", "/");
+    desenhar();
+    if (estado.tela === "historico") {
+      estado.indice = await api(`/api/coletas${qm()}`).catch(() => []);
+      if (estado.tela === "historico") telaHistorico();
+    } else {
+      await carregarColeta().catch(() => (estado.coleta = null));
+      if (estado.tela === "hoje") desenhar();
+    }
+    return;
+  }
+  const it = t.closest("[data-item]");
+  if (it) {
+    const k = it.dataset.item;
+    estado.itensAbertos.has(k) ? estado.itensAbertos.delete(k) : estado.itensAbertos.add(k);
+    return redesenhar();
+  }
+  const ide = t.closest("[data-ideia]");
+  if (ide) {
+    const k = ide.dataset.ideia;
+    estado.ideiasAbertas.has(k) ? estado.ideiasAbertas.delete(k) : estado.ideiasAbertas.add(k);
+    return telaCardapio();
+  }
+  const vis = t.closest("[data-vista]");
+  if (vis) return ((estado.vistaCard = vis.dataset.vista), telaCardapio());
+  const gru = t.closest("[data-grupo]");
+  if (gru) return ((estado.grupoCard = gru.dataset.grupo), telaCardapio());
   const st = t.closest("[data-status]");
-  if (st) return ((estado.status = st.dataset.status), telaHoje());
+  if (st) return ((estado.status = st.dataset.status), redesenhar());
   const dia = t.closest("[data-dia]");
   if (dia) {
     estado.data = dia.dataset.dia;
@@ -394,6 +641,18 @@ $app.addEventListener("click", async (ev) => {
   }
 });
 
+$app.addEventListener("change", (ev) => {
+  if (ev.target.id === "filtro-sub") {
+    estado.filtroSub = ev.target.value;
+    if (estado.filtroSub) (estado.painelAberto = true), estado.subAbertos.add(estado.filtroSub);
+    redesenhar();
+  }
+});
+$app.addEventListener("toggle", (ev) => {
+  const d = ev.target;
+  if (d.id === "painel-nicho") estado.painelAberto = d.open;
+  else if (d.dataset?.sub) d.open ? estado.subAbertos.add(d.dataset.sub) : estado.subAbertos.delete(d.dataset.sub);
+}, true);
 document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && atualizarAgora());
 
 async function iniciar() {

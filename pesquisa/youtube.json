@@ -1,0 +1,14 @@
+{
+  "_nota": "Parâmetros da pesquisa de voz do cliente no YouTube. Veja docs/pesquisa-youtube.md.",
+  "termo": "finanças pessoais",
+  "ordenacao": "views",
+  "resultados_da_busca": 150,
+  "min_visualizacoes": 10000,
+  "max_inscritos_do_canal": 100000,
+  "min_engajamento": 0,
+  "videos": 7,
+  "um_video_por_canal": true,
+  "comentarios_por_video": 60,
+  "incluir_shorts": false,
+  "teto_custo_usd": 2
+}

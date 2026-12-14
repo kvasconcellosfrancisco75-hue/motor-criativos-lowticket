@@ -12,13 +12,15 @@
     "tipos": "tsc --noEmit",
     "referencias": "tsx motor/referencias.ts",
     "coletar": "tsx motor/coletar.ts",
-    "radar": "tsx motor/radar.ts"
+    "radar": "tsx motor/radar.ts",
+    "pesquisa-youtube": "tsx motor/pesquisa-youtube.ts"
   },
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
     "@fontsource/bricolage-grotesque": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/sora": "^5.3.1",
     "@remotion/cli": "^4.0.543",
     "apify-client": "^2.26.0",
     "react": "^18.3.1",

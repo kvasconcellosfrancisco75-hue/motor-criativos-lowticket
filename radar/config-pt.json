@@ -1,0 +1,382 @@
+{
+  "fonte": "navegador",
+  "pais": "PT",
+  "tipo_busca": "keyword_exact_phrase",
+  "termos": [
+    "acesso imediato",
+    "pagamento único",
+    "acesso vitalício",
+    "garantia de 7 dias",
+    "garantia de 14 dias",
+    "receba no seu email",
+    "material digital",
+    "ebook",
+    "guia em pdf",
+    "formação online",
+    "curso online",
+    "masterclass",
+    "passo a passo",
+    "por apenas",
+    "oferta por tempo limitado",
+    "bónus exclusivos",
+    "kit completo",
+    "método simples",
+    "desafio de 21 dias",
+    "comunidade exclusiva",
+    "sem mensalidades",
+    "100% online",
+    "descarregue agora",
+    "ficheiro pdf",
+    "planeador digital",
+    "19,90€",
+    "27€",
+    "37€",
+    "47€",
+    "de 97€ por",
+    "pague uma só vez",
+    "acesso por 1 ano"
+  ],
+  "tentativas": 8,
+  "min_anuncios": 30,
+  "pausa_ms": 6000,
+  "verificar_paginas": 60,
+  "preco_da_pagina_sem_checkout": false,
+  "aprofundar": 8,
+  "paginas_por_oferta": 2,
+  "criterios": {
+    "preco_min": 7,
+    "preco_max": 47,
+    "min_ativos": 15,
+    "min_dias": 21,
+    "novos_dias": 7,
+    "min_novos": 1,
+    "queda_max": 0.2
+  },
+  "max_curtidas_pagina": 2000000,
+  "excluir_dominios": [],
+  "excluir_anunciantes": [],
+  "apify": {
+    "_nota": "só com --fonte apify",
+    "limite_por_termo": 50,
+    "limite_por_pagina": 60,
+    "custo_max_por_etapa_usd": 8,
+    "custo_por_anuncio_usd": 0.0055
+  },
+  "moeda": "EUR",
+  "nichos": [
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Renda extra online",
+      "termos": [
+        "renda extra",
+        "ganhar dinheiro online"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Trading e investimentos",
+      "termos": [
+        "investir na bolsa",
+        "day trading"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Criptomoedas",
+      "termos": [
+        "criptomoedas",
+        "bitcoin para iniciantes"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Marketing de afiliados",
+      "termos": [
+        "marketing de afiliados",
+        "marketing digital"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Dropshipping e loja online",
+      "termos": [
+        "dropshipping",
+        "criar loja online"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Trabalho remoto e freelancer",
+      "termos": [
+        "trabalhar em casa",
+        "freelancer"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Finanças pessoais",
+      "termos": [
+        "finanças pessoais",
+        "sair das dívidas"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Imobiliário",
+      "termos": [
+        "investimento imobiliário",
+        "comprar casa"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Criar o próprio negócio",
+      "termos": [
+        "criar o seu negócio",
+        "empreendedorismo"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Inteligência artificial",
+      "termos": [
+        "inteligência artificial",
+        "chatgpt"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Carreira e emprego",
+      "termos": [
+        "currículo",
+        "entrevista de emprego"
+      ]
+    },
+    {
+      "nicho": "Riqueza",
+      "subnicho": "Criar curso e infoprodutos",
+      "termos": [
+        "criar um curso online",
+        "vender infoprodutos"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Emagrecimento",
+      "termos": [
+        "emagrecer",
+        "perder peso"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Treino e massa muscular",
+      "termos": [
+        "treino em casa",
+        "ganhar massa muscular"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Nutrição e dieta",
+      "termos": [
+        "receitas saudáveis",
+        "dieta"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Ansiedade e stress",
+      "termos": [
+        "ansiedade",
+        "stress"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Sono e insónia",
+      "termos": [
+        "insónia",
+        "dormir melhor"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Dor nas costas e articulações",
+      "termos": [
+        "dor nas costas",
+        "dores articulares"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Diabetes e colesterol",
+      "termos": [
+        "diabetes",
+        "colesterol"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Menopausa e saúde da mulher",
+      "termos": [
+        "menopausa",
+        "saúde hormonal"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Pele, cabelo e anti-idade",
+      "termos": [
+        "rugas",
+        "queda de cabelo"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Yoga, pilates e meditação",
+      "termos": [
+        "yoga",
+        "meditação"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Terapias holísticas",
+      "termos": [
+        "terapias holísticas",
+        "reiki"
+      ]
+    },
+    {
+      "nicho": "Saúde",
+      "subnicho": "Saúde intestinal e suplementos",
+      "termos": [
+        "saúde intestinal",
+        "chá para emagrecer"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Namoro e conquista",
+      "termos": [
+        "conquistar",
+        "como conquistar"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Reconquistar e superar o fim",
+      "termos": [
+        "reconquistar",
+        "superar o fim"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Casamento e vida a dois",
+      "termos": [
+        "salvar o casamento",
+        "relação a dois"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Comunicação e inteligência emocional",
+      "termos": [
+        "inteligência emocional",
+        "comunicação assertiva"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Autoestima e confiança",
+      "termos": [
+        "autoestima",
+        "autoconfiança"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Educar filhos",
+      "termos": [
+        "educar filhos",
+        "birras"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Gravidez e bebés",
+      "termos": [
+        "gravidez",
+        "sono do bebé"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Timidez e amizades",
+      "termos": [
+        "timidez",
+        "fazer amigos"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Intimidade",
+      "termos": [
+        "intimidade a dois",
+        "vida íntima"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Lei da atração e astrologia",
+      "termos": [
+        "lei da atração",
+        "astrologia"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Luto, perdão e superação",
+      "termos": [
+        "luto",
+        "perdão"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Viver no estrangeiro",
+      "termos": [
+        "emigrar",
+        "viver no estrangeiro"
+      ]
+    },
+    {
+      "nicho": "Relacionamentos",
+      "subnicho": "Cães e animais",
+      "termos": [
+        "educar o cão",
+        "adestramento de cães"
+      ]
+    }
+  ],
+  "adaptacao": {
+    "ativo": true,
+    "min_anunciantes": 3,
+    "min_dias": 14,
+    "resultado_dias": 7,
+    "verificar": 20,
+    "aprofundar": 6,
+    "termos": [
+      "suplemento natural",
+      "cápsulas",
+      "fórmula natural",
+      "portes grátis",
+      "compre 2 leve 3",
+      "envio gratuito",
+      "100% natural",
+      "colagénio"
+    ]
+  }
+}
